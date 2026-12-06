@@ -9,6 +9,8 @@ import { INV_BASE, PL, invLink, slugOf, who } from '../lib/domain.js';
 import { fdate, iso, slugify } from '../lib/format.js';
 import { addFiles, shrink } from '../services/files.js';
 import { save, saveTeam, saveUser } from '../services/persistence.js';
+import { flush, saveAccountProfile, signedIn } from '../services/account.js';
+import { deleteAccount, signOut, startTrial } from '../services/auth.js';
 import { S } from '../state/store.js';
 
 export const val = id => document.getElementById(id).value.trim();
@@ -25,7 +27,11 @@ export function init() {
     }
   });
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel]');
+    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev]');
+    if (b && b.dataset.newev) {
+      document.getElementById('newBtn').click();
+      return;
+    }
     if (!b) return;
     if (b.dataset.acct) {
       S.acctView = b.dataset.acct;
@@ -33,6 +39,38 @@ export function init() {
       menu(false);
       render();
       window.scrollTo(0, 0);
+      return;
+    }
+    if (b.dataset.logout) {
+      b.disabled = true;
+      flush().finally(() => signOut().finally(() => location.reload()));
+      return;
+    }
+    if (b.dataset.trial && signedIn() && !S.USER.trialUsed) {
+      // Con cuenta, la base de datos comprueba que este correo no haya usado ya la prueba.
+      const plan = b.dataset.trial;
+      b.disabled = true;
+      startTrial(plan).then(r => {
+        if (!r || !r.ok) {
+          S.USER.trialUsed = r ? { plan: r.plan, date: r.date } : S.USER.trialUsed;
+          S.flash = 'Ya has usado tu prueba gratis con este correo.';
+          render();
+          return;
+        }
+        const u = new Date(TODAY);
+        u.setDate(u.getDate() + 7);
+        S.USER.trialUsed = { plan, date: r.date || iso(TODAY) };
+        S.USER.trial = { plan, until: iso(u) };
+        S.USER.plan = plan;
+        saveUser();
+        S.acctView = 'main';
+        S.flash = 'Empieza tu semana gratis de ' + PL().n + '. Dura hasta el ' + fdate(S.USER.trial.until) + '.';
+        render();
+        window.scrollTo(0, 0);
+      }).catch(() => {
+        S.flash = 'No se ha podido empezar la prueba. Inténtalo de nuevo en unos minutos.';
+        render();
+      });
       return;
     }
     if (b.dataset.trial) {
@@ -57,6 +95,21 @@ export function init() {
       S.flash = 'Empieza tu semana gratis de ' + PL().n + '. Dura hasta el ' + fdate(S.USER.trial.until) + '.';
       render();
       window.scrollTo(0, 0);
+      return;
+    }
+    if (b.dataset.udel && signedIn()) {
+      openEdit('Eliminar cuenta', [{
+        l: 'Correo de la cuenta',
+        v: S.USER.mail,
+        ro: 1,
+        hint: 'Se borrarán tu cuenta y todos tus eventos, y no se podrán recuperar. El correo queda registrado: al volver a registrarte con él no tendrás otra prueba gratis.'
+      }], () => {
+        deleteAccount().then(() => location.reload()).catch(x => {
+          S.flash = x.message || 'No se ha podido eliminar la cuenta.';
+          render();
+        });
+      }, null);
+      document.querySelector('#edForm .btn').textContent = 'Eliminar mi cuenta';
       return;
     }
     if (b.dataset.udel) {
@@ -95,6 +148,7 @@ export function init() {
       }], v => {
         [S.USER.n, S.USER.empresa] = v;
         saveUser();
+        saveAccountProfile();
       }, null);
       return;
     }

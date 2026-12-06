@@ -1,5 +1,6 @@
-// Carga y guardado de datos. Hoy usa el almacenamiento del navegador a través de services/storage.js; aquí se conectará la base de datos.
-import { storage } from './storage.js';
+// Carga y guardado de datos a través de services/storage.js: en el navegador (modo demostración)
+// o en la base de datos de Supabase cuando hay cuenta (cada usuario tiene sus propios datos).
+import { isCloud, storage } from './storage.js';
 import { EVENTS, SEEDASSIGN, SEEDS } from '../data/seed.js';
 import { S } from '../state/store.js';
 
@@ -48,9 +49,11 @@ export const save = () => {
 };
 
 export function init() {
+  // Con cuenta, cada usuario ve solo lo suyo: una cuenta nueva empieza vacía, sin los eventos ni el equipo de ejemplo.
+  if (isCloud()) EVENTS.splice(0, EVENTS.length);
   try {
     const s = JSON.parse(storage.getItem('ev-proto3') || storage.getItem('ev-proto2'));
-    if (Array.isArray(s) && s.length) EVENTS.splice(0, EVENTS.length, ...s);
+    if (Array.isArray(s) && (s.length || isCloud())) EVENTS.splice(0, EVENTS.length, ...s);
   } catch (e) {}
   EVENTS.forEach(norm);
   try {
@@ -58,6 +61,9 @@ export function init() {
     if (T && T.team) {
       S.TEAM = T.team;
       S.CHAT = T.chat || S.CHAT;
+    } else if (isCloud()) {
+      S.TEAM = [];
+      S.CHAT = [];
     } else {
       EVENTS.forEach(e => e.tasks.forEach(t => {
         const a = SEEDASSIGN[t[0]];
@@ -66,14 +72,15 @@ export function init() {
           t[5] = a[1];
         }
       }));
-      if (EVENTS[0].docs[0]) EVENTS[0].docs[0].shared = ['c1', 'c2'];
+      if (EVENTS[0] && EVENTS[0].docs[0]) EVENTS[0].docs[0].shared = ['c1', 'c2'];
     }
   } catch (x) {}
+  if (isCloud()) S.USER = { n: '', empresa: '', mail: '', plan: 'starter', trialUsed: null, trial: null };
   try {
     const u = JSON.parse(storage.getItem('ev-user'));
     if (u && u.plan) {
       S.USER = Object.assign(S.USER, u);
-      if (!S.USER.mail) S.USER.mail = 'lucia@ejemplo.com';
+      if (!S.USER.mail && !isCloud()) S.USER.mail = 'lucia@ejemplo.com';
     }
   } catch (x) {}
 }

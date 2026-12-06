@@ -3,6 +3,7 @@ import { MES, TODAY } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
 import { analyse, items, prog, upcoming } from '../lib/domain.js';
 import { d, days, esc, fdate } from '../lib/format.js';
+import { S } from '../state/store.js';
 
 export function pInicio() {
   const up = upcoming(),
@@ -17,11 +18,15 @@ export function pInicio() {
   const lim = new Date(TODAY);
   lim.setDate(lim.getDate() + 14);
   const wk = items().filter(x => x.kind !== 'done' && x.kind !== 'late' && d(x.date) >= TODAY && d(x.date) <= lim).sort((a, b) => a.date.localeCompare(b.date));
-  let h = `<h1>Hola, Lucía</h1><p class="meta" style="margin:0">${TODAY.toLocaleDateString('es-ES', {
+  const nombre = (S.USER.n || '').trim().split(/\s+/)[0];
+  let h = `<h1>${nombre ? 'Hola, ' + esc(nombre) : 'Hola'}</h1><p class="meta" style="margin:0">${TODAY.toLocaleDateString('es-ES', {
     weekday: 'long',
     day: 'numeric',
     month: 'long'
   })} · ${up.length} eventos en marcha</p>`;
+  if (!EVENTS.length) {
+    return h + `<section class="card welcome"><h2>Te damos la bienvenida a Kmon</h2><p>Empieza creando tu primer evento. Cuéntalo con tus palabras o usa una plantilla, y Kmon te dirá qué necesitas y qué te falta: tareas, proveedores, invitados y presupuesto.</p><button class="btn terra" data-newev="1">+ Crear mi primer evento</button></section>`;
+  }
   if (nx) {
     const p = prog(nx.e),
       L = days(d(nx.e.date), TODAY);

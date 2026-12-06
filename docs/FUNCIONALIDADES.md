@@ -1,6 +1,9 @@
 # Qué es real y qué es demostrativo
 
-"Real" quiere decir que funciona de verdad para quien usa la app en su navegador. Hoy todos los datos se guardan en ese navegador (localStorage): no pasan a otro dispositivo ni a otras personas. Eso cambia cuando se conecte la base de datos (ver `ARQUITECTURA.md`).
+"Real" quiere decir que funciona de verdad. Hay dos modos:
+
+- **Con Supabase conectado** (variables `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en Vercel): cada persona se registra con su correo y contraseña, entra en su propia cuenta y sus datos se guardan en la base de datos, así que los ve desde cualquier dispositivo. Una cuenta nueva empieza vacía, con una bienvenida.
+- **Sin Supabase** (modo demostración): no se pide registro, se ven los datos de ejemplo y todo se guarda solo en ese navegador (localStorage).
 
 ## Funciona de verdad
 
@@ -25,6 +28,11 @@
 | Invitación | Título, enlace personalizado, foto de portada, mensaje; el enlace abre la vista del invitado con su formulario | `src/pages/evento.js`, `src/pages/invitacion.js` |
 | Zona de trabajo | Tablero Pendiente / En curso / Hecha, asignar responsable, fichas del equipo, filtro por persona | `src/pages/trabajo.js` |
 | Planes | Los límites del plan elegido se aplican: eventos activos, invitados, Zona de trabajo desde Professional, Temática desde Individual | `src/config/constants.js`, `src/lib/domain.js` |
+| Registro y acceso | Crear cuenta (nombre, correo, contraseña, aceptar condiciones), confirmar el correo, entrar, mantener la sesión iniciada, recuperar contraseña, cerrar sesión | `src/pages/acceso.js`, `src/services/auth.js` |
+| Datos por usuario | Eventos, equipo, chat y ajustes de cada cuenta en la tabla `app_data` de Supabase | `src/services/storage.js`, `supabase/esquema.sql` |
+| Correo fijo | El correo de registro no se puede cambiar (lo impide la base de datos) | `supabase/esquema.sql` |
+| Prueba gratis única | Con cuenta, la base de datos guarda la huella del correo y no deja repetir la prueba, aunque se borre la cuenta | `supabase/esquema.sql`, `src/app/events.js` |
+| Eliminar cuenta | Con cuenta, borra la cuenta y todos sus datos; el correo queda registrado para las pruebas gratis. Necesita `SUPABASE_SERVICE_ROLE_KEY` en Vercel | `api/eliminar-cuenta.js` |
 | Modo oscuro | Sigue el ajuste del dispositivo | `src/styles/01-tokens.css` |
 
 Límite práctico de hoy: el navegador deja guardar unos 5 MB, así que caben pocas imágenes o documentos. Si se llena, la app lo avisa.
@@ -33,15 +41,14 @@ Límite práctico de hoy: el navegador deja guardar unos 5 MB, así que caben po
 
 | Qué | Cómo está hoy | Qué hace falta |
 |---|---|---|
-| Guardado de datos | Solo en el navegador de cada persona | Base de datos (Supabase) |
+| Archivos (temática, documentos, portada) | Con cuenta se guardan dentro de los datos del usuario, lo que sirve para pocos archivos | Supabase Storage |
+| Condiciones de uso y política de privacidad | La casilla del registro existe, pero todavía no hay textos legales que enlazar | Redactar los textos (RGPD) y enlazarlos |
 | Respuestas de la invitación | El invitado puede abrir el enlace y responder, pero su respuesta se queda en su propio navegador y no llega a la organizadora | Base de datos + guardar las respuestas desde el servidor |
 | Vista previa del enlace en WhatsApp | Simulada en pantalla | Página propia por invitación con etiquetas Open Graph (título y foto), servida desde Vercel |
 | Análisis con IA al crear evento | Funciona en Vercel en cuanto se añade `ANTHROPIC_API_KEY`; sin ella se usa el análisis básico. La función `/api/analizar-evento` no pide login | Proteger la función con login (Supabase) y, si se quiere, limitar el uso por plan |
 | Colaboradores | Se pueden añadir y asignar, pero no reciben nada ni pueden entrar | Login + invitaciones por correo + permisos |
 | Chat interno | Los mensajes solo se ven en tu navegador | Base de datos en tiempo real |
 | Compartir documentos con el equipo | Solo marca con quién está compartido | Login + almacenamiento de archivos con permisos |
-| Cuenta y correo | Usuario local de ejemplo; el correo aparece bloqueado pero no hay registro real | Login (Supabase Auth) |
-| Cambio de plan y prueba gratis | Se simula sin cobrar; la regla de una prueba por correo se aplica solo en este navegador | Stripe + comprobación en el servidor |
-| Eliminar cuenta | Solo muestra el aviso | Login + borrado en el servidor conservando la huella del correo para las pruebas |
+| Cambio de plan y prueba gratis | Se simula sin cobrar. Con cuenta, la regla de una prueba por correo ya se comprueba en la base de datos | Stripe |
 | Funciones listadas en los planes que aún no existen | Recordatorios automáticos, exportación a PDF, comparación de presupuestos, informes, códigos QR, acreditaciones, personal y turnos, roles y permisos, varios clientes, logotipo propio | Desarrollo nuevo, fase a fase |
-| Datos de ejemplo | Tres eventos, un equipo y un chat de muestra | Se quitan al conectar la base de datos (o se dejan como evento de demostración) |
+| Datos de ejemplo | Tres eventos, un equipo y un chat de muestra, solo en el modo demostración | Nada: las cuentas reales empiezan vacías |

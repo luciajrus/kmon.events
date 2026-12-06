@@ -10,6 +10,7 @@ import { pInicio } from '../pages/inicio.js';
 import { pGuest } from '../pages/invitacion.js';
 import { pWork } from '../pages/trabajo.js';
 import { S } from '../state/store.js';
+import { signedIn } from '../services/account.js';
 
 export const TITLES = {
   inicio: 'Inicio',
@@ -28,10 +29,10 @@ export function render() {
     m.innerHTML = pGuest(S.guestEv);
     return;
   }
-  m.innerHTML = (S.page === 'inicio' ? pInicio() : S.page === 'eventos' ? pEventos() : S.page === 'calendario' ? pCal() : S.page === 'checklist' ? pCheck() : S.page === 'trabajo' ? pWork() : S.page === 'cuenta' ? pCuenta() : pDetalle()) + '<p class="note">Prototipo con datos de ejemplo. Los cambios se guardan solo en este navegador.</p>';
+  m.innerHTML = (S.page === 'inicio' ? pInicio() : S.page === 'eventos' ? pEventos() : S.page === 'calendario' ? pCal() : S.page === 'checklist' ? pCheck() : S.page === 'trabajo' ? pWork() : S.page === 'cuenta' ? pCuenta() : pDetalle()) + (signedIn() ? '' : '<p class="note">Prototipo con datos de ejemplo. Los cambios se guardan solo en este navegador.</p>');
   document.getElementById('ptitle').textContent = TITLES[S.page];
-  document.getElementById('meBtn').textContent = ini(S.USER.n || 'L');
-  document.getElementById('planFoot').textContent = 'Plan ' + PL().n + ' · prototipo con datos de ejemplo.';
+  document.getElementById('meBtn').textContent = ini(S.USER.n || S.USER.mail || 'K');
+  document.getElementById('planFoot').textContent = 'Plan ' + PL().n + (signedIn() ? '' : ' · prototipo con datos de ejemplo.');
   {
     const mm = document.getElementById('msgs');
     if (mm) mm.scrollTop = mm.scrollHeight;
