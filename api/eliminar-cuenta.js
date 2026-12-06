@@ -8,8 +8,8 @@ import { createHash } from 'node:crypto';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
-  const url = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
-  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || '').trim().replace(/\/(rest|auth)\/v1\/?$/, '').replace(/\/+$/, '');
+  const secret = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   if (!url || !secret) return res.status(503).json({ error: 'La eliminación de cuentas todavía no está configurada en el servidor.' });
 
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');

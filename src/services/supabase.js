@@ -4,8 +4,9 @@
 // como demostración, con los datos guardados en el navegador.
 import { createClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// Se acepta también la dirección copiada con /rest/v1/ al final (así aparece en Supabase > Data API).
+const url = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/(rest|auth)\/v1\/?$/, '').replace(/\/+$/, '');
+const key = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
 
 // Hay que mirarlo antes de crear el cliente, porque el cliente limpia la dirección al leer el enlace.
 export const fromRecoveryLink = /type=recovery/.test(location.hash) || /type=recovery/.test(location.search);
