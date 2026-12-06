@@ -14,6 +14,7 @@ export function pEventos() {
   })).filter(x => S.filter === 'Todos' || x.e.type === S.filter).sort((a, b) => d(a.e.date) - d(b.e.date));
   return `<h1>Eventos</h1><p class="meta" style="margin:0">Todos tus eventos, del más cercano al más lejano.</p>
  <div class="filters">${types.map(t => `<button class="chip ${t === S.filter ? 'on' : ''}" data-filter="${t}">${t}</button>`).join('')}</div>
+ ${EVENTS.length ? '' : '<section class="card welcome"><p>Todavía no tienes eventos.</p><button class="btn terra" data-newev="1">+ Crear mi primer evento</button></section>'}
  <div class="evgrid">${list.map(({
     e,
     i

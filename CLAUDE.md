@@ -23,7 +23,7 @@ App web "Organizador de eventos" (Vite + JavaScript con módulos ES, sin framewo
 - Las páginas (`src/pages/*.js`) devuelven HTML como texto. Todo valor que venga de datos debe pasar por `esc()` (`src/lib/format.js`).
 - Estado: `S` en `src/state/store.js`; eventos en `EVENTS` (`src/data/seed.js`). Tras modificar datos, llamar a `save()` / `saveTeam()` / `saveUser()` y luego `render()`.
 - Tareas: arrays `[texto, área, fecha, hecha(0/1), responsable, estado]`. Proveedores: `[nombre, categoría, estado, importe, pagado]`.
-- Guardado vía `src/services/storage.js` (hoy localStorage). Base de datos, login y pagos: ver `docs/ARQUITECTURA.md`.
+- Guardado vía `src/services/storage.js`: localStorage en modo demostración y tabla `app_data` de Supabase cuando hay cuenta. Registro y acceso con Supabase (`src/pages/acceso.js`, `src/services/auth.js`, `supabase/esquema.sql`), activos solo si existen `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. Las cuentas nuevas empiezan vacías (decidido por la dueña). Pagos: ver `docs/ARQUITECTURA.md`.
 - Qué es real y qué es demostrativo: `docs/FUNCIONALIDADES.md` (actualizarlo al conectar cada pieza).
 - Crear evento: por defecto página en blanco (`briefForm`) → revisión (`reviewForm`) → evento; el formulario clásico (`newForm`) sigue en el mismo diálogo. Análisis en `src/lib/brief.js` (IA vía `api/analizar-evento.js` con respaldo local sin IA). Los eventos creados así guardan `need` (proveedores por contratar, sustituye a los de la plantilla) y `brief` (texto original).
 - Estilos separados por zona en `src/styles/`, cargados en orden desde `index.css`; el orden importa.

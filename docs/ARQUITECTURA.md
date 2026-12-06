@@ -9,12 +9,21 @@
 - **Guardado.** `src/services/persistence.js` carga y guarda en tres claves: `ev-proto3` (eventos), `ev-team` (equipo y chat) y `ev-user` (usuario y plan). Todo pasa por `src/services/storage.js`.
 - **Rutas.** La vista del invitado se abre con `#slug-de-la-invitacion` (o `#invitacion-N`). `vercel.json` sirve `index.html` en cualquier ruta, para poder usar rutas limpias más adelante.
 
-## Siguiente paso recomendado: base de datos y login con Supabase
+## Registro y datos por usuario (hecho, 2026-12-06)
+
+- `src/services/supabase.js` crea el cliente solo si existen `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. Sin ellas la app funciona como antes (modo demostración).
+- `src/main.js` comprueba la sesión: sin sesión pinta `src/pages/acceso.js` (crear cuenta, entrar, revisa tu correo, recuperar contraseña, contraseña nueva); con sesión carga los datos del usuario y arranca la app.
+- `src/services/storage.js` en modo nube guarda cada clave (`ev-proto3`, `ev-team`, `ev-user`) en la tabla `app_data` del usuario. Al entrar se cargan en memoria y cada cambio se sube medio segundo después. Así las páginas no han cambiado.
+- `src/services/account.js` aplica el perfil: el correo sale de la cuenta, nombre y empresa de `profiles`, y la prueba usada de `trial_emails`.
+- Base de datos: `supabase/esquema.sql` (tablas `profiles`, `app_data`, `trial_emails`; funciones `prueba_usada` y `usar_prueba`; disparadores que crean el perfil al registrarse y que impiden cambiar el correo). Todas las tablas tienen RLS: cada usuario solo ve lo suyo.
+- `api/eliminar-cuenta.js` borra la cuenta con la clave secreta del servidor y guarda antes la huella del correo.
+
+## Siguientes pasos con Supabase
 
 Supabase da base de datos Postgres, login por correo y almacenamiento de archivos, y funciona bien con Vercel. Orden sugerido:
 
-1. **Login** (`src/services/auth.js`): registro e inicio de sesión por correo. El correo no se puede cambiar.
-2. **Tablas** (propuesta inicial):
+1. ~~Login~~ (hecho).
+2. **Tablas por entidad** (cuando haga falta compartir eventos entre usuarios; hoy cada usuario guarda sus datos en `app_data`):
    - `profiles` (id = usuario, nombre, empresa, plan, trial_used_at, trial_plan)
    - `trial_emails` (hash del correo, fecha, plan): se conserva aunque se borre la cuenta, para que no se repita la prueba gratis
    - `events` (id, owner_id, nombre, tipo, fecha, lugar, invitados previstos, has_budget, budget, tema, título y slug de invitación, mensaje, portada)

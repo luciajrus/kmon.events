@@ -77,7 +77,9 @@ src/
     storage.js             Dónde se guardan los datos (hoy el navegador)
     persistence.js         Carga y guardado de eventos, equipo y usuario
     files.js               Subida de archivos e imágenes
-    auth.js                Login (preparado, sin conectar)
+    auth.js                Registro, acceso y baja con Supabase
+    supabase.js            Cliente de Supabase (solo si hay claves)
+    account.js             Datos del usuario que ha entrado
     subscriptions.js       Pagos y suscripciones (preparado, sin conectar)
   state/store.js           Estado compartido de la app
   styles/                  Estilos separados por zona, cargados en orden desde index.css
