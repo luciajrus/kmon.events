@@ -6,10 +6,13 @@
 @media(min-width:1000px){.drawer h3.brandmark{font-size:30px}.drawer h3.brandmark .be{color:#B04A5C}}
 .auth-brand .brandmark{font-size:1em}
 .auth-brand .brandmark .be{color:#B04A5C}
-/* Acceso: K sola en la parte marrón y nombre grande encima del formulario */
-.auth-k{width:72px;height:72px;border-radius:4px;display:block}
+/* Acceso: en la parte marrón solo la K (sin fondo), centrada y grande; nombre grande encima del formulario */
+.auth-side{justify-content:center;align-items:center}
+.auth-side .auth-pitch,.auth-side .auth-copy{display:none}
+.auth-brand{justify-content:center}
+.auth-k{width:auto;height:300px;display:block}
 .auth-col{width:100%;max-width:420px;display:flex;flex-direction:column}
 .auth-col .auth-form{max-width:none}
-.auth-mark{font-size:52px;color:var(--side,#49352D);margin:0 0 34px}
-.auth-mark .be{color:#7A1F2E}
-@media(max-width:999px){.auth-k{width:52px;height:52px}.auth-col{max-width:520px}.auth-mark{font-size:40px;margin:22px 0 18px}}
+.auth-mark{font-size:72px;color:var(--side,#49352D);margin:0 0 36px;justify-content:center}
+.auth-mark .be{color:#B04A5C}
+@media(max-width:999px){.auth-side{padding:calc(env(safe-area-inset-top,0px) + 26px) 24px 26px}.auth-k{height:110px}.auth-col{max-width:520px}.auth-mark{font-size:50px;margin:24px 0 20px}}
