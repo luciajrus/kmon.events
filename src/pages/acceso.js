@@ -6,7 +6,7 @@ import { authError, resendConfirmation, sendPasswordReset, setNewPassword, signI
 const A = { view: 'entrar', mail: '', err: '', busy: false, onReady: null };
 
 const side = `<aside class="auth-side">
-  <div class="auth-brand"><span class="brandmark"><span class="bw">K·mon</span><span class="be">events</span></span></div>
+  <div class="auth-brand"><img class="auth-k" src="/kmon-k-512.png" alt="K·mon events" width="72" height="72"></div>
   <div class="auth-pitch">
     <h2>Organiza cualquier evento sin olvidar ningún detalle.</h2>
     <p>Checklist, invitados, proveedores, presupuesto, calendario y equipo en un mismo sitio. Kmon te dice qué necesitas y qué te falta.</p>
@@ -69,7 +69,7 @@ export function renderAuth() {
   document.body.classList.add('authview');
   document.title = 'K·mon events';
   const m = document.getElementById('main');
-  m.innerHTML = `<div class="auth auth-${A.view}">${side}<section class="auth-main">${form()}</section></div>`;
+  m.innerHTML = `<div class="auth auth-${A.view}">${side}<section class="auth-main"><div class="auth-col"><div class="brandmark auth-mark" aria-hidden="true"><span class="bw">K·mon</span><span class="be">events</span></div>${form()}</div></section></div>`;
 }
 
 export function showAuth(view, onReady) {
