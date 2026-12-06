@@ -7,12 +7,12 @@
 .auth-brand .brandmark{font-size:1em}
 .auth-brand .brandmark .be{color:#B04A5C}
 /* Acceso: en la parte marrón solo la K (sin fondo), centrada y grande; nombre grande encima del formulario */
-.auth-side{justify-content:center;align-items:center}
-.auth-side .auth-pitch,.auth-side .auth-copy{display:none}
 .auth-brand{justify-content:center}
-.auth-k{width:auto;height:300px;display:block}
+.auth-k{width:auto;height:230px;display:block}
 .auth-col{width:100%;max-width:420px;display:flex;flex-direction:column}
 .auth-col .auth-form{max-width:none}
 .auth-mark{font-size:72px;color:var(--side,#49352D);margin:0 0 36px;justify-content:center}
 .auth-mark .be{color:#B04A5C}
-@media(max-width:999px){.auth-side{padding:calc(env(safe-area-inset-top,0px) + 26px) 24px 26px}.auth-k{height:110px}.auth-col{max-width:520px}.auth-mark{font-size:50px;margin:24px 0 20px}}
+@media(max-width:999px){.auth-k{height:96px}.auth-col{max-width:520px}.auth-mark{font-size:50px;margin:24px 0 20px}}
+/* La K del nombre con la forma del logo */
+.brandmark .kk{display:inline-block;width:.6em;height:.71em;margin-right:.015em;background:currentColor;-webkit-mask:url(/kmon-k-forma.png) center/contain no-repeat;mask:url(/kmon-k-forma.png) center/contain no-repeat;vertical-align:baseline}
