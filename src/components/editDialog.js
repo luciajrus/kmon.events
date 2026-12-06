@@ -1,0 +1,227 @@
+// Diálogo genérico de edición (eventos, tareas, proveedores, invitados, cronograma, documentos).
+import { render } from '../app/router.js';
+import { AREAS, STS, TPL } from '../config/constants.js';
+import { EVENTS } from '../data/seed.js';
+import { hasB, idOf, nameOf, stOf } from '../lib/domain.js';
+import { esc } from '../lib/format.js';
+import { save } from '../services/persistence.js';
+import { S } from '../state/store.js';
+
+export // --------- edición genérica ---------
+const edlg = document.getElementById('edlg');
+
+export function openEdit(title, fields, onSave, onDel) {
+  document.getElementById('edTitle').textContent = title;
+  document.getElementById('edFields').innerHTML = fields.map((f, i) => `<label for="ef${i}">${f.l}</label>${f.o ? `<select id="ef${i}">${f.o.map(o => `<option ${o === f.v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>` : `<input id="ef${i}" type="${f.t || 'text'}" value="${esc(f.v ?? '')}" ${f.req ? 'required' : ''} ${f.ro ? 'readonly class="ro"' : ''}>${f.hint ? `<small class="meta" style="display:block;font-size:13px;margin-top:4px">${f.hint}</small>` : ''}`}`).join('');
+  S.edSave = () => onSave(fields.map((f, i) => {
+    const v = document.getElementById('ef' + i).value.trim();
+    return f.t === 'number' ? +v || 0 : v;
+  }));
+  S.edDel = onDel;
+  document.getElementById('edDel').hidden = !onDel;
+  document.querySelector('#edForm .btn').textContent = 'Guardar';
+  try {
+    edlg.showModal();
+  } catch (x) {
+    edlg.setAttribute('open', '');
+  }
+}
+
+export function edit(kind, i) {
+  const e = EVENTS[S.cur];
+  if (kind === 'event') openEdit('Editar evento', [{
+    l: 'Nombre',
+    v: e.name,
+    req: 1
+  }, {
+    l: 'Tipo',
+    v: e.type,
+    o: Object.keys(TPL)
+  }, {
+    l: 'Fecha',
+    v: e.date,
+    t: 'date',
+    req: 1
+  }, {
+    l: 'Lugar',
+    v: e.place
+  }, {
+    l: 'Invitados previstos',
+    v: e.guests,
+    t: 'number'
+  }, {
+    l: '¿Hay presupuesto?',
+    v: hasB(e) ? 'Sí' : 'No',
+    o: ['Sí', 'No']
+  }, {
+    l: 'Cantidad del presupuesto (€), opcional',
+    v: e.budget || '',
+    t: 'number'
+  }, {
+    l: 'Temática (déjalo vacío si no hay)',
+    v: e.tema || ''
+  }], v => {
+    [e.name, e.type, e.date, e.place, e.guests] = v;
+    e.hasBudget = v[5] === 'Sí';
+    e.budget = e.hasBudget ? v[6] : 0;
+    e.tema = v[7];
+  }, () => {
+    EVENTS.splice(S.cur, 1);
+    S.cur = 0;
+    S.page = 'eventos';
+  });
+  if (kind === 'task') {
+    const t = e.tasks[i];
+    openEdit('Editar tarea', [{
+      l: 'Tarea',
+      v: t[0],
+      req: 1
+    }, {
+      l: 'Área',
+      v: t[1],
+      o: AREAS
+    }, {
+      l: 'Fecha límite',
+      v: t[2],
+      t: 'date',
+      req: 1
+    }, {
+      l: 'Estado',
+      v: stOf(t),
+      o: STS
+    }, {
+      l: 'Responsable',
+      v: nameOf(t[4]),
+      o: ['Sin asignar', ...S.TEAM.map(c => c.n)]
+    }], v => {
+      e.tasks[i] = [v[0], v[1], v[2], v[3] === 'Hecha' ? 1 : 0, idOf(v[4]), v[3]];
+    }, () => e.tasks.splice(i, 1));
+  }
+  if (kind === 'vendor') {
+    const t = e.vendors[i];
+    openEdit('Editar proveedor', [{
+      l: 'Nombre',
+      v: t[0],
+      req: 1
+    }, {
+      l: 'Categoría',
+      v: t[1],
+      req: 1
+    }, {
+      l: 'Estado',
+      v: t[2],
+      o: ['Contratado', 'Presupuesto pedido', 'Descartado']
+    }, {
+      l: 'Importe (€)',
+      v: t[3],
+      t: 'number'
+    }, {
+      l: 'Pagado (€)',
+      v: t[4],
+      t: 'number'
+    }], v => {
+      e.vendors[i] = v;
+    }, () => e.vendors.splice(i, 1));
+  }
+  if (kind === 'guest') {
+    const g = e.gl[i];
+    openEdit('Editar invitado', [{
+      l: 'Nombre',
+      v: g.n,
+      req: 1
+    }, {
+      l: 'Apellidos',
+      v: g.a
+    }, {
+      l: 'Teléfono',
+      v: g.tel,
+      t: 'tel'
+    }, {
+      l: 'Email',
+      v: g.mail,
+      t: 'email'
+    }, {
+      l: 'Asistencia',
+      v: g.rsvp,
+      o: ['Sí', 'Pendiente', 'No']
+    }, {
+      l: 'Menú o alergias',
+      v: g.menu
+    }], v => {
+      Object.assign(g, {
+        n: v[0],
+        a: v[1],
+        tel: v[2],
+        mail: v[3],
+        rsvp: v[4],
+        menu: v[5]
+      });
+    }, () => e.gl.splice(i, 1));
+  }
+  if (kind === 'sched') {
+    const t = e.sched[i];
+    openEdit('Editar momento', [{
+      l: 'Hora',
+      v: t[0],
+      t: 'time',
+      req: 1
+    }, {
+      l: 'Qué pasa',
+      v: t[1],
+      req: 1
+    }], v => {
+      e.sched[i] = v;
+      e.sched.sort((a, b) => a[0].localeCompare(b[0]));
+    }, () => e.sched.splice(i, 1));
+  }
+  if (kind === 'doc') {
+    const f = e.docs[i];
+    openEdit('Editar documento', [{
+      l: 'Nombre',
+      v: f.name,
+      req: 1
+    }, {
+      l: 'Categoría',
+      v: f.cat,
+      o: ['Factura', 'Contrato', 'Presupuesto', 'Seguro', 'Otro']
+    }, {
+      l: 'Importe (€), si aplica',
+      v: f.amount || '',
+      t: 'number'
+    }], v => {
+      f.name = v[0];
+      f.cat = v[1];
+      f.amount = v[2];
+    }, () => e.docs.splice(i, 1));
+  }
+}
+
+// --------- archivos ---------
+
+export function init() {
+  document.getElementById('edForm').addEventListener('submit', ev => {
+    ev.preventDefault();
+    S.edSave && S.edSave();
+    edlg.close();
+    save();
+    render();
+  });
+  document.getElementById('edCancel').onclick = () => edlg.close();
+  document.getElementById('edDel').onclick = ev => {
+    if (!S.delArm) {
+      S.delArm = 1;
+      ev.target.textContent = '¿Seguro? Pulsa otra vez';
+      return;
+    }
+    S.delArm = 0;
+    ev.target.textContent = 'Eliminar';
+    S.edDel && S.edDel();
+    edlg.close();
+    save();
+    render();
+  };
+  edlg.addEventListener('close', () => {
+    S.delArm = 0;
+    document.getElementById('edDel').textContent = 'Eliminar';
+  });
+}

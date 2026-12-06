@@ -1,0 +1,31 @@
+/* Asistencia, invitación personalizada, vista de WhatsApp y diálogo de compartir. */
+.yn{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;flex:0 0 auto}
+.yn button{border:0;background:var(--card);padding:8px 14px;cursor:pointer;font-size:14px;white-space:nowrap}
+.yn button+button{border-left:1px solid var(--line)}
+.yn button.si{background:color-mix(in srgb,var(--olive) 22%,var(--card));font-weight:700}
+.yn button.no{background:color-mix(in srgb,var(--terra) 18%,var(--card));font-weight:700}
+.gl{grid-template-columns:minmax(0,1fr) auto auto}
+.via{font-size:12px;color:var(--lav);font-weight:600}
+.inv{background:linear-gradient(160deg,var(--pinkl),var(--lavl));border-radius:4px;padding:28px 22px;text-align:center;max-width:460px;margin:0 auto}
+.inv .k{font-size:13px;color:var(--mut)}.inv h3{font-family:"Cormorant Garamond",serif;font-size:clamp(28px,6vw,38px);line-height:1.1;margin:8px 0}
+.inv p{margin:6px 0}.inv .when{font-family:"Cormorant Garamond",serif;font-size:20px}
+.linkbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}.linkbox code{flex:1 1 220px;background:var(--soft);padding:10px;border-radius:4px;font-size:13px;overflow-wrap:anywhere}
+.rsvp label{display:block;font-size:14px;margin:12px 0 4px;text-align:left}.rsvp input,.rsvp textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--card);font-size:16px;font:inherit}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.big2 button{padding:14px;border:1px solid var(--line);border-radius:4px;background:var(--card);cursor:pointer;font-size:16px}.big2 button.on{border-color:var(--lav);background:var(--lavl);font-weight:700}
+.guestview .top,.guestview .drawer,.guestview .scrim{display:none}
+.notebox{background:var(--soft);border-radius:4px;padding:12px 14px;font-size:14px;color:var(--mut);margin-top:14px}
+@media(max-width:600px){.area{grid-template-columns:96px minmax(0,1fr) 44px;font-size:15px}.gl{grid-template-columns:minmax(0,1fr) auto}.gl .yn{grid-column:1;justify-self:start}.gl .ed{grid-column:2;grid-row:1/3}}
+.yn button.pe{background:color-mix(in srgb,var(--ochre) 20%,var(--card));font-weight:700}
+.inv .cover{display:block;width:calc(100% + 44px);margin:-28px -22px 18px;height:200px;object-fit:cover;border-radius:4px 18px 0 0}
+.inv{overflow:hidden}
+.fl{display:block;font-size:14px;margin:12px 0 4px}.fi{width:100%;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--card);font:inherit;font-size:16px}
+.wa{background:#e6ddd4;border-radius:4px;padding:14px;background-image:radial-gradient(rgba(0,0,0,.04) 1px,transparent 1px);background-size:12px 12px}
+.bub{background:#d9fdd3;color:#111;border-radius:4px;padding:4px;max-width:330px;margin-left:auto;font-size:14px;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.bub p{margin:6px 8px;white-space:pre-line}.bub .lk{color:#027eb5;overflow-wrap:anywhere;font-size:13px}
+.og{background:#cfe9c8;border-radius:4px;overflow:hidden}.og img{display:block;width:100%;height:160px;object-fit:cover}.ogph{height:120px;display:grid;place-content:center;background:linear-gradient(135deg,#f8e2e8,#e6ddf4);font-family:"Cormorant Garamond",serif;font-size:20px;color:#4a3a30;padding:10px;text-align:center}
+.ogt{padding:8px 10px}.ogt b{display:block}.ogt span{font-size:12px;color:#555}
+.sopts{display:grid;gap:8px;margin:10px 0}
+.sopt{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:10px;cursor:pointer;color:inherit;text-decoration:none;font:inherit}
+.sopt:hover{border-color:var(--lav)}.sopt small{display:block;color:var(--mut);font-size:13px}
+.sic{width:42px;height:42px;border-radius:4px;background:var(--lavl);color:var(--lav);display:grid;place-content:center;font-weight:700;font-size:13px}
+@media(max-width:600px){.yn button{padding:8px 10px;font-size:13px}}

@@ -1,0 +1,32 @@
+/* Crear evento desde una página en blanco: hoja para escribir y revisión antes de crear. */
+dialog.wide{max-width:680px}
+.brief h2{margin-bottom:4px}
+.brief-sub{margin:0 0 14px;font-size:15px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hoja{display:block;width:100%;min-height:300px;max-height:55vh;resize:vertical;padding:22px 24px;border:1px solid var(--line);border-radius:4px;background:var(--bg);background-image:linear-gradient(to bottom,transparent 31px,color-mix(in srgb,var(--line) 70%,transparent) 32px);background-size:100% 32px;background-attachment:local;background-position:0 22px;font:17px/32px Inter,system-ui,sans-serif;color:var(--ink)}
+.hoja:focus{outline:none;border-color:var(--lav);box-shadow:0 0 0 3px var(--lavl)}
+.hoja::placeholder{color:var(--mut);opacity:.85}
+.brief-hint{font-size:13px;margin:8px 2px 0}
+.brief-err{margin:10px 0 0;color:var(--terra);font-size:14px}
+.brief-act{align-items:center;margin-top:18px}.brief-act .sp{flex:1}
+.linkbtn{border:0;background:none;padding:6px 2px;color:var(--lav);font-weight:700;cursor:pointer;font-size:14px}
+.linkbtn:hover{text-decoration:underline}
+.btn[disabled]{opacity:.75;cursor:progress}
+.rv-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.rv-wide{grid-column:1/-1}
+.rv-grid label{margin-top:10px}
+dialog select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:16px}
+.rv-grid small{display:block;font-size:12px;margin-top:3px}
+.rv-h{font-family:"Cormorant Garamond",serif;font-size:18px;margin:20px 0 4px}.rv-h .meta{font-family:Inter,sans-serif;font-size:14px;font-weight:400}
+.rv-note{font-size:13px;margin:0 0 8px}
+.rv-tasks{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto;padding-right:2px}
+.rv-task{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.rv-task input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--lav);margin:0}
+dialog .rv-task input[type=text]{border:0;background:none;padding:4px 0;font-size:15px;width:100%}
+.rv-task input[type=text]:focus{outline:none;border-bottom:1px solid var(--lav)}
+.rv-task .tag{font-size:12px}
+.rv-task.off{opacity:.5}.rv-task.off input[type=text]{text-decoration:line-through}
+.rv-vendors{display:flex;flex-wrap:wrap;gap:6px}
+.rv-vendors .chip{display:inline-flex;align-items:center;gap:6px;background:var(--lavl);border-color:var(--lavl)}
+.rv-vendors .chip b{font-weight:400;opacity:.6}
+.rv-add{display:flex;gap:6px;margin-top:8px}.rv-add input{flex:1}
+@media(max-width:600px){dialog.wide{padding:20px 16px}.hoja{min-height:260px;padding:16px;font-size:16px}.rv-grid{grid-template-columns:1fr}.brief-act .sp{display:none}.brief-act .linkbtn{flex-basis:100%;text-align:left}}

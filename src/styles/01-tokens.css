@@ -1,0 +1,9 @@
+/* Tokens de diseño: estilo corporativo Tierra (marfil, arena, camel, moka, chocolate, oliva, terracota), modo claro y oscuro. */
+/* VOICE corporativo y sobrio, cálido
+   IDEA agenda de cuero y papel: tonos tierra, terracota para lo urgente
+   PICTURE en inicio, la tarjeta del próximo evento con su cuenta atrás; en calendario, el mes completo
+   COLOUR arena, tierra oscura, terracota, oliva, ocre
+   TYPE Cormorant Garamond + Inter
+   LAYOUT menú lateral fijo en ordenador (3 rayitas en móvil); contenido en una columna amplia que se divide en dos en ordenador */
+:root{color-scheme:light dark;--bg:light-dark(#F2EBDD,#1E1916);--card:light-dark(#FBF7F0,#29221E);--soft:light-dark(#EAE0CF,#352C26);--ink:light-dark(#49352D,#F2EBDD);--mut:light-dark(#8A7766,#B5A493);--line:light-dark(#DCCFBB,#43382F);--terra:light-dark(#A65F48,#C98068);--olive:light-dark(#777653,#A3A27C);--ochre:light-dark(#B08A63,#CDA97F);--clay:light-dark(#998675,#B5A493);--lav:light-dark(#796052,#CDA97F);--lavl:light-dark(#E8DCC8,#3A2F27);--pink:light-dark(#B08A63,#B08A63);--pinkl:light-dark(#EFE4D3,#3A2D28);--side:#49352D;--sidei:#F2EBDD}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}

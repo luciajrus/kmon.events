@@ -1,0 +1,448 @@
+// Gestión centralizada de clics, cambios y formularios de toda la app.
+import { menu, render } from './router.js';
+import { edit, openEdit } from '../components/editDialog.js';
+import { preview } from '../components/previewDialog.js';
+import { openShare, shareAct } from '../components/shareDialog.js';
+import { PAL, TODAY } from '../config/constants.js';
+import { EVENTS } from '../data/seed.js';
+import { INV_BASE, PL, invLink, slugOf, who } from '../lib/domain.js';
+import { fdate, iso, slugify } from '../lib/format.js';
+import { addFiles, shrink } from '../services/files.js';
+import { save, saveTeam, saveUser } from '../services/persistence.js';
+import { S } from '../state/store.js';
+
+export const val = id => document.getElementById(id).value.trim();
+
+export function init() {
+  document.addEventListener('input', ev => {
+    if (ev.target.id === 'invSlug') {
+      const l = document.getElementById('linkTxt');
+      if (l) l.textContent = INV_BASE + '#' + slugify(ev.target.value);
+    }
+    if (ev.target.id === 'gq') {
+      const q = ev.target.value.trim().toLowerCase();
+      document.querySelectorAll('[data-q]').forEach(el => el.hidden = !!q && !el.dataset.q.includes(q));
+    }
+  });
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel]');
+    if (!b) return;
+    if (b.dataset.acct) {
+      S.acctView = b.dataset.acct;
+      S.page = 'cuenta';
+      menu(false);
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (b.dataset.trial) {
+      if (S.USER.trialUsed) {
+        S.flash = 'Ya has usado tu prueba gratis con este correo.';
+        render();
+        return;
+      }
+      const u = new Date(TODAY);
+      u.setDate(u.getDate() + 7);
+      S.USER.trialUsed = {
+        plan: b.dataset.trial,
+        date: iso(TODAY)
+      };
+      S.USER.trial = {
+        plan: b.dataset.trial,
+        until: iso(u)
+      };
+      S.USER.plan = b.dataset.trial;
+      saveUser();
+      S.acctView = 'main';
+      S.flash = 'Empieza tu semana gratis de ' + PL().n + '. Dura hasta el ' + fdate(S.USER.trial.until) + '.';
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (b.dataset.udel) {
+      openEdit('Eliminar cuenta', [{
+        l: 'Correo de la cuenta',
+        v: S.USER.mail,
+        ro: 1,
+        hint: 'Si eliminas la cuenta, este correo queda registrado. Al volver a registrarte con él no tendrás otra prueba gratis.'
+      }], () => {}, null);
+      document.querySelector('#edForm .btn').textContent = 'Entendido';
+      return;
+    }
+    if (b.dataset.plan) {
+      S.USER.plan = b.dataset.plan;
+      S.USER.trial = null;
+      saveUser();
+      S.acctView = 'main';
+      S.flash = 'Listo, ahora tienes el plan ' + PL().n + '.';
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (b.dataset.uedit) {
+      openEdit('Datos de la cuenta', [{
+        l: 'Nombre',
+        v: S.USER.n,
+        req: 1
+      }, {
+        l: 'Empresa o marca',
+        v: S.USER.empresa
+      }, {
+        l: 'Correo de registro',
+        v: S.USER.mail,
+        ro: 1,
+        hint: 'No se puede cambiar: la cuenta queda asociada a este correo.'
+      }], v => {
+        [S.USER.n, S.USER.empresa] = v;
+        saveUser();
+      }, null);
+      return;
+    }
+    if (b.dataset.scrollplans) {
+      S.page = 'cuenta';
+      S.acctView = 'planes';
+      menu(false);
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (b.dataset.wtab) S.wTab = b.dataset.wtab;
+    if (b.dataset.wwho) S.wWho = b.dataset.wwho;
+    if (b.dataset.wch) S.wCh = b.dataset.wch;
+    if (b.dataset.wadd) {
+      openEdit('Añadir colaborador', [{
+        l: 'Nombre y apellidos',
+        v: '',
+        req: 1
+      }, {
+        l: 'Rol',
+        v: ''
+      }, {
+        l: 'Email',
+        v: '',
+        t: 'email'
+      }], v => {
+        S.TEAM.push({
+          id: 'c' + Date.now().toString(36),
+          n: v[0],
+          rol: v[1],
+          mail: v[2],
+          c: PAL.find(x => !S.TEAM.some(m => m.c === x)) || PAL[S.TEAM.length % PAL.length]
+        });
+        saveTeam();
+      }, null);
+      return;
+    }
+    if (b.dataset.wedit) {
+      const c = who(b.dataset.wedit);
+      openEdit('Editar colaborador', [{
+        l: 'Nombre y apellidos',
+        v: c.n,
+        req: 1
+      }, {
+        l: 'Rol',
+        v: c.rol
+      }, {
+        l: 'Email',
+        v: c.mail,
+        t: 'email'
+      }], v => {
+        [c.n, c.rol, c.mail] = v;
+        saveTeam();
+      }, () => {
+        S.TEAM = S.TEAM.filter(x => x !== c);
+        EVENTS.forEach(e => {
+          e.tasks.forEach(t => {
+            if (t[4] === c.id) t[4] = '';
+          });
+          e.docs.forEach(f => {
+            if (f.shared) f.shared = f.shared.filter(x => x !== c.id);
+          });
+        });
+        saveTeam();
+      });
+      return;
+    }
+    if (b.dataset.wshare) {
+      const [ei, k, id] = b.dataset.wshare.split('-');
+      const f = EVENTS[+ei].docs[+k];
+      f.shared = f.shared || [];
+      f.shared = f.shared.includes(id) ? f.shared.filter(x => x !== id) : [...f.shared, id];
+      save();
+    }
+    if (b.dataset.nocover) {
+      delete EVENTS[S.cur].invImg;
+      save();
+    }
+    if (b.dataset.share) {
+      openShare(b.dataset.share);
+      return;
+    }
+    if (b.dataset.sact) {
+      shareAct(b.dataset.sact, b);
+      return;
+    }
+    if (b.dataset.copy) {
+      const l = invLink(EVENTS[S.cur]);
+      (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => {
+        b.textContent = '¡Copiado!';
+      }, () => {
+        b.textContent = 'Selecciona y copia el enlace';
+      });
+      return;
+    }
+    if (b.dataset.rsvpset) {
+      const [i, v] = b.dataset.rsvpset.split(':');
+      const g = EVENTS[S.cur].gl[+i];
+      g.rsvp = v;
+      save();
+    }
+    if (b.dataset.guestview) {
+      S.guestEv = +b.dataset.guestview;
+      S.gv = {
+        yn: 'Sí',
+        done: null
+      };
+      S.page = 'guest';
+      window.scrollTo(0, 0);
+    }
+    if (b.dataset.backapp) {
+      S.page = 'detalle';
+      S.tab = 'Invitados';
+      S.gMode = 'inv';
+      try {
+        history.replaceState(null, '', location.pathname + location.search);
+      } catch (x) {}
+    }
+    if (b.dataset.yn) {
+      const keep = ['rN', 'rA', 'rT', 'rM'].map(id => document.getElementById(id)?.value || '');
+      S.gv.yn = b.dataset.yn;
+      render();
+      ['rN', 'rA', 'rT', 'rM'].forEach((id, k) => {
+        const el = document.getElementById(id);
+        if (el) el.value = keep[k];
+      });
+      return;
+    }
+    if (b.dataset.edit) {
+      const [k, i] = b.dataset.edit.split(':');
+      edit(k, +i);
+      return;
+    }
+    if (b.dataset.prev) {
+      const [k, i] = b.dataset.prev.split(':');
+      preview(k, +i);
+      return;
+    }
+    if (b.dataset.gmode) S.gMode = b.dataset.gmode;
+    if (b.dataset.docf) S.docF = b.dataset.docf;
+    if (b.dataset.scroll) {
+      document.getElementById(b.dataset.scroll)?.scrollIntoView({
+        behavior: 'smooth'
+      });
+      return;
+    }
+    if (b.dataset.page) {
+      S.page = b.dataset.page;
+      if (S.page === 'cuenta') S.acctView = 'main';
+      menu(false);
+      window.scrollTo(0, 0);
+    }
+    if (b.dataset.ev) {
+      S.cur = +b.dataset.ev;
+      S.page = 'detalle';
+      S.tab = 'Resumen';
+      window.scrollTo(0, 0);
+    }
+    if (b.dataset.tab) S.tab = b.dataset.tab;
+    if (b.dataset.filter) S.filter = b.dataset.filter;
+    if (b.dataset.cal && S.calView !== 'mes') {
+      // Semana y Día: se mueve el día seleccionado (7 días o 1 día) y el mes le sigue.
+      const x = new Date(S.selDay);
+      x.setUTCDate(x.getUTCDate() + (+b.dataset.cal) * (S.calView === 'semana' ? 7 : 1));
+      S.selDay = iso(x);
+      S.calY = x.getUTCFullYear();
+      S.calM = x.getUTCMonth();
+    } else if (b.dataset.cal) {
+      S.calM += +b.dataset.cal;
+      if (S.calM < 0) {
+        S.calM = 11;
+        S.calY--;
+      }
+      if (S.calM > 11) {
+        S.calM = 0;
+        S.calY++;
+      }
+    }
+    if (b.dataset.cview) S.calView = b.dataset.cview;
+    if (b.dataset.day) {
+      S.selDay = b.dataset.day;
+      if (S.calView !== 'mes' || b.classList.contains('hoy')) {
+        S.calY = +b.dataset.day.slice(0, 4);
+        S.calM = +b.dataset.day.slice(5, 7) - 1;
+      }
+    }
+    if (b.dataset.mode) S.calMode = b.dataset.mode;
+    if (b.dataset.ckf) S.ckF = b.dataset.ckf;
+    if (b.dataset.cke) S.ckE = b.dataset.cke;
+    if (b.dataset.go) S.tab = {
+      Lugar: 'Proveedores',
+      Proveedores: 'Proveedores',
+      Invitados: 'Invitados',
+      Presupuesto: 'Presupuesto',
+      Logística: 'Cronograma',
+      Comunicación: 'Checklist'
+    }[b.dataset.go];
+    render();
+  });
+  document.addEventListener('change', ev => {
+    const e = EVENTS[S.cur],
+      t = ev.target;
+    if (t.dataset.task) {
+      e.tasks[+t.dataset.task][3] = t.checked ? 1 : 0;
+      save();
+      render();
+    }
+    if (t.dataset.gtask) {
+      const [a, k] = t.dataset.gtask.split('-').map(Number);
+      EVENTS[a].tasks[k][3] = t.checked ? 1 : 0;
+      save();
+      render();
+    }
+    if (t.dataset.wassign) {
+      const [a, k] = t.dataset.wassign.split('-').map(Number);
+      EVENTS[a].tasks[k][4] = t.value;
+      save();
+      render();
+    }
+    if (t.dataset.wst) {
+      const [a, k] = t.dataset.wst.split('-').map(Number);
+      const T = EVENTS[a].tasks[k];
+      T[3] = t.value === 'Hecha' ? 1 : 0;
+      T[5] = t.value;
+      save();
+      render();
+    }
+    if (t.id === 'invMsg') {
+      e.invMsg = t.value.trim();
+      save();
+      render();
+    }
+    if (t.id === 'invTitle') {
+      e.invTitle = t.value.trim();
+      save();
+      render();
+    }
+    if (t.id === 'invSlug') {
+      const v = slugify(t.value);
+      e.slug = EVENTS.some((x, k) => k !== S.cur && slugOf(x) === v) ? v + '-' + (S.cur + 1) : v;
+      save();
+      render();
+    }
+    if (t.id === 'fCover' && t.files[0]) {
+      shrink(t.files[0]).then(u => {
+        e.invImg = u;
+        save();
+        render();
+      });
+    }
+    if (t.dataset.came) {
+      e.gl[+t.dataset.came].vino = t.checked ? 1 : 0;
+      save();
+      const q = document.getElementById('gq')?.value || '';
+      render();
+      const g = document.getElementById('gq');
+      if (g && q) {
+        g.value = q;
+        g.dispatchEvent(new Event('input', {
+          bubbles: true
+        }));
+      }
+    }
+    if (t.id === 'fInsp') addFiles('insp', [...t.files]);
+    if (t.id === 'fDocs') addFiles('docs', [...t.files]);
+  });
+  document.addEventListener('submit', ev => {
+    const f = ev.target.id,
+      e = EVENTS[S.cur];
+    if (f === 'newForm' || f === 'edForm' || f === 'briefForm' || f === 'reviewForm') return;
+    if (f === 'chatForm') {
+      ev.preventDefault();
+      const v = val('chatIn');
+      if (v) {
+        const n = new Date();
+        S.CHAT.push({
+          ch: S.wCh,
+          from: 'yo',
+          txt: v,
+          ts: iso(TODAY) + 'T' + n.toTimeString().slice(0, 5)
+        });
+        saveTeam();
+      }
+      render();
+      const m = document.getElementById('msgs');
+      if (m) m.scrollTop = m.scrollHeight;
+      document.getElementById('chatIn')?.focus();
+      return;
+    }
+    if (f === 'rsvpForm') {
+      ev.preventDefault();
+      const E = EVENTS[S.guestEv],
+        n = val('rN'),
+        a = val('rA'),
+        mail = val('rM');
+      let g = E.gl.find(x => mail && x.mail && x.mail.toLowerCase() === mail.toLowerCase() || x.n.toLowerCase() === n.toLowerCase() && x.a.toLowerCase() === a.toLowerCase());
+      if (!g) {
+        g = {
+          n,
+          a,
+          tel: '',
+          mail: '',
+          rsvp: 'Pendiente',
+          menu: '',
+          vino: 0
+        };
+        E.gl.push(g);
+      }
+      Object.assign(g, {
+        tel: val('rT') || g.tel,
+        mail: mail || g.mail,
+        rsvp: S.gv.yn,
+        via: 1,
+        plus: S.gv.yn === 'Sí' ? +document.getElementById('rP').value || 0 : 0,
+        menu: S.gv.yn === 'Sí' ? val('rD') || g.menu : g.menu,
+        note: val('rX')
+      });
+      S.gv.done = S.gv.yn;
+      save();
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    ev.preventDefault();
+    if (f === 'addTask') e.tasks.push([val('tName'), val('tArea'), val('tDue'), 0]);
+    if (f === 'addVendor') e.vendors.push([val('vName'), val('vCat'), val('vSt'), +val('vCost') || 0, 0]);
+    if (f === 'addGuest' && e.gl.length >= PL().guests) {
+      S.flash = 'Tu plan ' + PL().n + ' permite hasta ' + PL().guests + ' invitados por evento.';
+      S.page = 'cuenta';
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (f === 'addGuest') e.gl.push({
+      n: val('gN'),
+      a: val('gA'),
+      tel: val('gT'),
+      mail: val('gM'),
+      rsvp: 'Pendiente',
+      menu: '',
+      vino: 0
+    });
+    if (f === 'addSched') {
+      e.sched.push([val('sTime'), val('sItem')]);
+      e.sched.sort((a, b) => a[0].localeCompare(b[0]));
+    }
+    save();
+    render();
+  });
+}

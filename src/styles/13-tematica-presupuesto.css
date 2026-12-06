@@ -1,0 +1,10 @@
+/* Bocadillos (temática y presupuesto) y recuento de gasto. */
+.bocadillo{position:relative;background:var(--lavl);border-radius:4px;padding:12px 14px;margin-top:14px}
+.bocadillo::before{content:"";position:absolute;top:-9px;left:28px;border:9px solid transparent;border-top:0;border-bottom-color:var(--lavl)}
+.bocadillo.show b{font-family:"Cormorant Garamond",serif;font-size:20px}
+.bocadillo input{background:var(--card)!important}
+.spent{background:var(--soft);border-radius:4px;padding:16px;margin-top:14px}.spent b{display:block;font-family:"Cormorant Garamond",serif;font-size:clamp(36px,7vw,52px);line-height:1.05}
+.spent+.kpis .kpi{background:var(--card);border:1px solid var(--line)}
+.area.brk{grid-template-columns:110px minmax(0,1fr) 96px}
+.sp2{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.sp2 b{font-size:clamp(30px,7vw,52px)!important;white-space:nowrap}.pc{text-align:right}.pc b{font-family:"Cormorant Garamond",serif;font-size:clamp(36px,7vw,52px);line-height:1.05;color:var(--olive)}.pc.over b{color:var(--terra)}
+.left{margin:8px 0 0;font-size:16px}.left b{display:inline;font-size:18px}.left.over{color:var(--terra)}

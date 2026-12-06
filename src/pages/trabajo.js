@@ -1,0 +1,83 @@
+// Página Zona de trabajo: tablero de tareas, chat, documentos compartidos y equipo.
+import { ED } from '../components/icons.js';
+import { av, lockCard } from '../components/ui.js';
+import { COL, STS, TODAY } from '../config/constants.js';
+import { EVENTS } from '../data/seed.js';
+import { evCol, rank, stOf, who } from '../lib/domain.js';
+import { d, esc, fdate } from '../lib/format.js';
+import { S } from '../state/store.js';
+
+export function pWork() {
+  if (rank() < 2) return `<h1>Zona de trabajo</h1>` + lockCard('Professional', 'Trabaja en equipo: asigna tareas, chatea y comparte documentos');
+  const tabs = ['Tareas', 'Chat', 'Documentos', 'Equipo'];
+  let h = `<h1>Zona de trabajo</h1><p class="meta" style="margin:0">Tu equipo, quién hace qué y cómo va cada tarea.</p>
+ <div class="team-strip">${S.TEAM.map(c => av(c.id, 1)).join('')}<button class="av big addav" data-wadd="1" aria-label="Añadir colaborador">+</button></div>
+ <div class="seg">${tabs.map(t => `<button class="${t === S.wTab ? 'on' : ''}" data-wtab="${t}">${t}</button>`).join('')}</div>`;
+  const all = [];
+  EVENTS.forEach((e, ei) => e.tasks.forEach((t, k) => all.push({
+    e,
+    ei,
+    t,
+    k
+  })));
+  if (S.wTab === 'Tareas') {
+    const list = all.filter(x => S.wWho === 'Todos' || (S.wWho === 'Sin asignar' ? !who(x.t[4]) : x.t[4] === S.wWho));
+    h += `<div class="filters" style="margin:0 0 14px">${['Todos', ...S.TEAM.map(c => c.id), 'Sin asignar'].map(f => `<button class="chip ${f === S.wWho ? 'on' : ''}" data-wwho="${f}">${f === 'Todos' || f === 'Sin asignar' ? f : esc(who(f).n.split(' ')[0])}</button>`).join('')}</div>
+  <div class="board">${STS.map(st => {
+      const col = list.filter(x => stOf(x.t) === st).sort((a, b) => a.t[2].localeCompare(b.t[2]));
+      return `<section class="col"><h3>${st} <span class="meta">${col.length}</span></h3>${col.slice(0, st === 'Hecha' ? 8 : 40).map(({
+        e,
+        ei,
+        t,
+        k
+      }) => {
+        const late = !t[3] && d(t[2]) < TODAY;
+        return `<div class="tk ${late ? 'late' : ''}"><div class="tkh"><b>${esc(t[0])}</b>${av(t[4])}</div><small><i style="background:${evCol(e)}"></i>${esc(e.name)} · ${late ? 'vencida' : fdate(t[2])}</small><div class="tkf"><select data-wassign="${ei}-${k}" aria-label="Responsable"><option value="">Sin asignar</option>${S.TEAM.map(c => `<option value="${c.id}" ${c.id === t[4] ? 'selected' : ''}>${esc(c.n)}</option>`).join('')}</select><select data-wst="${ei}-${k}" aria-label="Estado">${STS.map(x => `<option ${x === st ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>`;
+      }).join('')}${st === 'Hecha' && col.length > 8 ? `<p class="meta">y ${col.length - 8} más</p>` : ''}</section>`;
+    }).join('')}</div>`;
+  }
+  if (S.wTab === 'Equipo') {
+    h += `<div class="evgrid" style="margin-top:0">${S.TEAM.map(c => {
+      const mine = all.filter(x => x.t[4] === c.id),
+        dn = mine.filter(x => x.t[3]).length,
+        cur_ = mine.filter(x => stOf(x.t) === 'En curso').length,
+        lt = mine.filter(x => !x.t[3] && d(x.t[2]) < TODAY).length;
+      return `<div class="card mate"><div style="display:flex;gap:12px;align-items:center">${av(c.id, 1)}<div style="flex:1"><b style="font-family:"Cormorant Garamond",serif;font-size:19px">${esc(c.n)}</b><small class="meta" style="display:block">${esc(c.rol || 'Colaborador')}</small></div><button class="ed" data-wedit="${c.id}" aria-label="Editar">${ED}</button></div><p class="meta" style="margin:10px 0 6px;font-size:14px;overflow-wrap:anywhere">${esc(c.mail || 'Sin email')}</p><div class="bar"><i style="width:${mine.length ? Math.round(dn / mine.length * 100) : 0}%"></i></div><p style="margin:8px 0 0;font-size:14px">${mine.length} tareas · ${cur_} en curso · ${dn} hechas${lt ? ` · <b style="color:var(--terra)">${lt} vencidas</b>` : ''}</p><button class="btn ghost" style="margin-top:12px" data-wwho="${c.id}" data-wtab="Tareas">Ver sus tareas</button></div>`;
+    }).join('')}
+  <button class="card mate addmate" data-wadd="1"><b>+ Añadir colaborador</b><small class="meta">Nombre, rol y email</small></button></div>`;
+  }
+  if (S.wTab === 'Chat') {
+    const chs = ['general', ...EVENTS.map(e => e.name)],
+      msgs = S.CHAT.filter(m => m.ch === S.wCh);
+    h += `<div class="filters" style="margin:0 0 12px">${chs.map(c => `<button class="chip ${c === S.wCh ? 'on' : ''}" data-wch="${esc(c)}">${c === 'general' ? '# General' : '# ' + esc(c)}</button>`).join('')}</div>
+  <section class="card chat"><div class="msgs" id="msgs">${msgs.length ? msgs.map(m => {
+      const me = m.from === 'yo',
+        c = who(m.from);
+      return `<div class="msg ${me ? 'me' : ''}">${me ? '' : av(m.from)}<div class="bb">${me ? '' : `<b>${esc(c ? c.n.split(' ')[0] : 'Alguien')}</b>`}<p>${esc(m.txt)}</p><small>${new Date(m.ts).toLocaleString('es-ES', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      })}</small></div></div>`;
+    }).join('') : '<p class="meta" style="text-align:center">Aún no hay mensajes en este canal.</p>'}</div>
+  <form class="add" id="chatForm" style="margin-top:12px"><input id="chatIn" placeholder="Escribe un mensaje al equipo" autocomplete="off" required><button class="btn">Enviar</button></form></section>`;
+  }
+  if (S.wTab === 'Documentos') {
+    const docs = [];
+    EVENTS.forEach((e, ei) => e.docs.forEach((f, k) => docs.push({
+      e,
+      ei,
+      f,
+      k
+    })));
+    h += `<p class="meta" style="margin:0 0 10px">Toca una cara para compartir o dejar de compartir el documento con esa persona.</p><section class="card">${docs.length ? docs.map(({
+      e,
+      ei,
+      f,
+      k
+    }) => `<div class="doc" style="grid-template-columns:40px minmax(0,1fr) auto"><span class="ic">${esc((f.name.split('.').pop() || '').slice(0, 4).toUpperCase())}</span><div><b style="font-weight:500">${esc(f.name)}</b><small>${esc(e.name)} · ${esc(f.cat)} · ${(f.shared || []).length ? 'compartido con ' + (f.shared || []).map(id => who(id)?.n.split(' ')[0]).filter(Boolean).join(', ') : 'solo tú'}</small></div><div class="shr">${S.TEAM.map(c => `<button class="avt ${(f.shared || []).includes(c.id) ? 'on' : ''}" data-wshare="${ei}-${k}-${c.id}" aria-label="Compartir con ${esc(c.n)}">${av(c.id)}</button>`).join('')}</div></div>`).join('') : '<p class="meta">No hay documentos todavía. Súbelos desde cada evento.</p>'}</section>`;
+  }
+  h += `<div class="notebox">Prototipo: el equipo y el chat se guardan solo en este navegador. En la app real cada colaborador entrará con su cuenta, verá lo que le asignas y el chat será en directo.</div>`;
+  return h;
+}
+

@@ -1,0 +1,21 @@
+/* Estructura: barra superior, menú lateral de 3 rayitas y contenedor principal. */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:12px;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,16px,env(safe-area-inset-right,0px)) 10px max(4vw,16px,env(safe-area-inset-left,0px))}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.burger{width:44px;height:44px;border:0;background:none;border-radius:4px;cursor:pointer;display:grid;place-content:center;gap:5px}
+.burger:hover{background:var(--soft)}.burger i{display:block;width:22px;height:2px;background:var(--ink);border-radius:2px}
+.top b{font-family:"Cormorant Garamond",serif;font-size:20px;font-weight:700}
+.top .sp{flex:1}
+.plus{border:0;background:var(--lav);color:#fff;border-radius:4px;padding:9px 16px;cursor:pointer;font-weight:700}
+.scrim{position:fixed;inset:0;background:rgba(40,25,15,.4);z-index:10;opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(320px,86vw);background:var(--card);z-index:11;transform:translateX(-100%);transition:transform .25s;padding:calc(env(safe-area-inset-top,0px) + 20px) 20px 20px max(20px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:4px}
+.open .scrim{opacity:1;pointer-events:auto}.open .drawer{transform:none}
+.drawer h3{font-family:"Cormorant Garamond",serif;font-size:26px;margin:4px 0 18px}
+.drawer button.nav{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:none;padding:14px;border-radius:4px;cursor:pointer;font-size:17px}
+.drawer button.nav:hover{background:var(--pinkl)}.drawer button.nav.on{background:var(--lavl);font-weight:700}
+.drawer svg{width:22px;height:22px;stroke:var(--lav);fill:none;stroke-width:1.8}
+.drawer .foot{font-size:13px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){.drawer,.scrim{transition:none}}
+main{max-width:1180px;margin:0 auto;padding:24px max(4vw,16px,env(safe-area-inset-right,0px)) 48px max(4vw,16px,env(safe-area-inset-left,0px))}
+/* Ajuste para la app web: evita que "+ Nuevo" se parta en dos líneas en móvil con títulos largos. */
+.plus{white-space:nowrap}
+.top b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

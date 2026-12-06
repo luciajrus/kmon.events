@@ -1,0 +1,79 @@
+// Carga y guardado de datos. Hoy usa el almacenamiento del navegador a través de services/storage.js; aquí se conectará la base de datos.
+import { storage } from './storage.js';
+import { EVENTS, SEEDASSIGN, SEEDS } from '../data/seed.js';
+import { S } from '../state/store.js';
+
+export function norm(e) {
+  const sd = SEEDS.find(x => x.name === e.name);
+  if (!e.gl) e.gl = sd && sd.gl ? sd.gl : (e.people || []).map(p => ({
+    n: p[0],
+    a: '',
+    tel: '',
+    mail: '',
+    rsvp: p[1],
+    menu: p[2] || '',
+    vino: 0
+  }));
+  if (e.tema === undefined && sd && sd.tema) e.tema = sd.tema;
+  if (!e.insp) e.insp = sd && sd.insp ? sd.insp : [];
+  if (!e.docs) e.docs = sd && sd.docs ? sd.docs : [];
+  delete e.people;
+  return e;
+}
+
+export const saveTeam = () => {
+  try {
+    storage.setItem('ev-team', JSON.stringify({
+      team: S.TEAM,
+      chat: S.CHAT
+    }));
+  } catch (x) {
+    S.storeFail = true;
+  }
+};
+
+export const saveUser = () => {
+  try {
+    storage.setItem('ev-user', JSON.stringify(S.USER));
+  } catch (x) {}
+};
+
+export const save = () => {
+  try {
+    storage.setItem('ev-proto3', JSON.stringify(EVENTS));
+    S.storeFail = false;
+  } catch (e) {
+    S.storeFail = true;
+  }
+};
+
+export function init() {
+  try {
+    const s = JSON.parse(storage.getItem('ev-proto3') || storage.getItem('ev-proto2'));
+    if (Array.isArray(s) && s.length) EVENTS.splice(0, EVENTS.length, ...s);
+  } catch (e) {}
+  EVENTS.forEach(norm);
+  try {
+    const T = JSON.parse(storage.getItem('ev-team'));
+    if (T && T.team) {
+      S.TEAM = T.team;
+      S.CHAT = T.chat || S.CHAT;
+    } else {
+      EVENTS.forEach(e => e.tasks.forEach(t => {
+        const a = SEEDASSIGN[t[0]];
+        if (a && !t[3] && !t[4]) {
+          t[4] = a[0];
+          t[5] = a[1];
+        }
+      }));
+      if (EVENTS[0].docs[0]) EVENTS[0].docs[0].shared = ['c1', 'c2'];
+    }
+  } catch (x) {}
+  try {
+    const u = JSON.parse(storage.getItem('ev-user'));
+    if (u && u.plan) {
+      S.USER = Object.assign(S.USER, u);
+      if (!S.USER.mail) S.USER.mail = 'lucia@ejemplo.com';
+    }
+  } catch (x) {}
+}

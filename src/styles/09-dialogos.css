@@ -1,0 +1,7 @@
+/* Diálogos y reglas responsive generales. */
+dialog{border:0;border-radius:4px;padding:24px;max-width:440px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 12px 40px rgba(40,25,15,.3)}
+dialog::backdrop{background:rgba(40,25,15,.4)}
+dialog label{display:block;font-size:14px;margin:12px 0 4px}dialog input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:16px}
+.types{display:flex;flex-wrap:wrap;gap:6px}.types button{border:1px solid var(--line);background:none;border-radius:4px;padding:6px 12px;cursor:pointer}.types button.on{border-color:var(--terra);color:var(--terra);font-weight:700}
+@media(max-width:900px){.two,.calwrap{grid-template-columns:1fr}}
+@media(max-width:600px){.quick{grid-template-columns:1fr 1fr;gap:8px}.quick button{padding:12px}.quick b{font-size:22px}.cal button{min-height:54px;padding:3px}.cal.text button{min-height:88px}.chipc{font-size:10px;padding:1px 3px;-webkit-line-clamp:3;overflow-wrap:anywhere}.cal .dn em{display:none}.dots i{width:8px;height:8px}table{font-size:13px}th,td{padding:6px 4px}.area{grid-template-columns:90px minmax(0,1fr) 40px}.hero{padding:20px}.top .plus{padding:8px 12px}}

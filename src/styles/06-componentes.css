@@ -1,0 +1,11 @@
+/* Componentes comunes: tarjetas de evento, barras, etiquetas, filtros y chips. */
+.evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:20px}
+.evc{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0;text-align:left;cursor:pointer;overflow:hidden;display:flex;flex-direction:column}
+.evc:hover{border-color:var(--lav);transform:translateY(-1px)}
+.evc .band{height:10px}.evc .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.evc b{font-family:"Cormorant Garamond",serif;font-size:20px;line-height:1.15}.evc .row2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:10px}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--olive);border-radius:4px}.bar i.lo{background:var(--terra)}
+.tag{font-size:13px;padding:3px 10px;border-radius:4px;background:var(--soft);white-space:nowrap}
+.tag.late{background:var(--terra);color:#fff}.tag.ok{color:var(--olive)}.tag.pend{color:var(--ochre)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{border:1px solid var(--line);background:none;border-radius:4px;padding:6px 14px;cursor:pointer}.chip.on{background:var(--lav);color:#fff;border-color:var(--lav)}

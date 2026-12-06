@@ -1,0 +1,18 @@
+/* Estilos de la app. El orden importa: se cargan en el mismo orden que en el prototipo. */
+@import './00-reset.css';
+@import './01-tokens.css';
+@import './02-base.css';
+@import './03-layout.css';
+@import './04-tipografia-tarjetas.css';
+@import './05-inicio.css';
+@import './06-componentes.css';
+@import './07-calendario.css';
+@import './08-evento.css';
+@import './09-dialogos.css';
+@import './10-edicion-archivos.css';
+@import './11-invitacion-compartir.css';
+@import './12-zona-trabajo.css';
+@import './13-tematica-presupuesto.css';
+@import './14-cuenta.css';
+@import './15-pagina-en-blanco.css';
+@import './16-corporativo.css';
