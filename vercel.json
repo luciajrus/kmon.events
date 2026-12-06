@@ -4,6 +4,6 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/((?!api/|assets/|favicon.svg).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|icons/|favicon|apple-touch-icon|kmon-k).*)", "destination": "/index.html" }
   ]
 }

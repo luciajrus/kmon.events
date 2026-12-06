@@ -6,7 +6,7 @@ import { authError, resendConfirmation, sendPasswordReset, setNewPassword, signI
 const A = { view: 'entrar', mail: '', err: '', busy: false, onReady: null };
 
 const side = `<aside class="auth-side">
-  <div class="auth-brand"><img class="auth-k" src="/kmon-k-512.png" alt="K·mon events" width="72" height="72"></div>
+  <div class="auth-brand"><img class="auth-k" src="/kmon-k-sola.png" alt="K·mon events"></div>
   <div class="auth-pitch">
     <h2>Organiza cualquier evento sin olvidar ningún detalle.</h2>
     <p>Checklist, invitados, proveedores, presupuesto, calendario y equipo en un mismo sitio. Kmon te dice qué necesitas y qué te falta.</p>
