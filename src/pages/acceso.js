@@ -5,10 +5,10 @@ import { authError, resendConfirmation, sendPasswordReset, setNewPassword, signI
 
 const A = { view: 'entrar', mail: '', err: '', busy: false, onReady: null };
 
-const LOGO = '<svg class="auth-logo" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="28" height="26" rx="2"/><path d="M3 12h28M10 2v6M24 2v6"/><path d="M11 21l4 4 8-8"/></svg>';
+const LOGO = '<img class="auth-logo" src="/kmon-k-512.png" alt="" width="44" height="44">';
 
 const side = `<aside class="auth-side">
-  <div class="auth-brand">${LOGO}<span>Kmon</span></div>
+  <div class="auth-brand">${LOGO}<span class="brandmark"><span class="bw">K·mon</span><span class="be">events</span></span></div>
   <div class="auth-pitch">
     <h2>Organiza cualquier evento sin olvidar ningún detalle.</h2>
     <p>Checklist, invitados, proveedores, presupuesto, calendario y equipo en un mismo sitio. Kmon te dice qué necesitas y qué te falta.</p>
@@ -69,7 +69,7 @@ function form() {
 
 export function renderAuth() {
   document.body.classList.add('authview');
-  document.title = 'Kmon';
+  document.title = 'K·mon events';
   const m = document.getElementById('main');
   m.innerHTML = `<div class="auth auth-${A.view}">${side}<section class="auth-main">${form()}</section></div>`;
 }
@@ -84,7 +84,7 @@ export function showAuth(view, onReady) {
 
 export function hideAuth() {
   document.body.classList.remove('authview');
-  document.title = 'Organizador de eventos';
+  document.title = 'K·mon events';
 }
 
 const go = view => {

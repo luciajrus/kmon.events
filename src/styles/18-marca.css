@@ -1,0 +1,10 @@
+/* Marca K·mon events (aprobada el 2026-12-07): nombre en Fredoka y "events" en caligrafía Pinyon Script; icono K burdeos. */
+.brandmark{display:flex;align-items:baseline;gap:.26em;line-height:1;font-weight:400;white-space:nowrap}
+.brandmark .bw{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;letter-spacing:-.01em}
+.brandmark .be{font-family:"Pinyon Script",cursive;font-weight:400;font-size:.9em;color:#7A1F2E}
+.drawer h3.brandmark{font-size:30px}
+@media(min-width:1000px){.drawer h3.brandmark{font-size:30px}.drawer h3.brandmark .be{color:#D8B98E}}
+.auth-brand .brandmark{font-size:1em}
+.auth-brand .brandmark .be{color:#D8B98E}
+.auth-logo{width:44px;height:44px;border-radius:4px;object-fit:cover}
+@media(max-width:999px){.auth-logo{width:36px;height:36px}}
