@@ -69,7 +69,7 @@ export function renderAuth() {
   document.body.classList.add('authview');
   document.title = 'K·mon events';
   const m = document.getElementById('main');
-  m.innerHTML = `<div class="auth auth-${A.view}">${side}<section class="auth-main"><div class="auth-col"><div class="brandmark auth-mark" aria-hidden="true"><span class="bw">K·mon</span><span class="be">events</span></div>${form()}</div></section></div>`;
+  m.innerHTML = `<div class="auth auth-${A.view}">${side}<section class="auth-main"><div class="auth-col"><div class="brandmark auth-mark" aria-hidden="true"><span class="bw"><i class="kk"></i>·mon</span><span class="be">events</span></div>${form()}</div></section></div>`;
 }
 
 export function showAuth(view, onReady) {
