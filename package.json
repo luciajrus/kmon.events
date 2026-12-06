@@ -1,0 +1,22 @@
+{
+  "name": "organizador-de-eventos",
+  "private": true,
+  "version": "0.1.0",
+  "description": "App web para organizar eventos: checklist, invitados, proveedores, presupuesto, calendario y equipo.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
+    "jszip": "3.10.1"
+  },
+  "devDependencies": {
+    "vite": "5.4.21"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

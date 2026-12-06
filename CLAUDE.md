@@ -1,0 +1,33 @@
+# CLAUDE.md
+
+App web "Organizador de eventos" (Vite + JavaScript con módulos ES, sin framework). Interfaz y textos en español.
+
+## Comandos
+
+- `npm install`, `npm run dev` (http://localhost:5173), `npm run build` (sale en `dist/`), `npm run preview`.
+- Despliegue: Vercel, configurado en `vercel.json`. Funciones de servidor en `api/`.
+
+## Reglas acordadas con la dueña del proyecto
+
+- No cambiar el diseño visual (colores, tipografías, estructura, textos de la interfaz) ni el funcionamiento sin consultarlo antes.
+- No eliminar ni simplificar funciones existentes.
+- Estilo corporativo Tierra (elegido el 2026-12-06): marfil #F2EBDD, arena, camel #B08A63 (botones), moka #796052 (acento), chocolate #49352D (texto y menú lateral), oliva y terracota (`src/styles/01-tokens.css`, `16-corporativo.css`). Tipografías Cormorant Garamond (títulos) e Inter (texto). Esquinas rectas (4px). En ordenador el menú es una barra lateral fija; en móvil, el de 3 rayitas. Las variables siguen llamándose --lav/--pink por compatibilidad. La alternativa en negro está en /mnt/project-files/muestras/estilo-corporativo.html.
+- Orden del menú: Inicio, Eventos, Calendario, Checklist, Zona de trabajo; Mi cuenta abajo del todo.
+- Zona de trabajo: Tareas, Chat, Documentos, Equipo. Invitados: Lista, Día del evento, Invitación (Asiste / No asiste / No contesta).
+- Calendario: vistas "Apilado" y "Detalles". Evitar nombres poco cuidados en la interfaz.
+- Cuenta: el correo de registro no se puede cambiar; una sola prueba gratis de 7 días por correo, aunque se borre la cuenta. Planes en `src/config/constants.js`.
+
+## Cómo está organizado
+
+- `src/app/router.js` pinta la página según `S.page`; `src/app/events.js` gestiona todos los clics, cambios y formularios con atributos `data-*`.
+- Las páginas (`src/pages/*.js`) devuelven HTML como texto. Todo valor que venga de datos debe pasar por `esc()` (`src/lib/format.js`).
+- Estado: `S` en `src/state/store.js`; eventos en `EVENTS` (`src/data/seed.js`). Tras modificar datos, llamar a `save()` / `saveTeam()` / `saveUser()` y luego `render()`.
+- Tareas: arrays `[texto, área, fecha, hecha(0/1), responsable, estado]`. Proveedores: `[nombre, categoría, estado, importe, pagado]`.
+- Guardado vía `src/services/storage.js` (hoy localStorage). Base de datos, login y pagos: ver `docs/ARQUITECTURA.md`.
+- Qué es real y qué es demostrativo: `docs/FUNCIONALIDADES.md` (actualizarlo al conectar cada pieza).
+- Crear evento: por defecto página en blanco (`briefForm`) → revisión (`reviewForm`) → evento; el formulario clásico (`newForm`) sigue en el mismo diálogo. Análisis en `src/lib/brief.js` (IA vía `api/analizar-evento.js` con respaldo local sin IA). Los eventos creados así guardan `need` (proveedores por contratar, sustituye a los de la plantilla) y `brief` (texto original).
+- Estilos separados por zona en `src/styles/`, cargados en orden desde `index.css`; el orden importa.
+
+## Comprobar cambios
+
+Tras cambiar algo, `npm run build` y revisar la app en `npm run preview` en ancho de móvil (390 px) y de ordenador (1200 px), sin scroll horizontal y sin errores en consola.

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Organizador de eventos</title>
+<meta name="description" content="Organiza cualquier evento sin olvidar ningún detalle: checklist, invitados, proveedores, presupuesto, calendario y equipo en un solo sitio.">
+<meta name="theme-color" content="#F2EBDD">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="shell">
+<header class="top">
+  <button class="burger" id="burger" aria-label="Abrir menú"><i></i><i></i><i></i></button>
+  <b id="ptitle">Inicio</b><span class="sp"></span>
+  <button class="plus" id="newBtn">+ Nuevo</button><button class="me" data-page="cuenta" aria-label="Mi cuenta" id="meBtn">L</button>
+</header>
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="drawer" aria-label="Menú">
+  <h3>Mi organizador</h3>
+  <button class="nav" data-page="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+  <button class="nav" data-page="eventos"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 13h4M8 16h7"/></svg>Eventos</button>
+  <button class="nav" data-page="calendario"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.5"/></svg>Calendario</button>
+  <button class="nav" data-page="checklist"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9.5h3M14 15.5h3"/></svg>Checklist</button>
+  <button class="nav" data-page="trabajo"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M15 14.2c3 .2 5.5 1.9 5.5 4.8"/></svg>Zona de trabajo</button>
+  <button class="nav acct" data-page="cuenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Mi cuenta</button>
+  <p class="foot" id="planFoot" style="margin-top:6px">Prototipo con datos de ejemplo.</p>
+</nav>
+<main id="main"></main>
+</div>
+
+<dialog id="dlg">
+  <form id="briefForm" class="brief">
+    <h2>Nuevo evento</h2>
+    <p class="meta brief-sub">Cuéntalo como quieras, como si se lo explicaras a alguien: qué celebras, cuándo, para cuántas personas, el presupuesto, la temática y lo que crees que hará falta. Kmon lo ordena por ti.</p>
+    <label for="nBrief" class="sr">Describe tu evento</label>
+    <textarea id="nBrief" class="hoja" required maxlength="8000" placeholder="Por ejemplo: Fiesta de Halloween el 31 de octubre para 50 personas, con 15 € de presupuesto por persona. Necesitamos un lugar, comida, mesas y decoración, y nos gustaría que hubiera música y un photocall."></textarea>
+    <p class="meta brief-hint">Puedes incluir: fecha · personas · presupuesto · temática · lugar · lo que necesitas</p>
+    <p class="brief-err" id="briefErr" hidden></p>
+    <div class="add brief-act"><button class="btn terra" type="submit" id="briefGo">Crear evento</button><button class="btn ghost" type="button" data-dclose>Cancelar</button><span class="sp"></span><button class="linkbtn" type="button" id="toForm">Prefiero el formulario</button></div>
+  </form>
+  <form id="reviewForm" class="brief" hidden>
+    <h2>Revisa tu evento</h2>
+    <p class="meta brief-sub" id="rvSrc"></p>
+    <div class="rv-grid">
+      <div class="rv-wide"><label for="rName">Nombre</label><input id="rName" required></div>
+      <div><label for="rDate">Fecha</label><input id="rDate" type="date" required></div>
+      <div><label for="rType">Tipo de evento</label><select id="rType"></select></div>
+      <div><label for="rGuests">Personas</label><input id="rGuests" type="number" min="0"></div>
+      <div><label for="rBudget">Presupuesto total</label><input id="rBudget" type="number" min="0" placeholder="Sin presupuesto"><small class="meta" id="rBudgetHint"></small></div>
+      <div><label for="rTema">Temática</label><input id="rTema" placeholder="Sin temática"></div>
+      <div><label for="rPlace">Lugar</label><input id="rPlace" placeholder="Lugar sin definir"></div>
+    </div>
+    <h3 class="rv-h">Lo que hace falta <span class="meta" id="rvCount"></span></h3>
+    <p class="meta rv-note">Desmarca lo que no quieras y toca el texto para cambiarlo. Las fechas se calculan desde el día del evento.</p>
+    <div class="rv-tasks" id="rvTasks"></div>
+    <h3 class="rv-h">Proveedores por contratar</h3>
+    <div class="rv-vendors" id="rvVendors"></div>
+    <div class="add brief-act"><button class="btn terra" type="submit">Crear evento</button><button class="btn ghost" type="button" id="rvBack">Volver al texto</button></div>
+  </form>
+  <form id="newForm" hidden>
+    <h2>Nuevo evento</h2>
+    <label>Tipo de evento</label>
+    <div class="types" id="types"></div>
+    <label for="nName">Nombre</label><input id="nName" required placeholder="p. ej. Cena de gala Fundación">
+    <label for="nDate">Fecha</label><input id="nDate" type="date" required>
+    <label for="nGuests">Invitados previstos</label><input id="nGuests" type="number" min="1" value="80">
+    <label>¿Hay presupuesto?</label><div class="yn" id="budYN"><button type="button" data-byn="si">Sí</button><button type="button" data-byn="no" class="no">No</button></div>
+    <div class="bocadillo" id="budBox" hidden><label for="nBudget" style="margin-top:0">¿Cuánto? (opcional, si no os lo han dicho déjalo vacío)</label><input id="nBudget" type="number" min="0" placeholder="p. ej. 12000"></div>
+    <label>¿Hay temática?</label><div class="yn" id="temaYN"><button type="button" data-tyn="si">Sí</button><button type="button" data-tyn="no" class="no">No</button></div>
+    <div class="bocadillo" id="temaBox" hidden><label for="nTema" style="margin-top:0">¿Qué temática es?</label><input id="nTema" placeholder="p. ej. Años 20, jardín botánico, Hollywood…"></div>
+    <p class="meta" id="tplInfo"></p>
+    <div class="add"><button class="btn terra" type="submit">Crear con plantilla</button><button class="btn ghost" type="button" id="cancel">Cancelar</button><span class="sp"></span><button class="linkbtn" type="button" id="toBrief">Escribirlo libremente</button></div>
+  </form>
+</dialog>
+<dialog id="edlg"><form id="edForm" method="dialog"><h2 id="edTitle"></h2><div id="edFields"></div>
+<div class="add" style="align-items:center"><button class="btn" type="submit">Guardar</button><button class="btn ghost" type="button" id="edCancel">Cancelar</button><button class="danger" type="button" id="edDel">Eliminar</button></div></form></dialog>
+<dialog id="sdlg"><h2 id="sTitle"></h2><p class="meta" id="sSub" style="margin-top:-6px"></p><div id="sOpts" class="sopts"></div><p class="meta" id="sMsg" style="min-height:1.4em"></p><button class="btn ghost" type="button" id="sClose">Cerrar</button></dialog>
+<dialog id="pdlg"><div class="prev" id="pBody"></div><div class="add" style="align-items:center"><button class="btn ghost" type="button" id="pClose">Cerrar</button><button class="danger" type="button" id="pDel">Eliminar</button></div></dialog>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
