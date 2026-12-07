@@ -16,11 +16,13 @@
 | Editar | Lápiz en evento, tareas, proveedores, invitados, cronograma y documentos; eliminar con doble confirmación | `src/components/editDialog.js` |
 | Qué te falta | Tareas vencidas o cercanas, proveedores imprescindibles sin contratar, invitados sin responder, presupuesto superado | `src/lib/domain.js` (analyse) |
 | Checklist | Por evento y global, con filtros, responsable y estado | `src/pages/evento.js`, `src/pages/checklist.js` |
-| Calendario | Vista mensual Apilado y Detalles, detalle del día y del mes | `src/pages/calendario.js` |
+| Calendario | Vista mensual Apilado y Detalles, semana y día; crear tareas (botón +) y moverlas de día arrastrándolas (ratón, o mantener pulsado en móvil) con Deshacer | `src/pages/calendario.js`, `src/app/gestures.js` |
+| Eliminar evento | Desde Eventos: mantener pulsada la tarjeta, clic derecho o botón ⋯; pide confirmación y permite Deshacer | `src/pages/eventos.js`, `src/app/gestures.js` |
+| Exportar resumen | Botón Exportar en la ficha del evento: PDF (vía imprimir), compartir/email y copiar como texto | `src/components/summaryDialog.js` |
 | Invitados | Nombre, apellidos, contacto, alergias; Asiste / No asiste / No contesta; buscador | `src/pages/evento.js` |
 | Día del evento | Checklist de llegadas de los confirmados | `src/pages/evento.js` |
 | Proveedores | Alta, estado, importe, pagado; avisos de proveedores imprescindibles sin cubrir | `src/pages/evento.js` |
-| Presupuesto | Con o sin cantidad; gastado, porcentaje, lo que queda, pagado, pendiente, por invitado y desglose por categoría | `src/pages/evento.js` |
+| Presupuesto | Con o sin cantidad; gastado, porcentaje, lo que queda, pagado, pendiente, por invitado y desglose por categoría; pagos por proveedor (botón Pagado, apuntar pagos parciales y lo que falta por pagar) | `src/pages/evento.js` |
 | Cronograma | Momentos del día ordenados por hora | `src/pages/evento.js` |
 | Temática | Texto de la temática y subida de imágenes y PDF (moodboards, planos) | `src/pages/evento.js`, `src/services/files.js` |
 | Documentos | Subida, categorías, importes, vista previa, descarga de un archivo, .zip con todo y listado .csv | `src/components/shareDialog.js` |

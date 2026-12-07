@@ -9,6 +9,9 @@ import { init as init3 } from './services/files.js';
 import { init as init2 } from './components/previewDialog.js';
 import { init as init1 } from './components/editDialog.js';
 import { init as init0 } from './services/persistence.js';
+import { init as init8 } from './app/gestures.js';
+import { init as init9 } from './components/confirmDialog.js';
+import { init as init10 } from './components/summaryDialog.js';
 import { render } from './app/router.js';
 import { EVENTS } from './data/seed.js';
 import { slugOf } from './lib/domain.js';
@@ -32,6 +35,9 @@ function startApp() {
     init5(); // shareDialog.js
     init6(); // router.js
     init7(); // newEventDialog.js
+    init8(); // gestures.js
+    init9(); // confirmDialog.js
+    init10(); // summaryDialog.js
   }
   {
     const hs = location.hash.slice(1);

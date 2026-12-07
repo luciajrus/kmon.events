@@ -15,9 +15,11 @@ const addD = (s, n) => {
 };
 const wd = s => (d(s).getUTCDay() + 6) % 7;
 const sortIts = its => its.sort((a, b) => (b.kind === 'ev') - (a.kind === 'ev'));
-const chip = y => y.kind === 'ev' ? `<span class="chipc ev" style="background:${y.c}">${esc(y.t)}</span>` : `<span class="chipc ${y.kind}" style="background:color-mix(in srgb,${y.c} 22%,transparent)">${esc(y.t)}</span>`;
+// Atributos para poder arrastrar una tarea a otro día (ver app/gestures.js).
+const dt = y => y.kind === 'ev' ? '' : ` data-task="${y.i}:${y.k}" data-tname="${esc(y.t)}" data-tcol="${y.c}"`;
+const chip = (y, drag) => y.kind === 'ev' ? `<span class="chipc ev" style="background:${y.c}">${esc(y.t)}</span>` : `<span class="chipc ${y.kind}"${drag ? dt(y) : ''} style="background:color-mix(in srgb,${y.c} 22%,transparent)">${esc(y.t)}</span>`;
 const sub = y => (y.kind === 'ev' ? 'Día del evento' : esc(y.ev)) + (y.kind === 'late' ? ' · vencida' : y.kind === 'done' ? ' · hecha' : '');
-const li = y => `<li data-ev="${y.i}" style="cursor:pointer"><b style="color:${y.c}">${d(y.date).getDate()}<span>${MES[d(y.date).getMonth()].slice(0, 3)}</span></b><div>${y.kind === 'ev' ? '<strong>' + esc(y.t) + '</strong>' : esc(y.t)}<small class="meta" style="display:block;font-size:13px">${sub(y)}</small></div></li>`;
+const li = y => `<li data-ev="${y.i}"${dt(y)} style="cursor:pointer"><b style="color:${y.c}">${d(y.date).getDate()}<span>${MES[d(y.date).getMonth()].slice(0, 3)}</span></b><div>${y.kind === 'ev' ? '<strong>' + esc(y.t) + '</strong>' : esc(y.t)}<small class="meta" style="display:block;font-size:13px">${sub(y)}</small></div></li>`;
 const fullDay = s => `${DL[wd(s)]}, ${d(s).getUTCDate()} de ${MES[d(s).getUTCMonth()]}`;
 
 function monthGrid(all, txt) {
@@ -32,8 +34,8 @@ function monthGrid(all, txt) {
     const s = iso(new Date(x.getTime() - x.getTimezoneOffset() * 6e4));
     const its = sortIts(all.filter(y => y.date === s));
     const ev = its.some(y => y.kind === 'ev');
-    const body = txt ? its.slice(0, max).map(chip).join('') + (its.length > max ? `<span class="more">+${its.length - max} más</span>` : '') : `<span class="dots">${its.map(y => `<i class="${y.kind}" style="background:${y.c}"></i>`).join('')}</span>`;
-    cells += `<button class="${x.getMonth() !== S.calM ? 'out' : ''} ${s === iso(TODAY) ? 'today' : ''} ${s === S.selDay ? 'sel' : ''} ${ev ? 'evday' : ''}" data-day="${s}"><span class="dn">${x.getDate()}${its.length && !txt ? `<em>${its.length}</em>` : ''}</span>${body}</button>`;
+    const body = txt ? its.slice(0, max).map(y => chip(y, 1)).join('') + (its.length > max ? `<span class="more">+${its.length - max} más</span>` : '') : `<span class="dots">${its.map(y => `<i class="${y.kind}" style="background:${y.c}"></i>`).join('')}</span>`;
+    cells += `<button class="${x.getMonth() !== S.calM ? 'out' : ''} ${s === iso(TODAY) ? 'today' : ''} ${s === S.selDay ? 'sel' : ''} ${ev ? 'evday' : ''}" data-day="${s}" data-drop="${s}"><span class="dn">${x.getDate()}${its.length && !txt ? `<em>${its.length}</em>` : ''}</span>${body}</button>`;
   }
   return `<div class="cal ${txt ? 'text' : ''}">${DS.map(x => `<span class="dh">${x}</span>`).join('')}${cells}</div>`;
 }
@@ -43,7 +45,7 @@ function weekGrid(all, mon) {
   for (let k = 0; k < 7; k++) {
     const s = addD(mon, k),
       its = sortIts(all.filter(y => y.date === s));
-    cols += `<div class="wcol ${s === iso(TODAY) ? 'today' : ''} ${s === S.selDay ? 'sel' : ''} ${its.some(y => y.kind === 'ev') ? 'evday' : ''}"><button class="wday" data-day="${s}" data-cview="dia" aria-label="Ver el ${fullDay(s)}"><span>${DL[k].slice(0, 3)}</span><b>${d(s).getUTCDate()}</b></button><div class="wits">${its.map(y => `<button class="wit" data-ev="${y.i}">${chip(y)}</button>`).join('') || '<span class="wnone">—</span>'}</div></div>`;
+    cols += `<div class="wcol ${s === iso(TODAY) ? 'today' : ''} ${s === S.selDay ? 'sel' : ''} ${its.some(y => y.kind === 'ev') ? 'evday' : ''}" data-drop="${s}"><button class="wday" data-day="${s}" data-cview="dia" aria-label="Ver el ${fullDay(s)}"><span>${DL[k].slice(0, 3)}</span><b>${d(s).getUTCDate()}</b></button><div class="wits">${its.map(y => `<button class="wit" data-ev="${y.i}"${dt(y)}>${chip(y)}</button>`).join('') || '<span class="wnone">—</span>'}</div></div>`;
   }
   return `<div class="wgrid">${cols}</div>`;
 }
@@ -96,9 +98,9 @@ export function pCal() {
   const day = all.filter(y => y.date === S.selDay);
   const unit = v === 'semana' ? 'Semana' : v === 'dia' ? 'Día' : 'Mes';
   return `<h1>Calendario</h1><p class="meta" style="margin:0 0 16px">Todo tu planning: días de evento y fechas límite de cada tarea, con el color de su evento.</p>
- <div class="calwrap${v === 'mes' ? '' : ' wide'}"><section class="card"><div class="caltools"><div class="seg">${[['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes']].map(([k, n]) => `<button class="${v === k ? 'on' : ''}" data-cview="${k}">${n}</button>`).join('')}</div>${v === 'mes' ? `<div class="seg ico"><button class="${!txt ? 'on' : ''}" data-mode="puntos" aria-label="Apilado" title="Apilado"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="6" cy="13" r="2"/><circle cx="12" cy="13" r="2"/><rect x="4" y="18" width="16" height="2.4" rx="1"/></svg></button><button class="${txt ? 'on' : ''}" data-mode="escrito" aria-label="Detalles" title="Detalles"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="3.2" rx="1"/><rect x="3" y="10.4" width="13" height="3.2" rx="1"/><rect x="3" y="15.8" width="16" height="3.2" rx="1"/></svg></button></div>` : ''}${S.selDay !== iso(TODAY) || v === 'mes' && (S.calM !== TODAY.getMonth() || S.calY !== TODAY.getFullYear()) ? `<button class="hoy" data-day="${iso(TODAY)}" data-cview="${v}">Hoy</button>` : ''}</div>
+ <div class="calwrap${v === 'mes' ? '' : ' wide'}"><section class="card"><div class="caltools"><div class="seg">${[['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes']].map(([k, n]) => `<button class="${v === k ? 'on' : ''}" data-cview="${k}">${n}</button>`).join('')}</div>${v === 'mes' ? `<div class="seg ico"><button class="${!txt ? 'on' : ''}" data-mode="puntos" aria-label="Apilado" title="Apilado"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="6" cy="13" r="2"/><circle cx="12" cy="13" r="2"/><rect x="4" y="18" width="16" height="2.4" rx="1"/></svg></button><button class="${txt ? 'on' : ''}" data-mode="escrito" aria-label="Detalles" title="Detalles"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="3.2" rx="1"/><rect x="3" y="10.4" width="13" height="3.2" rx="1"/><rect x="3" y="15.8" width="16" height="3.2" rx="1"/></svg></button></div>` : ''}${S.selDay !== iso(TODAY) || v === 'mes' && (S.calM !== TODAY.getMonth() || S.calY !== TODAY.getFullYear()) ? `<button class="hoy" data-day="${iso(TODAY)}" data-cview="${v}">Hoy</button>` : ''}${EVENTS.length ? `<button class="btn caladd" data-caladd="${S.selDay}" aria-label="Nueva tarea" title="Nueva tarea">+</button>` : ''}</div>
  <div class="calhead"><button data-cal="-1" aria-label="${unit} anterior">‹</button><h2 style="margin:0">${title}</h2><button data-cal="1" aria-label="${unit} siguiente">›</button></div>
  ${grid}
- <div class="legend">${EVENTS.map(e => `<span><i style="background:${evCol(e)}"></i>${esc(e.name)}</span>`).join('')}<span><i style="background:var(--card);box-shadow:0 0 0 1.5px var(--terra)"></i>Vencida</span><span><i style="background:var(--mut);opacity:.35"></i>Hecha</span><span><i style="background:var(--lavl);border:1px solid var(--lav);border-radius:2px"></i>Día de evento</span></div></section>
+ ${EVENTS.length && v !== 'dia' ? `<p class="calhint">${v === 'mes' && !txt ? 'Para mover una tarea de día, cambia a la vista Detalles o Semana y arrástrala.' : matchMedia('(pointer:coarse)').matches ? 'Mantén pulsada una tarea y arrástrala a otro día para cambiar su fecha.' : 'Arrastra una tarea a otro día para cambiar su fecha.'}</p>` : ''}<div class="legend">${EVENTS.map(e => `<span><i style="background:${evCol(e)}"></i>${esc(e.name)}</span>`).join('')}<span><i style="background:var(--card);box-shadow:0 0 0 1.5px var(--terra)"></i>Vencida</span><span><i style="background:var(--mut);opacity:.35"></i>Hecha</span><span><i style="background:var(--lavl);border:1px solid var(--lav);border-radius:2px"></i>Día de evento</span></div></section>
  <section class="card">${v !== 'dia' ? `<h2>${cap(fullDay(S.selDay))}</h2>${day.length ? `<ul class="week">${day.map(li).join('')}</ul>` : '<p class="meta">Nada este día.</p>'}<h2 style="margin-top:22px">${sideH}</h2>` : `<h2>${sideH}</h2>`}${sideIts.length ? `<ul class="week">${sideIts.map(li).join('')}</ul>` : '<p class="meta">Nada previsto.</p>'}</section></div>`;
 }

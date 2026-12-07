@@ -1,0 +1,93 @@
+/* 2026-12-07: tareas en el calendario (crear y arrastrar), eliminar eventos desde su tarjeta, exportar resumen y pagos por proveedor. */
+
+/* Calendario: crear y arrastrar tareas */
+.caladd{min-height:36px;min-width:40px;padding:4px 12px;font-size:22px;line-height:1;font-weight:500}
+.hoy+.caladd{margin-left:0}
+.caltools .seg+.caladd,.caltools .seg.ico+.caladd{margin-left:auto}
+.calhint{font-size:13px;color:var(--mut);margin:10px 0 0}
+[data-task]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.cal [data-task],.wit[data-task]{cursor:grab}
+[data-task].dragging{opacity:.35}
+body.isdragging,body.isdragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.dropover{outline:2px dashed var(--ochre)!important;outline-offset:-2px;background:color-mix(in srgb,#C4892B 16%,var(--card))!important}
+.dragghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;padding:7px 10px;border-radius:4px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);box-shadow:0 10px 28px rgba(40,25,15,.28);font-size:13px;line-height:1.3;color:var(--ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+/* Aviso breve con "Deshacer" */
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translate(-50%,20px);z-index:60;display:flex;align-items:center;gap:16px;max-width:calc(100% - 32px);background:var(--side);color:var(--sidei);padding:12px 16px;border-radius:4px;box-shadow:0 10px 30px rgba(40,25,15,.3);font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{border:0;background:none;color:#D9A44A;font-weight:600;cursor:pointer;padding:4px 0;font:inherit;font-weight:600;white-space:nowrap}
+@media(min-width:1000px){.toast{left:calc(50% + 120px)}}
+
+/* Eventos: menú de la tarjeta (mantener pulsado, clic derecho o ⋯) */
+.evw{position:relative;display:flex}
+.evw>.evc{flex:1;min-width:0;-webkit-touch-callout:none}
+.evmore{position:absolute;top:12px;right:10px;width:36px;height:32px;border:0;border-radius:4px;background:transparent;color:var(--mut);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.evmore:hover,.evw.menuon .evmore{background:var(--soft);color:var(--ink)}
+.evw.menuon>.evc{border-color:var(--lav)}
+.evmenu{position:absolute;top:48px;right:10px;z-index:5;min-width:180px;background:var(--card);border:1px solid var(--line);border-radius:4px;box-shadow:0 12px 32px rgba(40,25,15,.22);padding:6px;display:flex;flex-direction:column}
+.evmenu button{border:0;background:none;text-align:left;padding:10px 12px;border-radius:4px;cursor:pointer;font:inherit;color:var(--ink)}
+.evmenu button:hover,.evmenu button:focus-visible{background:var(--soft);outline:0}
+.evmenu .del{color:var(--terra);font-weight:600}
+
+/* Diálogo de confirmación */
+.cdlg h2{margin:0 0 6px;font-size:24px;overflow-wrap:anywhere}
+.cdlg p{margin:0 0 18px}
+.danger-btn,.btn.danger-btn:not(.ghost){background:var(--terra);color:#fff}
+
+/* Cabecera del evento: Exportar y Editar */
+.hacts{display:flex;gap:8px;flex:0 0 auto;align-self:center}
+@media(max-width:600px){.hacts{flex-direction:column;align-self:flex-start;gap:6px}}
+
+/* Presupuesto: pagos por proveedor */
+.pays{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 240px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.pay-i b{display:block;font-weight:600;overflow-wrap:anywhere}.pay-i small{display:block;color:var(--mut);font-size:13px}
+.pst{font-weight:600;color:var(--ochre)}.pst.part{color:#C4892B}.pst.ok{color:#4E6B3A}
+.pay-n{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.pay-n b{color:var(--ink);font-weight:600}
+.pay-bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}.pay-bar i{display:block;height:100%;background:#4E6B3A}
+.pay-due b{color:var(--terra)}
+.pay.full .pay-due{color:#4E6B3A}
+.pay.off{opacity:.55}
+.pay-a{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.pay-a .edbtn{padding:7px 12px;font-size:14px;white-space:nowrap}
+.paidbtn{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:7px 12px;cursor:pointer;font:inherit;font-size:14px;color:var(--ink);white-space:nowrap}
+.paidbtn:hover{border-color:#4E6B3A;color:#4E6B3A}
+.paidbtn.on{background:#4E6B3A;border-color:#4E6B3A;color:#fff;font-weight:600}
+@media(max-width:700px){.pay{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.pay-n{grid-column:1/-1;grid-row:2}.pay-a{grid-column:2;grid-row:1}}
+@media(max-width:420px){.pay{grid-template-columns:minmax(0,1fr)}.pay-a{grid-column:1;grid-row:3;justify-content:flex-start}}
+
+/* Resumen para exportar (solo se ve al imprimir o guardar en PDF) */
+.printsum{display:none}
+@media print{
+  @page{margin:16mm 14mm}
+  body.printing{background:#fff!important;padding:0!important}
+  body.printing>*:not(#printSum){display:none!important}
+  body.printing #printSum{display:block}
+  .printsum{color:#2b201b;font:11pt/1.45 Inter,system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .printsum header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #49352D;padding-bottom:6px;margin-bottom:14px}
+  .ps-brand{font-family:"Fredoka",sans-serif;font-weight:600;font-size:15pt;color:#49352D}.ps-brand i{font-family:"Pinyon Script",cursive;font-style:normal;font-weight:400;color:#B04A5C;margin-left:3px}
+  .printsum header small{color:#8A7766;font-size:9pt}
+  .printsum h1{font-family:"Cormorant Garamond",serif;font-size:28pt;line-height:1.05;margin:0 0 4px;color:#49352D}
+  .ps-meta{margin:0 0 12px;color:#6b5a4d}
+  .ps-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 6px}
+  .ps-kpis div{border:1px solid #DCCFBB;border-top:3px solid #B08A63;padding:6px 8px;background:#FBF7F0}
+  .ps-kpis b{display:block;font-family:"Cormorant Garamond",serif;font-size:18pt;line-height:1.1;color:#49352D}
+  .ps-kpis span{font-size:8.5pt;color:#8A7766}
+  .ps-kpis.sm b{font-size:14pt}
+  .printsum section{margin-top:14px;break-inside:avoid-page}
+  .printsum h2{font-family:"Cormorant Garamond",serif;font-size:16pt;margin:0 0 6px;color:#49352D;border-bottom:1px solid #DCCFBB;padding-bottom:2px}
+  .printsum h2 small{font-family:Inter,sans-serif;font-size:9pt;color:#8A7766;font-weight:400;margin-left:6px}
+  .printsum h3{font-size:10pt;margin:8px 0 4px;color:#796052}
+  .printsum ul{margin:0;padding-left:16px}.printsum li{margin:2px 0}.printsum li.hi{color:#A65F48;font-weight:600}
+  .printsum li small,.printsum td small{color:#8A7766;font-weight:400;margin-left:4px}
+  .printsum td small{display:block;margin:0}
+  .printsum table{width:100%;border-collapse:collapse;font-size:10pt;margin-top:6px}
+  .printsum th{text-align:left;font-size:8.5pt;text-transform:uppercase;letter-spacing:.04em;color:#8A7766;border-bottom:1px solid #DCCFBB;padding:4px 6px}
+  .printsum td{border-bottom:1px solid #EAE0CF;padding:5px 6px;vertical-align:top}
+  .printsum .n{text-align:right;white-space:nowrap}.printsum td.d{white-space:nowrap;color:#796052;width:1%}
+  .printsum tr{break-inside:avoid}
+}
+.evw .evc .in>:first-child{align-self:flex-start;max-width:calc(100% - 40px)}
+@media(max-width:600px){.hacts .edbtn{align-self:stretch;text-align:center}}
+.toast{width:max-content}.toast span{min-width:0}.toast button{flex:0 0 auto}
