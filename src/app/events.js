@@ -3,15 +3,18 @@ import { menu, render } from './router.js';
 import { edit, openEdit } from '../components/editDialog.js';
 import { preview } from '../components/previewDialog.js';
 import { openShare, shareAct } from '../components/shareDialog.js';
-import { PAL, TODAY } from '../config/constants.js';
+import { AREAS, PAL, TODAY } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
 import { INV_BASE, PL, invLink, slugOf, who } from '../lib/domain.js';
-import { fdate, iso, slugify } from '../lib/format.js';
+import { fdate, fmt, iso, slugify } from '../lib/format.js';
 import { addFiles, shrink } from '../services/files.js';
 import { save, saveTeam, saveUser } from '../services/persistence.js';
 import { flush, saveAccountProfile, signedIn } from '../services/account.js';
 import { deleteAccount, signOut, startTrial } from '../services/auth.js';
 import { S } from '../state/store.js';
+import { confirmDlg } from '../components/confirmDialog.js';
+import { openExport } from '../components/summaryDialog.js';
+import { closeCardMenu, openCardMenu, toast } from './gestures.js';
 
 export const val = id => document.getElementById(id).value.trim();
 
@@ -27,12 +30,114 @@ export function init() {
     }
   });
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev]');
+    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid]');
     if (b && b.dataset.newev) {
       document.getElementById('newBtn').click();
       return;
     }
     if (!b) return;
+    if (b.dataset.export) {
+      openExport();
+      return;
+    }
+    if (b.dataset.evmore) {
+      const w = b.closest('.evw');
+      if (w.classList.contains('menuon')) closeCardMenu();
+      else openCardMenu(w);
+      return;
+    }
+    if (b.dataset.evdel) {
+      const i = +b.dataset.evdel,
+        e = EVENTS[i];
+      closeCardMenu();
+      if (!e) return;
+      confirmDlg('¿Eliminar «' + e.name + '»?', 'Se borrará el evento con sus tareas, invitados, proveedores y documentos.', 'Eliminar evento', () => {
+        EVENTS.splice(i, 1);
+        if (S.cur >= EVENTS.length) S.cur = 0;
+        save();
+        render();
+        toast('Evento eliminado', () => {
+          EVENTS.splice(i, 0, e);
+          save();
+          render();
+        });
+      });
+      return;
+    }
+    if (b.dataset.caladd) {
+      // Crear una tarea desde el calendario, con la fecha del día elegido.
+      const opts = EVENTS.map(e => EVENTS.filter(x => x.name === e.name).length > 1 ? e.name + ' · ' + fdate(e.date) : e.name),
+        near = EVENTS.map((e, i) => ({ e, i })).filter(x => x.e.date >= b.dataset.caladd).sort((x, y) => x.e.date.localeCompare(y.e.date))[0];
+      openEdit('Nueva tarea', [{
+        l: 'Tarea',
+        v: '',
+        req: 1
+      }, {
+        l: 'Evento',
+        v: opts[near ? near.i : 0],
+        o: opts
+      }, {
+        l: 'Área',
+        v: 'Logística',
+        o: AREAS
+      }, {
+        l: 'Fecha',
+        v: b.dataset.caladd,
+        t: 'date',
+        req: 1
+      }, {
+        l: 'Responsable',
+        v: 'Sin asignar',
+        o: ['Sin asignar', ...S.TEAM.map(c => c.n)]
+      }], v => {
+        const e = EVENTS[Math.max(0, opts.indexOf(v[1]))];
+        e.tasks.push([v[0], v[2], v[3], 0, S.TEAM.find(c => c.n === v[4])?.id || '', 'Pendiente']);
+        S.selDay = v[3];
+        S.calY = +v[3].slice(0, 4);
+        S.calM = +v[3].slice(5, 7) - 1;
+      }, null);
+      document.querySelector('#edForm .btn').textContent = 'Crear tarea';
+      return;
+    }
+    if (b.dataset.vpaid) {
+      // Botón "Pagado": marca el proveedor como pagado entero, o lo desmarca volviendo a lo que había antes.
+      const v = EVENTS[S.cur].vendors[+b.dataset.vpaid],
+        full = +v[3] > 0 && +v[4] >= +v[3];
+      if (full) {
+        v[4] = Math.min(+v[5] || 0, +v[3]);
+        v.length = 5;
+      } else {
+        v[5] = +v[4] || 0;
+        v[4] = +v[3];
+      }
+      save();
+      render();
+      return;
+    }
+    if (b.dataset.vpay) {
+      const i = +b.dataset.vpay,
+        v = EVENTS[S.cur].vendors[i],
+        due = Math.max(0, +v[3] - (+v[4] || 0));
+      openEdit('Apuntar pago · ' + v[0], [{
+        l: 'Cantidad pagada ahora (€)',
+        v: '',
+        t: 'number',
+        req: 1,
+        hint: 'Llevas pagado ' + fmt(+v[4] || 0) + ' de ' + fmt(+v[3]) + '. Falta por pagar ' + fmt(due) + '.'
+      }], r => {
+        const n = Math.max(0, r[0]);
+        if (!n) return;
+        v[4] = Math.min(+v[3], (+v[4] || 0) + n);
+        v.length = 5;
+      }, null);
+      document.querySelector('#edForm .btn').textContent = 'Apuntar pago';
+      const inp = document.getElementById('ef0');
+      inp.min = '0';
+      inp.step = '0.01';
+      inp.max = String(due);
+      inp.placeholder = 'p. ej. ' + Math.round(due / 2);
+      return;
+    }
     if (b.dataset.acct) {
       S.acctView = b.dataset.acct;
       S.page = 'cuenta';
