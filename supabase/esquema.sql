@@ -145,3 +145,11 @@ create policy "Borrar respuestas ya pasadas a mi lista" on public.respuestas_inv
 -- Las respuestas solo las escribe el servidor (con la clave secreta); nadie puede escribirlas desde el navegador.
 revoke all on public.respuestas_invitacion from anon, authenticated;
 grant select, delete on public.respuestas_invitacion to authenticated;
+
+-- 7. Permisos de las funciones del servidor (api/), que usan la clave secreta (service_role).
+--    En los proyectos nuevos de Supabase las tablas no dan permisos a service_role por defecto.
+grant usage on schema public to service_role;
+grant select on public.app_data to service_role;
+grant select, insert, delete on public.invitaciones to service_role;
+grant select, insert, delete on public.respuestas_invitacion to service_role;
+grant select, insert on public.trial_emails to service_role;

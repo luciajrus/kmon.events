@@ -98,9 +98,9 @@ export default async function handler(req, res) {
     if (e2) throw e2;
     return res.status(200).json({ ok: true });
   } catch (err) {
-    console.error('invitacion', err && err.message);
+    console.error('invitacion', err && err.code, err && err.message);
     if (req.method === 'GET' && req.query?.pagina) return sendPage(req, res, null, '');
-    return res.status(500).json({ error: 'No se ha podido completar. Inténtalo de nuevo en un momento.' });
+    return res.status(500).json({ error: 'No se ha podido completar. Inténtalo de nuevo en un momento.', code: String((err && err.code) || '') });
   }
 }
 
