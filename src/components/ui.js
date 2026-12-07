@@ -14,7 +14,7 @@ export function lockCard(need, what) {
 
 export const pill = e => `<span class="tag" style="color:${evCol(e)}">${esc(e.type)}</span>`;
 
-export const invCard = e => `<div class="inv">${e.invImg ? `<img class="cover" src="${esc(e.invImg)}" alt="">` : ''}<div class="k">Estás invitado a</div><h3>${esc(invTitle(e))}</h3><p class="when">${d(e.date).toLocaleDateString('es-ES', {
+export const invCard = e => `<div class="inv">${e.invImg ? `<img class="cover${e.invFmt ? ' fmt-' + esc(e.invFmt) : ''}" src="${esc(e.invImg)}" alt="">` : ''}<div class="k">Estás invitado a</div><h3>${esc(invTitle(e))}</h3><p class="when">${d(e.date).toLocaleDateString('es-ES', {
   weekday: 'long',
   day: 'numeric',
   month: 'long',

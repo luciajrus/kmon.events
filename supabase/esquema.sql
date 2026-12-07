@@ -109,3 +109,39 @@ $$;
 drop trigger if exists correo_fijo on auth.users;
 create trigger correo_fijo before update of email on auth.users
   for each row execute function public.impedir_cambio_correo();
+
+-- 6. Invitaciones sin cuenta. Cada evento tiene un enlace con un código secreto (/i/<código>/...).
+--    El invitado NO entra en la base de datos: la página pública habla con la función del servidor
+--    api/invitacion.js, que solo enseña el título, la fecha, el lugar, el mensaje y la foto del evento,
+--    y guarda la respuesta aquí. Desde la app, cada organizador solo ve y borra las respuestas de sus eventos,
+--    que se pasan solas a su lista de invitados.
+create table if not exists public.invitaciones (
+  token text primary key check (token ~ '^[a-z0-9]{20}$'),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.invitaciones enable row level security;
+drop policy if exists "Mis invitaciones" on public.invitaciones;
+create policy "Mis invitaciones" on public.invitaciones for all to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+revoke all on public.invitaciones from anon, authenticated;
+grant select, insert, delete on public.invitaciones to authenticated;
+
+create table if not exists public.respuestas_invitacion (
+  id bigint generated always as identity primary key,
+  token text not null references public.invitaciones (token) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  datos jsonb not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists respuestas_invitacion_user on public.respuestas_invitacion (user_id);
+alter table public.respuestas_invitacion enable row level security;
+drop policy if exists "Ver respuestas de mis invitaciones" on public.respuestas_invitacion;
+create policy "Ver respuestas de mis invitaciones" on public.respuestas_invitacion for select to authenticated
+  using ((select auth.uid()) = user_id);
+drop policy if exists "Borrar respuestas ya pasadas a mi lista" on public.respuestas_invitacion;
+create policy "Borrar respuestas ya pasadas a mi lista" on public.respuestas_invitacion for delete to authenticated
+  using ((select auth.uid()) = user_id);
+-- Las respuestas solo las escribe el servidor (con la clave secreta); nadie puede escribirlas desde el navegador.
+revoke all on public.respuestas_invitacion from anon, authenticated;
+grant select, delete on public.respuestas_invitacion to authenticated;

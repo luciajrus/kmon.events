@@ -36,6 +36,7 @@ async function push(key) {
   const value = cloud.cache.get(key);
   const { error } = await supabase.from('app_data').upsert({ user_id: cloud.userId, key, value, updated_at: new Date().toISOString() });
   if (error) listeners.forEach(fn => fn(error));
+  return !error;
 }
 
 function schedule(key) {
@@ -47,12 +48,13 @@ function schedule(key) {
 }
 
 // Sube enseguida lo que esté pendiente (por ejemplo, al cerrar la pestaña o la sesión).
+// Devuelve true si todo se ha guardado bien.
 export function flush() {
-  if (!cloud) return Promise.resolve();
+  if (!cloud) return Promise.resolve(true);
   const keys = [...cloud.timers.keys()];
   keys.forEach(k => clearTimeout(cloud.timers.get(k)));
   cloud.timers.clear();
-  return Promise.all(keys.map(push));
+  return Promise.all(keys.map(push)).then(r => r.every(Boolean));
 }
 
 if (typeof window !== 'undefined') {

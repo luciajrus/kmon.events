@@ -3,6 +3,8 @@ import { DLI, ED, SH } from '../components/icons.js';
 import { av, invCard, lockCard, pill } from '../components/ui.js';
 import { AREAS, TODAY, TPL } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
+import { ensureInvTok } from '../services/invitaciones.js';
+import { signedIn } from '../services/account.js';
 import { analyse, defMsg, hasB, invLink, invTitle, rank, slugOf, stOf } from '../lib/domain.js';
 import { d, days, esc, fdate, fmt, kb } from '../lib/format.js';
 import { S } from '../state/store.js';
@@ -34,11 +36,12 @@ export function pDetalle() {
       came = e.gl.filter(p => p.vino).length;
     h += `<section class="card"><div class="seg"><button class="${S.gMode === 'lista' ? 'on' : ''}" data-gmode="lista">Lista</button><button class="${S.gMode === 'dia' ? 'on' : ''}" data-gmode="dia">Día del evento</button><button class="${S.gMode === 'inv' ? 'on' : ''}" data-gmode="inv">Invitación</button></div>`;
     if (S.gMode === 'inv') {
+      ensureInvTok(e);
       const link = invLink(e),
         msg = (e.invMsg || defMsg(e)) + '\n\n' + link,
         resp = e.gl.filter(g => g.via);
       h += `<div class="two" style="margin-top:6px"><div>${invCard(e)}
-   <h2 style="margin-top:20px">Así se verá en WhatsApp</h2><div class="wa"><div class="bub"><div class="og">${e.invImg ? `<img src="${esc(e.invImg)}" alt="">` : `<div class="ogph">${esc(invTitle(e))}</div>`}<div class="ogt"><b>${esc(invTitle(e))}</b><span>${d(e.date).toLocaleDateString('es-ES', {
+   <h2 style="margin-top:20px">Así se verá en WhatsApp</h2><div class="wa"><div class="bub"><div class="og${e.invImg && e.invFmt === 'peque' ? ' sm' : ''}">${e.invImg ? `<img src="${esc(e.invImg)}" alt="">` : `<div class="ogph">${esc(invTitle(e))}</div>`}<div class="ogt"><b>${esc(invTitle(e))}</b><span>${d(e.date).toLocaleDateString('es-ES', {
         day: 'numeric',
         month: 'long',
         year: 'numeric'
@@ -46,11 +49,11 @@ export function pDetalle() {
    <div><h2>Personaliza la invitación</h2>
    <label class="fl" for="invTitle">Título</label><input class="fi" id="invTitle" value="${esc(invTitle(e))}">
    <label class="fl" for="invSlug">Final del enlace</label><input class="fi" id="invSlug" value="${esc(slugOf(e))}" autocomplete="off">
-   <label class="fl">Foto de portada</label><label class="drop" style="margin:0"><input type="file" id="fCover" accept="image/*">${e.invImg ? 'Cambiar la foto' : 'Sube una foto de los novios o del evento'}</label>${e.invImg ? `<button class="back" data-nocover="1" style="color:var(--terra)">Quitar foto</button>` : ''}
+   <label class="fl">Foto de portada</label><label class="drop" style="margin:0"><input type="file" id="fCover" accept="image/*">${e.invImg ? 'Cambiar la foto' : 'Sube una foto de los novios o del evento'}</label>${e.invImg ? `<span class="phacts"><button class="back" data-phedit="1">Editar foto</button><button class="back" data-nocover="1" style="color:var(--terra)">Quitar foto</button></span>` : ''}
    <label class="fl" for="invMsg">Mensaje</label><textarea id="invMsg" rows="4" class="fi">${esc(e.invMsg || defMsg(e))}</textarea>
-   <div class="linkbox"><code id="linkTxt">${esc(link)}</code><button class="btn" data-copy="1">Copiar enlace</button></div>
+   <div class="linkbox"><code id="linkTxt">${esc(link)}</code><button class="btn" data-copy="1">Copiar mensaje y enlace</button></div>
    <div class="add"><a class="btn ghost" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn terra" data-guestview="${S.cur}">Ver como invitado</button></div>
-   <div class="notebox">Prototipo: el enlace ya se puede abrir, pero las respuestas se guardan solo en el navegador de quien responde, y la vista previa de WhatsApp es una simulación. En la app real cada invitación tendrá su propia página con este título y esta foto, que es lo que WhatsApp enseña al pegar el enlace.</div>
+   ${signedIn() ? `<div class="notebox">${S.invErr ? 'El enlace todavía no está activado. Vuelve a intentarlo en un momento; si sigue igual, revisa la configuración de invitaciones.' : 'Tus invitados abren el enlace y responden sin registrarse. Cada respuesta se añade sola a tu lista de invitados y aparece aquí abajo. La vista previa de WhatsApp es una simulación.'}</div>` : `<div class="notebox">Prototipo: el enlace ya se puede abrir, pero las respuestas se guardan solo en el navegador de quien responde, y la vista previa de WhatsApp es una simulación. En la app real cada invitación tendrá su propia página con este título y esta foto, que es lo que WhatsApp enseña al pegar el enlace.</div>`}
    <h2 style="margin-top:20px">Respuestas recibidas (${resp.length})</h2>${resp.length ? resp.map(g => `<div class="gl"><div><b>${esc(g.n)} ${esc(g.a)}</b><small>${g.rsvp === 'Sí' ? 'Asiste' : g.rsvp === 'No' ? 'No asiste' : 'No contesta'}${+g.plus ? ' · +' + +g.plus + ' acompañante' + (+g.plus > 1 ? 's' : '') : ''}${g.menu ? ' · ' + esc(g.menu) : ''}${g.note ? ' · "' + esc(g.note) + '"' : ''}</small></div></div>`).join('') : '<p class="meta">Aún no ha respondido nadie por el enlace.</p>'}</div></div>`;
     } else {
       const ci = S.gMode === 'dia';
