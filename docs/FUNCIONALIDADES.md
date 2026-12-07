@@ -16,7 +16,7 @@
 | Editar | Lápiz en evento, tareas, proveedores, invitados, cronograma y documentos; eliminar con doble confirmación | `src/components/editDialog.js` |
 | Qué te falta | Tareas vencidas o cercanas, proveedores imprescindibles sin contratar, invitados sin responder, presupuesto superado | `src/lib/domain.js` (analyse) |
 | Checklist | Por evento y global, con filtros, responsable y estado | `src/pages/evento.js`, `src/pages/checklist.js` |
-| Calendario | Vista mensual Apilado y Detalles, semana y día; crear tareas (+ Tarea) y moverlas de día arrastrándolas (ratón, o mantener pulsado en móvil) con Deshacer | `src/pages/calendario.js`, `src/app/gestures.js` |
+| Calendario | Vista mensual Apilado y Detalles, semana y día; crear tareas (botón +) y moverlas de día arrastrándolas (ratón, o mantener pulsado en móvil) con Deshacer | `src/pages/calendario.js`, `src/app/gestures.js` |
 | Eliminar evento | Desde Eventos: mantener pulsada la tarjeta, clic derecho o botón ⋯; pide confirmación y permite Deshacer | `src/pages/eventos.js`, `src/app/gestures.js` |
 | Exportar resumen | Botón Exportar en la ficha del evento: PDF (vía imprimir), compartir/email y copiar como texto | `src/components/summaryDialog.js` |
 | Invitados | Nombre, apellidos, contacto, alergias; Asiste / No asiste / No contesta; buscador | `src/pages/evento.js` |

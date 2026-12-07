@@ -15,7 +15,7 @@ App web "Organizador de eventos" (Vite + JavaScript con módulos ES, sin framewo
 - Marca (aprobada el 2026-12-07): nombre "K·mon events" (la K con la forma del logo vía máscara `public/kmon-k-forma.png`, "·mon" en Fredoka 600, "events" en Pinyon Script) arriba del menú, estilos en `src/styles/18-marca.css`. Icono: K burdeos en pintura mojada, solo como icono de la pestaña y del móvil (`public/kmon-k-512.png`, `public/icons/`, favicon.ico); dentro de la app solo aparece la K sin fondo (`public/kmon-k-sola.png`), centrada arriba en la parte marrón de la pantalla de acceso, con el texto y la lista de ejemplo debajo; encima del formulario de acceso va "K·mon events" grande. "events" en burdeos #B04A5C sobre el marrón.
 - Orden del menú: Inicio, Eventos, Calendario, Checklist, Zona de trabajo; Mi cuenta abajo del todo.
 - Zona de trabajo: Tareas, Chat, Documentos, Equipo. Invitados: Lista, Día del evento, Invitación (Asiste / No asiste / No contesta).
-- Calendario: vistas "Apilado" y "Detalles" (más Semana y Día); las tareas se crean con "+ Tarea" y se cambian de día arrastrando (`src/app/gestures.js`). Eliminar evento: mantener pulsada la tarjeta, clic derecho o ⋯, siempre con confirmación. Evitar nombres poco cuidados en la interfaz.
+- Calendario: vistas "Apilado" y "Detalles" (más Semana y Día); las tareas se crean con el botón "+" y se cambian de día arrastrando (`src/app/gestures.js`). Eliminar evento: mantener pulsada la tarjeta, clic derecho o ⋯, siempre con confirmación. Evitar nombres poco cuidados en la interfaz.
 - Cuenta: el correo de registro no se puede cambiar; una sola prueba gratis de 7 días por correo, aunque se borre la cuenta. Planes en `src/config/constants.js`.
 
 ## Cómo está organizado

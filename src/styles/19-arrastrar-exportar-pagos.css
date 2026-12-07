@@ -1,7 +1,7 @@
 /* 2026-12-07: tareas en el calendario (crear y arrastrar), eliminar eventos desde su tarjeta, exportar resumen y pagos por proveedor. */
 
 /* Calendario: crear y arrastrar tareas */
-.caladd{min-height:36px;padding:7px 14px}
+.caladd{min-height:36px;min-width:40px;padding:4px 12px;font-size:22px;line-height:1;font-weight:500}
 .hoy+.caladd{margin-left:0}
 .caltools .seg+.caladd,.caltools .seg.ico+.caladd{margin-left:auto}
 .calhint{font-size:13px;color:var(--mut);margin:10px 0 0}
