@@ -12,6 +12,7 @@ import { init as init0 } from './services/persistence.js';
 import { init as init8 } from './app/gestures.js';
 import { init as init9 } from './components/confirmDialog.js';
 import { init as init10 } from './components/summaryDialog.js';
+import { init as init11 } from './components/photoEditor.js';
 import { render } from './app/router.js';
 import { EVENTS } from './data/seed.js';
 import { slugOf } from './lib/domain.js';
@@ -20,12 +21,11 @@ import { authEnabled, fromRecoveryLink } from './services/supabase.js';
 import { getSession, onAuthChange } from './services/auth.js';
 import { applyAccount, loadAccount } from './services/account.js';
 import { hideAuth, init as initAuth, showAuth } from './pages/acceso.js';
+import { GUEST_PATH, loadGuest, startOrganizer } from './services/invitaciones.js';
 
 let started = false;
 
-function startApp() {
-  init0(); // persistence.js
-  applyAccount();
+function initUi() {
   if (!started) {
     started = true;
     init1(); // editDialog.js
@@ -38,7 +38,15 @@ function startApp() {
     init8(); // gestures.js
     init9(); // confirmDialog.js
     init10(); // summaryDialog.js
+    init11(); // photoEditor.js
   }
+}
+
+function startApp() {
+  init0(); // persistence.js
+  applyAccount();
+  initUi();
+  startOrganizer(render);
   {
     const hs = location.hash.slice(1);
     const hm = /^invitacion-(\d+)$/.exec(hs);
@@ -63,7 +71,18 @@ async function enter(session) {
   startApp();
 }
 
+// Enlace de invitación (/i/<código>/...): se abre directamente, sin registro ni inicio de sesión.
+function startGuest(token) {
+  initUi();
+  S.guestOwner = false;
+  S.gv = { yn: 'Sí', done: null };
+  S.page = 'guest';
+  loadGuest(token, render);
+}
+
 async function boot() {
+  const g = GUEST_PATH.exec(location.pathname);
+  if (g) return startGuest(g[1]);
   if (!authEnabled) return startApp();
   initAuth();
   let recovering = fromRecoveryLink;

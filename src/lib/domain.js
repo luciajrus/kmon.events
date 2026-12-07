@@ -140,7 +140,39 @@ export const slugOf = e => e.slug || slugify(invTitle(e));
 
 export const invTitle = e => e.invTitle || e.name;
 
-export const invLink = e => INV_BASE + '#' + slugOf(e);
+// Con cuenta, cada evento tiene un enlace público con su código secreto (/i/<código>/<final>), que se abre sin registrarse.
+// En modo demostración el enlace solo funciona en este navegador.
+export const invLink = (e, slug = slugOf(e)) => e.invTok ? location.origin + '/i/' + e.invTok + '/' + slug : INV_BASE + '#' + slug;
+
+// Pasa una respuesta de la invitación a la lista de invitados: si ya está (por email o por nombre y apellidos) la actualiza.
+export function applyRsvp(E, r) {
+  const n = r.n || '',
+    a = r.a || '',
+    mail = r.mail || '';
+  let g = E.gl.find(x => mail && x.mail && x.mail.toLowerCase() === mail.toLowerCase() || x.n.toLowerCase() === n.toLowerCase() && (x.a || '').toLowerCase() === a.toLowerCase());
+  if (!g) {
+    g = {
+      n,
+      a,
+      tel: '',
+      mail: '',
+      rsvp: 'Pendiente',
+      menu: '',
+      vino: 0
+    };
+    E.gl.push(g);
+  }
+  Object.assign(g, {
+    tel: r.tel || g.tel,
+    mail: mail || g.mail,
+    rsvp: r.rsvp,
+    via: 1,
+    plus: r.rsvp === 'Sí' ? +r.plus || 0 : 0,
+    menu: r.rsvp === 'Sí' ? r.menu || g.menu : g.menu,
+    note: r.note || ''
+  });
+  return g;
+}
 
 export const defMsg = e => `¡Hola! Nos encantaría que nos acompañaras en ${e.name}, el ${d(e.date).toLocaleDateString('es-ES', {
   weekday: 'long',

@@ -7,7 +7,7 @@
 - **Estado compartido.** `src/state/store.js` exporta `S`, un objeto con el estado de la interfaz (página, evento abierto, pestaña, filtros) y los datos de equipo, chat y usuario. Los eventos viven en `EVENTS` (`src/data/seed.js`), que se rellena con lo guardado al arrancar.
 - **Eventos de la interfaz.** `src/app/events.js` escucha clics, cambios y formularios de toda la app usando atributos `data-*` (por ejemplo `data-tab`, `data-edit`, `data-plan`). Tras cada cambio se guarda y se vuelve a pintar.
 - **Guardado.** `src/services/persistence.js` carga y guarda en tres claves: `ev-proto3` (eventos), `ev-team` (equipo y chat) y `ev-user` (usuario y plan). Todo pasa por `src/services/storage.js`.
-- **Rutas.** La vista del invitado se abre con `#slug-de-la-invitacion` (o `#invitacion-N`). `vercel.json` sirve `index.html` en cualquier ruta, para poder usar rutas limpias más adelante.
+- **Rutas.** Con cuenta, la invitación pública es `/i/<código>/<final-del-enlace>`: `vercel.json` la manda a `api/invitacion.js`, que devuelve la app con las etiquetas Open Graph del evento; la página carga la invitación y envía la respuesta por esa misma función (sin acceso a la base de datos). En modo demostración la vista del invitado se abre con `#slug-de-la-invitacion` (o `#invitacion-N`). `vercel.json` sirve `index.html` en cualquier ruta, para poder usar rutas limpias más adelante.
 
 ## Registro y datos por usuario (hecho, 2026-12-06)
 
@@ -33,7 +33,7 @@ Supabase da base de datos Postgres, login por correo y almacenamiento de archivo
    - `schedule_items`, `files` (temática y documentos, con ruta en Supabase Storage), `team_members`, `messages`, `document_shares`
 3. **Sustituir el guardado**: cambiar `persistence.js` para leer y escribir en esas tablas. El resto de la app usa `EVENTS` y `S`, así que las páginas apenas cambian.
 4. **Archivos**: subir temática y documentos a Supabase Storage en lugar de guardarlos dentro de los datos.
-5. **Invitaciones reales**: una función en `api/` que guarde las respuestas del formulario del invitado sin necesidad de que tenga cuenta, y una página por invitación con etiquetas Open Graph para la vista previa de WhatsApp.
+5. **Invitaciones reales**: hecho (2026-12-07) con `api/invitacion.js` y las tablas `invitaciones` y `respuestas_invitacion` (ver `supabase/esquema.sql`, apartado 6).
 6. **Equipo y chat**: invitaciones por correo, permisos por evento y chat en tiempo real (Supabase Realtime).
 
 ## Suscripciones con Stripe

@@ -27,7 +27,8 @@
 | Temática | Texto de la temática y subida de imágenes y PDF (moodboards, planos) | `src/pages/evento.js`, `src/services/files.js` |
 | Documentos | Subida, categorías, importes, vista previa, descarga de un archivo, .zip con todo y listado .csv | `src/components/shareDialog.js` |
 | Compartir por email / WhatsApp | Abre el correo o WhatsApp con el resumen escrito (sin adjuntar el archivo) | `src/components/shareDialog.js` |
-| Invitación | Título, enlace personalizado, foto de portada, mensaje; el enlace abre la vista del invitado con su formulario | `src/pages/evento.js`, `src/pages/invitacion.js` |
+| Invitación | Título, enlace personalizado, foto de portada con editor (grande o pequeña, ampliar y encuadrar), mensaje; "Copiar mensaje y enlace" copia el texto completo | `src/pages/evento.js`, `src/components/photoEditor.js` |
+| Invitación sin cuenta (con Supabase) | Cada evento tiene un enlace `/i/<código>/<final>` que se abre sin registrarse; la respuesta se guarda en el servidor (`api/invitacion.js`, tabla `respuestas_invitacion`) y se pasa sola a la lista de invitados de la organizadora. Al pegar el enlace, WhatsApp muestra título, fecha, lugar y foto (etiquetas Open Graph servidas por la misma función) | `api/invitacion.js`, `src/services/invitaciones.js`, `src/pages/invitacion.js` |
 | Zona de trabajo | Tablero Pendiente / En curso / Hecha, asignar responsable, fichas del equipo, filtro por persona | `src/pages/trabajo.js` |
 | Planes | Los límites del plan elegido se aplican: eventos activos, invitados, Zona de trabajo desde Professional, Temática desde Individual | `src/config/constants.js`, `src/lib/domain.js` |
 | Registro y acceso | Crear cuenta (nombre, correo, contraseña, aceptar condiciones), confirmar el correo, entrar, mantener la sesión iniciada, recuperar contraseña, cerrar sesión | `src/pages/acceso.js`, `src/services/auth.js` |
@@ -45,8 +46,7 @@ Límite práctico de hoy: el navegador deja guardar unos 5 MB, así que caben po
 |---|---|---|
 | Archivos (temática, documentos, portada) | Con cuenta se guardan dentro de los datos del usuario, lo que sirve para pocos archivos | Supabase Storage |
 | Condiciones de uso y política de privacidad | La casilla del registro existe, pero todavía no hay textos legales que enlazar | Redactar los textos (RGPD) y enlazarlos |
-| Respuestas de la invitación | El invitado puede abrir el enlace y responder, pero su respuesta se queda en su propio navegador y no llega a la organizadora | Base de datos + guardar las respuestas desde el servidor |
-| Vista previa del enlace en WhatsApp | Simulada en pantalla | Página propia por invitación con etiquetas Open Graph (título y foto), servida desde Vercel |
+| Invitación en modo demostración | Sin Supabase el enlace solo funciona en el mismo navegador y la respuesta no sale de él | Conectar Supabase (ya hecho en producción) |
 | Análisis con IA al crear evento | Funciona en Vercel en cuanto se añade `ANTHROPIC_API_KEY`; sin ella se usa el análisis básico. La función `/api/analizar-evento` no pide login | Proteger la función con login (Supabase) y, si se quiere, limitar el uso por plan |
 | Colaboradores | Se pueden añadir y asignar, pero no reciben nada ni pueden entrar | Login + invitaciones por correo + permisos |
 | Chat interno | Los mensajes solo se ven en tu navegador | Base de datos en tiempo real |

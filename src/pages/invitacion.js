@@ -5,8 +5,22 @@ import { defMsg } from '../lib/domain.js';
 import { esc } from '../lib/format.js';
 import { S } from '../state/store.js';
 
+// Página pública (/i/<código>): la invitación llega del servidor y el invitado no necesita cuenta.
+function remoteEv() {
+  const G = S.guestRemote;
+  if (G.state === 'loading') return { msg: '<div class="card" style="max-width:520px;margin:40px auto;text-align:center"><p class="meta">Cargando invitación…</p></div>' };
+  if (G.state !== 'ok') return { msg: `<div class="card" style="max-width:520px;margin:40px auto;text-align:center"><h2>${G.state === 'gone' ? 'Esta invitación ya no existe' : 'No se ha podido abrir la invitación'}</h2><p class="meta">${G.state === 'gone' ? 'Puede que el enlace esté incompleto o que el evento se haya eliminado. Pide a quien te invitó que te lo envíe de nuevo.' : 'Revisa tu conexión y vuelve a intentarlo en un momento.'}</p>${G.state === 'gone' ? '' : '<button class="btn" onclick="location.reload()">Volver a intentarlo</button>'}</div>` };
+  const v = G.ev;
+  return { e: { name: v.name, invTitle: v.invTitle, date: v.date, place: v.place, invMsg: v.invMsg, invImg: v.invImg, invFmt: v.invFmt, sched: v.start ? [[v.start]] : [] } };
+}
+
 export function pGuest(i) {
-  const e = EVENTS[i];
+  let e = EVENTS[i];
+  if (S.guestRemote) {
+    const r = remoteEv();
+    if (r.msg) return r.msg;
+    e = r.e;
+  }
   if (!e) return '<p>Esta invitación ya no existe.</p>';
   if (S.gv.done) return `<div style="max-width:520px;margin:20px auto">${invCard(e)}<div class="card" style="margin-top:16px;text-align:center"><h2>${S.gv.done === 'Sí' ? '¡Gracias, te esperamos!' : 'Gracias por avisar'}</h2><p class="meta">Tu respuesta ya ha llegado a la organizadora.</p>${S.guestOwner ? `<button class="btn" data-backapp="1">Volver a la app</button>` : ''}</div></div>`;
   return `<div style="max-width:520px;margin:20px auto">${S.guestOwner ? `<p class="notebox" style="margin-top:0">Así lo verá tu invitado. <button class="back" data-backapp="1" style="display:inline;margin:0;color:var(--lav)">Volver a la app</button></p>` : ''}${invCard(e)}<p style="text-align:center;margin:16px 0 0">${esc(e.invMsg || defMsg(e))}</p>
@@ -15,6 +29,6 @@ export function pGuest(i) {
  <label for="rT">Teléfono</label><input id="rT" type="tel" autocomplete="tel"><label for="rM">Email</label><input id="rM" type="email" autocomplete="email">
  ${S.gv.yn === 'Sí' ? `<label for="rP">¿Cuántos acompañantes vienen contigo?</label><input id="rP" type="number" min="0" max="10" value="0"><label for="rD">Alergias o menú especial</label><input id="rD" placeholder="p. ej. vegetariano, sin gluten">` : ''}
  <label for="rX">Mensaje (opcional)</label><textarea id="rX" rows="2"></textarea>
- <button class="btn terra" style="width:100%;margin-top:16px;padding:14px">Enviar respuesta</button></form></div>`;
+ <p id="rsvpErr" class="rsvp-err" role="alert" hidden></p><button class="btn terra" style="width:100%;margin-top:16px;padding:14px">Enviar respuesta</button></form></div>`;
 }
 

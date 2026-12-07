@@ -5,7 +5,9 @@ import { preview } from '../components/previewDialog.js';
 import { openShare, shareAct } from '../components/shareDialog.js';
 import { AREAS, PAL, TODAY } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
-import { INV_BASE, PL, invLink, slugOf, who } from '../lib/domain.js';
+import { PL, applyRsvp, defMsg, invLink, slugOf, who } from '../lib/domain.js';
+import { sendRsvp } from '../services/invitaciones.js';
+import { openPhotoEditor } from '../components/photoEditor.js';
 import { fdate, fmt, iso, slugify } from '../lib/format.js';
 import { addFiles, shrink } from '../services/files.js';
 import { save, saveTeam, saveUser } from '../services/persistence.js';
@@ -22,7 +24,7 @@ export function init() {
   document.addEventListener('input', ev => {
     if (ev.target.id === 'invSlug') {
       const l = document.getElementById('linkTxt');
-      if (l) l.textContent = INV_BASE + '#' + slugify(ev.target.value);
+      if (l) l.textContent = invLink(EVENTS[S.cur], slugify(ev.target.value));
     }
     if (ev.target.id === 'gq') {
       const q = ev.target.value.trim().toLowerCase();
@@ -30,7 +32,7 @@ export function init() {
     }
   });
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid]');
+    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid]');
     if (b && b.dataset.newev) {
       document.getElementById('newBtn').click();
       return;
@@ -329,8 +331,12 @@ export function init() {
       f.shared = f.shared.includes(id) ? f.shared.filter(x => x !== id) : [...f.shared, id];
       save();
     }
+    if (b.dataset.phedit) {
+      openPhotoEditor(S.cur, null, render);
+      return;
+    }
     if (b.dataset.nocover) {
-      delete EVENTS[S.cur].invImg;
+      ['invImg', 'invImgSrc', 'invFmt', 'invCrop'].forEach(k => delete EVENTS[S.cur][k]);
       save();
     }
     if (b.dataset.share) {
@@ -342,7 +348,8 @@ export function init() {
       return;
     }
     if (b.dataset.copy) {
-      const l = invLink(EVENTS[S.cur]);
+      const E = EVENTS[S.cur],
+        l = (E.invMsg || defMsg(E)) + '\n\n' + invLink(E); // el mensaje completo con el enlace, listo para pegar
       (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => {
         b.textContent = '¡Copiado!';
       }, () => {
@@ -499,10 +506,10 @@ export function init() {
       render();
     }
     if (t.id === 'fCover' && t.files[0]) {
+      const ei = S.cur;
       shrink(t.files[0]).then(u => {
-        e.invImg = u;
-        save();
-        render();
+        t.value = '';
+        openPhotoEditor(ei, u, render); // al subirla, se abre el editor para encuadrarla
       });
     }
     if (t.dataset.came) {
@@ -546,32 +553,21 @@ export function init() {
     }
     if (f === 'rsvpForm') {
       ev.preventDefault();
-      const E = EVENTS[S.guestEv],
-        n = val('rN'),
-        a = val('rA'),
-        mail = val('rM');
-      let g = E.gl.find(x => mail && x.mail && x.mail.toLowerCase() === mail.toLowerCase() || x.n.toLowerCase() === n.toLowerCase() && x.a.toLowerCase() === a.toLowerCase());
-      if (!g) {
-        g = {
-          n,
-          a,
-          tel: '',
-          mail: '',
-          rsvp: 'Pendiente',
-          menu: '',
-          vino: 0
-        };
-        E.gl.push(g);
-      }
-      Object.assign(g, {
-        tel: val('rT') || g.tel,
-        mail: mail || g.mail,
+      const r = {
         rsvp: S.gv.yn,
-        via: 1,
+        n: val('rN'),
+        a: val('rA'),
+        tel: val('rT'),
+        mail: val('rM'),
         plus: S.gv.yn === 'Sí' ? +document.getElementById('rP').value || 0 : 0,
-        menu: S.gv.yn === 'Sí' ? val('rD') || g.menu : g.menu,
+        menu: S.gv.yn === 'Sí' ? val('rD') : '',
         note: val('rX')
-      });
+      };
+      if (S.guestRemote) {
+        sendRsvp(r);
+        return;
+      }
+      applyRsvp(EVENTS[S.guestEv], r);
       S.gv.done = S.gv.yn;
       save();
       render();
