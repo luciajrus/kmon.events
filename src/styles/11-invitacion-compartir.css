@@ -47,3 +47,16 @@
 .phhint{text-align:center;margin:6px 0 0;font-size:13px}
 .phzoom{display:flex;align-items:center;gap:10px}.phzoom input{flex:1;padding:0;border:0;background:none;accent-color:var(--lav)}.phzoom span{font-size:18px;color:var(--mut);width:14px;text-align:center}
 @media(max-width:600px){.phfmts{grid-template-columns:1fr}}
+/* Página del invitado: en ordenador, invitación a la izquierda y formulario a la derecha; en móvil, apilado. */
+.gpage{max-width:520px;margin:20px auto;display:grid;gap:16px}
+.gnote{margin:0}
+.gmsg{text-align:center;margin:16px 0 0;white-space:pre-line}
+.inv .cover{aspect-ratio:1200/630;height:auto}
+@media(min-width:900px){
+  .gpage{max-width:1040px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start;margin:32px auto}
+  .gnote{grid-column:1/-1}
+  .gleft{position:sticky;top:24px}
+  .gleft .inv{max-width:none}
+  .gmsg{text-align:left;font-size:17px;line-height:1.55}
+}
+.guestview #shell{padding-left:0}
