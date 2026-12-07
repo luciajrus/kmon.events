@@ -145,6 +145,10 @@ export function edit(kind, i) {
       v: g.rsvp,
       o: ['Sí', 'Pendiente', 'No']
     }, {
+      l: 'Acompañantes',
+      v: +g.plus || 0,
+      t: 'number'
+    }, {
       l: 'Menú o alergias',
       v: g.menu
     }], v => {
@@ -154,7 +158,8 @@ export function edit(kind, i) {
         tel: v[2],
         mail: v[3],
         rsvp: v[4],
-        menu: v[5]
+        plus: Math.max(0, Math.round(+v[5] || 0)),
+        menu: v[6]
       });
     }, () => e.gl.splice(i, 1));
   }
