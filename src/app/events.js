@@ -24,6 +24,25 @@ import { closeCardMenu, openCardMenu, toast } from './gestures.js';
 
 export const val = id => document.getElementById(id).value.trim();
 
+// Vuelve a pintar sin perder lo escrito en el buscador de invitados.
+function renderKeepSearch() {
+  const q = document.getElementById('gq')?.value || '';
+  render();
+  const g = document.getElementById('gq');
+  if (g && q) {
+    g.value = q;
+    g.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}
+
+function selCount() {
+  const n = S.gSel ? S.gSel.set.size : 0;
+  const l = document.getElementById('selN');
+  if (l) l.textContent = n + (n === 1 ? ' seleccionado' : ' seleccionados');
+  const d = document.querySelector('[data-gseldel]');
+  if (d) d.disabled = !n;
+}
+
 export function init() {
   document.addEventListener('input', ev => {
     if (ev.target.id === 'invSlug') {
@@ -36,7 +55,7 @@ export function init() {
     }
   });
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-winv],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen]');
+    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-winv],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen],[data-gselon],[data-gselall],[data-gseldel],[data-gseloff]');
     if (b && b.dataset.newev) {
       document.getElementById('newBtn').click();
       return;
@@ -383,6 +402,45 @@ export function init() {
       openGuestExport();
       return;
     }
+    // Seleccionar varios invitados para eliminarlos de una vez.
+    if (b.dataset.gselon) {
+      S.gSel = { ev: S.cur, set: new Set() };
+      renderKeepSearch();
+      return;
+    }
+    if (b.dataset.gseloff) {
+      S.gSel = null;
+      renderKeepSearch();
+      return;
+    }
+    if (b.dataset.gselall && S.gSel) {
+      const boxes = [...document.querySelectorAll('[data-gpick]')].filter(x => !x.closest('[data-q]')?.hidden);
+      const all = boxes.every(x => x.checked);
+      boxes.forEach(x => {
+        x.checked = !all;
+        x.closest('.gpick').classList.toggle('on', !all);
+        S.gSel.set[all ? 'delete' : 'add'](+x.dataset.gpick);
+      });
+      b.textContent = all ? 'Seleccionar todos' : 'Quitar selección';
+      selCount();
+      return;
+    }
+    if (b.dataset.gseldel && S.gSel && S.gSel.set.size) {
+      const E = EVENTS[S.cur], n = S.gSel.set.size;
+      confirmDlg(n === 1 ? 'Eliminar 1 invitado' : 'Eliminar ' + n + ' invitados', n === 1 ? 'Se quitará de la lista de este evento.' : 'Se quitarán de la lista de este evento.', 'Eliminar', () => {
+        const before = E.gl.slice(), del = S.gSel.set;
+        E.gl = E.gl.filter((g, i) => !del.has(i));
+        S.gSel = null;
+        save();
+        render();
+        toast(n === 1 ? '1 invitado eliminado' : n + ' invitados eliminados', () => {
+          E.gl = before;
+          save();
+          render();
+        });
+      });
+      return;
+    }
     if (b.dataset.rsvpset) {
       const [i, v] = b.dataset.rsvpset.split(':');
       const g = EVENTS[S.cur].gl[+i];
@@ -426,7 +484,10 @@ export function init() {
       preview(k, +i);
       return;
     }
-    if (b.dataset.gmode) S.gMode = b.dataset.gmode;
+    if (b.dataset.gmode) {
+      S.gMode = b.dataset.gmode;
+      S.gSel = null;
+    }
     if (b.dataset.docf) S.docF = b.dataset.docf;
     if (b.dataset.scroll) {
       document.getElementById(b.dataset.scroll)?.scrollIntoView({
@@ -537,6 +598,11 @@ export function init() {
         t.value = '';
         openPhotoEditor(ei, u, render); // al subirla, se abre el editor para encuadrarla
       });
+    }
+    if (t.dataset.gpick && S.gSel) {
+      S.gSel.set[t.checked ? 'add' : 'delete'](+t.dataset.gpick);
+      t.closest('.gpick').classList.toggle('on', t.checked);
+      selCount();
     }
     if (t.dataset.came) {
       e.gl[+t.dataset.came].vino = t.checked ? 1 : 0;

@@ -4,6 +4,7 @@ import { AREAS, STS, TPL } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
 import { hasB, idOf, nameOf, stOf } from '../lib/domain.js';
 import { esc } from '../lib/format.js';
+import { stepper } from './stepper.js';
 import { save } from '../services/persistence.js';
 import { S } from '../state/store.js';
 
@@ -12,10 +13,10 @@ const edlg = document.getElementById('edlg');
 
 export function openEdit(title, fields, onSave, onDel) {
   document.getElementById('edTitle').textContent = title;
-  document.getElementById('edFields').innerHTML = fields.map((f, i) => `<label for="ef${i}">${f.l}</label>${f.o ? `<select id="ef${i}">${f.o.map(o => `<option ${o === f.v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>` : `<input id="ef${i}" type="${f.t || 'text'}" value="${esc(f.v ?? '')}" ${f.req ? 'required' : ''} ${f.ro ? 'readonly class="ro"' : ''}>${f.hint ? `<small class="meta" style="display:block;font-size:13px;margin-top:4px">${f.hint}</small>` : ''}`}`).join('');
+  document.getElementById('edFields').innerHTML = fields.map((f, i) => `<label for="ef${i}">${f.l}</label>${f.t === 'stepper' ? stepper('ef' + i, f.v, f.max || 20) : f.o ? `<select id="ef${i}">${f.o.map(o => `<option ${o === f.v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>` : `<input id="ef${i}" type="${f.t || 'text'}" value="${esc(f.v ?? '')}" ${f.req ? 'required' : ''} ${f.ro ? 'readonly class="ro"' : ''}>${f.hint ? `<small class="meta" style="display:block;font-size:13px;margin-top:4px">${f.hint}</small>` : ''}`}`).join('');
   S.edSave = () => onSave(fields.map((f, i) => {
     const v = document.getElementById('ef' + i).value.trim();
-    return f.t === 'number' ? +v || 0 : v;
+    return f.t === 'number' || f.t === 'stepper' ? +v || 0 : v;
   }));
   S.edDel = onDel;
   document.getElementById('edDel').hidden = !onDel;
@@ -147,7 +148,7 @@ export function edit(kind, i) {
     }, {
       l: 'Acompañantes',
       v: +g.plus || 0,
-      t: 'number'
+      t: 'stepper'
     }, {
       l: 'Menú o alergias',
       v: g.menu

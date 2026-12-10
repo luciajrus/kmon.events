@@ -1,0 +1,36 @@
+/* 2026-12-10: acompañantes (flechas y totales) y seleccionar invitados para eliminarlos. */
+
+/* Totales: número grande y debajo, en pequeño, invitados + acompañantes */
+.kpi .kpis-sub{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.ci-plus{color:var(--ink);font-weight:600}
+
+/* Selector con flechas ▲ ▼ */
+.stp{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:4px;background:var(--bg);overflow:hidden;height:48px}
+.stp .stp-v,dialog .stp .stp-v{width:64px;border:0;background:transparent;text-align:center;font-size:18px;font-weight:600;padding:0;-moz-appearance:textfield;appearance:textfield;pointer-events:none;color:var(--ink)}
+.stp .stp-v::-webkit-inner-spin-button,.stp .stp-v::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stp-b{display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.stp-b button{flex:1;width:48px;border:0;background:var(--card);color:var(--ink);font-size:11px;line-height:1;cursor:pointer;padding:0}
+.stp-b button+button{border-top:1px solid var(--line)}
+.stp-b button:hover{background:var(--soft)}
+.stp-b button:active{background:color-mix(in srgb,var(--ochre) 22%,var(--card))}
+.rsvp .stp{display:flex;width:max-content}
+
+/* Buscador + Seleccionar */
+.gtools{display:flex;gap:8px;align-items:stretch;margin:10px 0 4px}
+.gtools .search{flex:1;min-width:0}
+.gsel-on{flex:0 0 auto;padding:8px 16px;font-size:15px}
+.gtools .search{margin:0}
+
+/* Modo selección */
+.selbar{position:sticky;top:64px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 4px;padding:10px 12px;background:var(--side);color:var(--sidei);border-radius:4px}
+.selbar b{font-weight:600}
+.selbar .linkbtn{color:#E7D3B2;background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
+.selbar .sp{flex:1}
+.selbar .btn{padding:8px 14px}
+.selbar .btn.ghost{color:var(--sidei);border-color:rgba(255,255,255,.35)}
+.selbar .btn[disabled]{opacity:.45;cursor:default}
+.gl.gpick{grid-template-columns:32px minmax(0,1fr) auto;cursor:pointer}
+.gl.gpick input{width:22px;height:22px;accent-color:var(--terra);margin:0}
+.gl.gpick.on{background:color-mix(in srgb,var(--terra) 9%,transparent)}
+.gpick-st{font-size:13px;color:var(--mut);white-space:nowrap}
+@media(max-width:600px){.selbar{top:60px;gap:10px}.selbar b{flex:1}.selbar .sp{flex:1 0 100%;height:0}.selbar .btn{flex:1}.gl.gpick{grid-template-columns:32px minmax(0,1fr)}.gpick-st{display:none}}

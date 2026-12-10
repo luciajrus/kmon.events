@@ -14,8 +14,30 @@ const FIELDS = [
   ['a', 'Apellidos', /^(apellidos?|surnames?|last ?name|primer apellido)$/],
   ['tel', 'Teléfono', /^(telefono|tel|tlf|telf|movil|celular|phone|mobile|whatsapp|numero|n telefono|telefono movil)$/],
   ['mail', 'Email', /^(e ?mail|correo|correo electronico|mail|email address)$/],
-  ['menu', 'Menú o alergias', /^(menu|alergias?|intolerancias?|dieta|alergias e intolerancias|observaciones menu|menu o alergias|menu y notas)$/]
+  ['menu', 'Menú o alergias', /^(menu|alergias?|intolerancias?|dieta|alergias e intolerancias|observaciones menu|menu o alergias|menu y notas)$/],
+  ['plus', 'Acompañantes', /^(acompanantes?|n acompanantes|numero de acompanantes|acompanado|con acompanante|plus ?one|mas 1|mas uno|pareja|invitados extra|extras?|companions?)$/],
+  ['rsvp', 'Asistencia', /^(asistencia|asiste|confirmado|confirmacion|confirma|rsvp|respuesta|estado|viene)$/]
 ];
+
+// Acompañantes: un número ("2", "+1"), sí/no, o sus nombres ("Ana y Luis" son 2).
+export function plusOf(v) {
+  const t = normName(v);
+  if (!t || /^(no|0|ninguno|nadie|sin acompanante)$/.test(t)) return 0;
+  const m = /^\+?\s*(\d{1,2})$/.exec(String(v).trim());
+  if (m) return Math.min(20, +m[1]);
+  if (/^(si|s|x|yes|y|true|verdadero|con acompanante|acompanado|acompanada)$/.test(t)) return 1;
+  // Nombres de acompañantes separados por comas, "y", "e" o barras.
+  return Math.min(20, String(v).split(/\s*(?:,|;|\/|\+|&)\s*|\s+(?:y|e)\s+/i).filter(x => x.trim()).length);
+}
+
+// Asistencia: "Sí", "Asiste", "Confirmado"… → Sí; "No", "No asiste" → No; el resto, No contesta.
+function rsvpOf(v) {
+  const t = normName(v);
+  if (!t) return '';
+  if (/^(no|no asiste|no viene|no va|rechazado|declina|n)$/.test(t)) return 'No';
+  if (/^(si|s|asiste|viene|confirmado|confirmada|confirma|yes|y|x|ok|va)$/.test(t)) return 'Sí';
+  return 'Pendiente';
+}
 
 let dlg, ev = -1, file = '', rows = [], head = true, map = {}, rerender = () => {};
 
@@ -29,7 +51,7 @@ function guessMap() {
   const first = rows[0] || [];
   const m = {};
   first.forEach((c, i) => {
-    const k = normName(c);
+    const k = /^\+ ?1$/.test(String(c).trim()) ? 'mas 1' : normName(c);
     const f = FIELDS.find(([key, , re]) => re.test(k) && m[key] == null);
     if (f) m[f[0]] = i;
   });
@@ -52,6 +74,8 @@ function records() {
   return body.map(r => {
     const g = {};
     FIELDS.forEach(([k]) => g[k] = map[k] != null ? String(r[map[k]] || '').trim() : '');
+    g.plus = plusOf(g.plus);
+    g.rsvp = rsvpOf(g.rsvp);
     return g;
   });
 }
@@ -106,12 +130,13 @@ function paint() {
   const P = plan();
   const n = P.added.length, m = P.merged.size;
   const lines = [];
-  lines.push(`<b>${n}</b> ${n === 1 ? 'invitado nuevo' : 'invitados nuevos'}`);
+  const accN = P.added.reduce((s, r) => s + (r.plus || 0), 0);
+  lines.push(`<b>${n}</b> ${n === 1 ? 'invitado nuevo' : 'invitados nuevos'}${accN ? ` con <b>${accN}</b> ${accN === 1 ? 'acompañante' : 'acompañantes'}` : ''}`);
   if (m) lines.push(`<b>${m}</b> ${m === 1 ? 'ya estaba' : 'ya estaban'} en la lista: no se repite${m === 1 ? '' : 'n'}, solo se completan los datos que falten`);
   if (P.dupFile) lines.push(`<b>${P.dupFile}</b> ${P.dupFile === 1 ? 'fila repetida' : 'filas repetidas'} en el archivo: se juntan en una`);
   if (P.empty) lines.push(`<b>${P.empty}</b> ${P.empty === 1 ? 'fila sin nombre se omite' : 'filas sin nombre se omiten'}`);
   if (P.over) lines.push(`<b>${P.over}</b> no caben en tu plan ${esc(PL().n)} (hasta ${PL().guests} invitados por evento)`);
-  const prev = P.out.slice(0, 6).map(({ r, st }) => `<div class="gi-row"><div><b>${esc(r.n)} ${esc(r.a)}</b><small>${[r.tel, r.mail, r.menu].filter(Boolean).map(esc).join(' · ') || 'Sin contacto'}</small></div>${tagOf(st)}</div>`).join('');
+  const prev = P.out.slice(0, 6).map(({ r, st }) => `<div class="gi-row"><div><b>${esc(r.n)} ${esc(r.a)}</b><small>${[r.tel, r.mail, r.plus ? '+' + r.plus + (r.plus === 1 ? ' acompañante' : ' acompañantes') : '', r.rsvp && r.rsvp !== 'Pendiente' ? (r.rsvp === 'Sí' ? 'Asiste' : 'No asiste') : '', r.menu].filter(Boolean).map(esc).join(' · ') || 'Sin contacto'}</small></div>${tagOf(st)}</div>`).join('');
   dlg.innerHTML = `<h2>Importar invitados</h2><p class="meta gi-sub">${esc(file)} · ${(head ? rows.length - 1 : rows.length)} filas</p>
   <label class="gi-chk"><input type="checkbox" id="gi_head"${head ? ' checked' : ''}> La primera fila tiene los títulos de las columnas</label>
   <div class="gi-map">${FIELDS.map(([k, l]) => `<div>${sel(k, l)}</div>`).join('')}</div>
@@ -131,8 +156,10 @@ function apply() {
     ['a', 'tel', 'mail', 'menu'].forEach(k => {
       if (!g[k] && r[k]) g[k] = r[k];
     });
+    if (!+g.plus && r.plus) g.plus = r.plus;
+    if ((!g.rsvp || g.rsvp === 'Pendiente') && r.rsvp) g.rsvp = r.rsvp;
   });
-  P.added.forEach(r => E.gl.push({ n: r.n || r.a, a: r.n ? r.a : '', tel: r.tel, mail: r.mail, rsvp: 'Pendiente', menu: r.menu, vino: 0 }));
+  P.added.forEach(r => E.gl.push({ n: r.n || r.a, a: r.n ? r.a : '', tel: r.tel, mail: r.mail, rsvp: r.rsvp || 'Pendiente', plus: r.plus || 0, menu: r.menu, vino: 0 }));
   save();
   dlg.close();
   rerender();
