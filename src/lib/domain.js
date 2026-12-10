@@ -145,11 +145,36 @@ export const invTitle = e => e.invTitle || e.name;
 export const invLink = (e, slug = slugOf(e)) => e.invTok ? location.origin + '/i/' + e.invTok + '/' + slug : INV_BASE + '#' + slug;
 
 // Pasa una respuesta de la invitación a la lista de invitados: si ya está (por email o por nombre y apellidos) la actualiza.
+// Coincidencias de invitados (para no repetir a nadie al importar o al responder por el enlace).
+// Se compara sin tildes, mayúsculas ni espacios de más; el teléfono, solo por sus cifras (sin +34 ni 0034).
+export const normName = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ñ]+/g, ' ').trim();
+export const normMail = t => String(t || '').trim().toLowerCase();
+export function normTel(t) {
+  let x = String(t || '').replace(/\D/g, '');
+  if (x.startsWith('00')) x = x.slice(2);
+  if (x.length === 11 && x.startsWith('34')) x = x.slice(2);
+  return x.length >= 6 ? x : '';
+}
+const fullName = g => normName((g.n || '') + ' ' + (g.a || ''));
+const first = t => normName(t).split(' ')[0] || '';
+// Mismo correo o teléfono solo cuenta si el nombre no dice lo contrario (p. ej., una pareja que comparte teléfono).
+function nameFits(g, r) {
+  const a = normName(g.n).split(' ').filter(Boolean), b = normName(r.n).split(' ').filter(Boolean);
+  if (!a.length || !b.length) return true;
+  return a.includes(b[0]) || b.includes(a[0]);
+}
+export function findGuest(gl, r) {
+  const mail = normMail(r.mail), tel = normTel(r.tel), name = fullName(r);
+  return (mail && gl.find(g => normMail(g.mail) === mail && nameFits(g, r))) ||
+    (tel && gl.find(g => normTel(g.tel) === tel && nameFits(g, r))) ||
+    (name && gl.find(g => fullName(g) === name)) || null;
+}
+
 export function applyRsvp(E, r) {
   const n = r.n || '',
     a = r.a || '',
     mail = r.mail || '';
-  let g = E.gl.find(x => mail && x.mail && x.mail.toLowerCase() === mail.toLowerCase() || x.n.toLowerCase() === n.toLowerCase() && (x.a || '').toLowerCase() === a.toLowerCase());
+  let g = findGuest(E.gl, r);
   if (!g) {
     g = {
       n,
@@ -163,7 +188,8 @@ export function applyRsvp(E, r) {
     E.gl.push(g);
   }
   Object.assign(g, {
-    tel: r.tel || g.tel,
+    a: g.a || a,
+    tel: r.tel && normTel(r.tel) !== normTel(g.tel) ? r.tel : g.tel || r.tel || '',
     mail: mail || g.mail,
     rsvp: r.rsvp,
     via: 1,
