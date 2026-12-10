@@ -1,0 +1,12 @@
+/* Aviso de conexión (components/connectionBanner.js): franja discreta abajo, en el estilo de los avisos (.toast). */
+.netbar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateY(12px);z-index:55;display:flex;align-items:center;gap:10px;max-width:min(560px,calc(100% - 32px));background:var(--side);color:var(--sidei);padding:9px 14px;border-radius:4px;box-shadow:0 8px 24px rgba(40,25,15,.25);font-size:13px;line-height:1.35;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.netbar.on{opacity:1;transform:none}
+.netbar i{flex:none;width:8px;height:8px;border-radius:50%;background:#B08A63}
+.netbar.off i,.netbar.err i{background:#C98068}
+.netbar.sync i{background:#CDA97F;animation:netpulse 1s ease-in-out infinite alternate}
+.netbar.ok i{background:#A3A27C}
+@keyframes netpulse{from{opacity:.35}to{opacity:1}}
+@media (min-width:1000px){.netbar{left:240px}}
+/* Si hay un aviso normal a la vez, sube por encima de la franja. */
+body.netbar-on .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 72px)}
+@media print{.netbar{display:none}}

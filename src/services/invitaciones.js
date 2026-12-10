@@ -8,7 +8,7 @@ import { EVENTS } from '../data/seed.js';
 import { S } from '../state/store.js';
 import { supabase } from './supabase.js';
 import { signedIn } from './account.js';
-import { flush } from './storage.js';
+import { flush, isNetworkError } from './storage.js';
 import { save } from './persistence.js';
 
 export const GUEST_PATH = /^\/i\/([a-z0-9]{20})(?:\/|$)/;
@@ -28,6 +28,8 @@ async function register(tokens) {
   const { error } = await supabase.from('invitaciones').upsert(list.map(token => ({ token })), { onConflict: 'token', ignoreDuplicates: true });
   if (error) {
     console.warn('invitaciones', error.message);
+    // Sin conexión no se avisa: se registra al volver internet (ver startOrganizer).
+    if (isNetworkError(error)) return;
     if (!S.invErr) {
       S.invErr = true;
       rerender();
@@ -90,6 +92,10 @@ export function startOrganizer(render) {
   pullResponses();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullResponses(); });
   setInterval(() => { if (document.visibilityState === 'visible') pullResponses(); }, 60000);
+  window.addEventListener('online', () => {
+    register(EVENTS.filter(e => !e._shared && e.invTok).map(e => e.invTok));
+    pullResponses();
+  });
 }
 
 // Página pública del invitado.

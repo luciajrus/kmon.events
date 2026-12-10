@@ -4,8 +4,32 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/i/:tok", "destination": "/api/invitacion?pagina=1&t=:tok" },
-    { "source": "/i/:tok/:rest*", "destination": "/api/invitacion?pagina=1&t=:tok" },
-    { "source": "/((?!api/|assets/|icons/|favicon|apple-touch-icon|kmon-k).*)", "destination": "/index.html" }
+    {
+      "source": "/i/:tok",
+      "destination": "/api/invitacion?pagina=1&t=:tok"
+    },
+    {
+      "source": "/i/:tok/:rest*",
+      "destination": "/api/invitacion?pagina=1&t=:tok"
+    },
+    {
+      "source": "/((?!api/|assets/|icons/|favicon|apple-touch-icon|kmon-k|sw\\.js).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
+      ]
+    }
   ]
 }

@@ -29,6 +29,9 @@ import { GUEST_PATH, loadGuest, startOrganizer } from './services/invitaciones.j
 import { acceptPending, loadMyTeams, readInvite, rememberInvite, startTeam, TEAM_PATH } from './services/equipo.js';
 import { pull as pullShared, startSharing } from './services/compartir.js';
 import { save } from './services/persistence.js';
+import { isNetworkError } from './services/storage.js';
+import { init as initNet } from './components/connectionBanner.js';
+import { registerOffline } from './services/offline.js';
 
 let started = false;
 
@@ -55,6 +58,7 @@ function initUi() {
 
 function startApp() {
   init0(); // persistence.js
+  initNet(); // connectionBanner.js
   applyAccount();
   initUi();
   startOrganizer(render);
@@ -77,7 +81,7 @@ async function enter(session) {
   try {
     await loadAccount(session.user);
   } catch (e) {
-    showAuth('entrar');
+    showAuth('entrar', s => s && enter(s), isNetworkError(e) ? 'No hay conexión. La primera vez que entras en este dispositivo hace falta internet; después podrás usar Kmon también sin conexión.' : '');
     return;
   }
   hideAuth();
@@ -107,6 +111,7 @@ function startGuest(token) {
 async function boot() {
   const g = GUEST_PATH.exec(location.pathname);
   if (g) return startGuest(g[1]);
+  registerOffline();
   const tm = TEAM_PATH.exec(location.pathname);
   if (tm) history.replaceState(null, '', '/');
   if (!authEnabled) return startApp();

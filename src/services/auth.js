@@ -22,8 +22,26 @@ export function authError(e) {
 }
 
 export async function getSession() {
-  const { data } = await supabase.auth.getSession();
-  return data.session;
+  // Sin conexión no se puede renovar el acceso caducado (Supabase lo reintentaría durante un buen rato):
+  // se entra con la sesión guardada en este dispositivo y Supabase la renueva sola al volver internet.
+  if (navigator.onLine === false && storedSession()) return storedSession();
+  const slow = new Promise(ok => setTimeout(() => ok({ data: { session: null }, error: { name: 'AuthRetryableFetchError' } }), 12000));
+  const { data, error } = await Promise.race([supabase.auth.getSession(), slow]);
+  if (data.session || !error) return data.session;
+  // Conexión que falla: Supabase deja la sesión guardada y la renueva al volver; mientras, se entra con ella.
+  if (error.name === 'AuthRetryableFetchError' || navigator.onLine === false) return storedSession();
+  return null;
+}
+
+function storedSession() {
+  try {
+    const k = supabase.auth.storageKey;
+    const raw = localStorage.getItem(k) || sessionStorage.getItem(k);
+    const s = raw ? JSON.parse(raw) : null;
+    return s && s.user && s.refresh_token ? s : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function getCurrentUser() {
@@ -71,7 +89,9 @@ export async function setNewPassword(password) {
 }
 
 export async function signOut() {
-  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut();
+  // Sin conexión no se puede avisar al servidor: al menos se cierra la sesión en este dispositivo.
+  if (error) await supabase.auth.signOut({ scope: 'local' });
 }
 
 // Perfil (nombre y empresa). El correo sale siempre de la cuenta y no se edita.
