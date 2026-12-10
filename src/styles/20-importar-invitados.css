@@ -22,3 +22,12 @@
 .gi-row .tag{flex:0 0 auto;white-space:nowrap}
 #giOk[disabled]{opacity:.5;cursor:default}
 @media(max-width:520px){.gi-map{grid-template-columns:1fr}.gidlg{padding:20px}.gi-row{flex-wrap:wrap}}
+
+/* 2026-12-10: exportar la lista de invitados (PDF por impresión y Excel). */
+.gi-btn[disabled]{opacity:.5;cursor:default}
+@media print{
+  .printsum .ps-guests td{font-size:9.5pt}
+  .printsum .ps-guests td:first-child{width:28%}
+  .printsum .ps-kpis small{font-size:10pt;color:#796052}
+  .printsum .ps-rs{white-space:nowrap;color:#8A7766}.printsum .ps-rs.si{color:#4E6B3A;font-weight:600}.printsum .ps-rs.no{color:#A65F48}
+}

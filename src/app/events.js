@@ -17,6 +17,7 @@ import { S } from '../state/store.js';
 import { confirmDlg } from '../components/confirmDialog.js';
 import { openExport } from '../components/summaryDialog.js';
 import { openImport } from '../components/importDialog.js';
+import { openGuestExport } from '../components/guestExport.js';
 import { closeCardMenu, openCardMenu, toast } from './gestures.js';
 
 export const val = id => document.getElementById(id).value.trim();
@@ -33,7 +34,7 @@ export function init() {
     }
   });
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid]');
+    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen]');
     if (b && b.dataset.newev) {
       document.getElementById('newBtn').click();
       return;
@@ -356,6 +357,10 @@ export function init() {
       }, () => {
         b.textContent = 'Selecciona y copia el enlace';
       });
+      return;
+    }
+    if (b.dataset.gxopen) {
+      openGuestExport();
       return;
     }
     if (b.dataset.rsvpset) {

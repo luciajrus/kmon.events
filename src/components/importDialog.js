@@ -14,7 +14,7 @@ const FIELDS = [
   ['a', 'Apellidos', /^(apellidos?|surnames?|last ?name|primer apellido)$/],
   ['tel', 'Teléfono', /^(telefono|tel|tlf|telf|movil|celular|phone|mobile|whatsapp|numero|n telefono|telefono movil)$/],
   ['mail', 'Email', /^(e ?mail|correo|correo electronico|mail|email address)$/],
-  ['menu', 'Menú o alergias', /^(menu|alergias?|intolerancias?|dieta|alergias e intolerancias|observaciones menu)$/]
+  ['menu', 'Menú o alergias', /^(menu|alergias?|intolerancias?|dieta|alergias e intolerancias|observaciones menu|menu o alergias|menu y notas)$/]
 ];
 
 let dlg, ev = -1, file = '', rows = [], head = true, map = {}, rerender = () => {};
