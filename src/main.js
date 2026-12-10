@@ -14,6 +14,7 @@ import { init as init9 } from './components/confirmDialog.js';
 import { init as init10 } from './components/summaryDialog.js';
 import { init as init11 } from './components/photoEditor.js';
 import { init as init12 } from './components/importDialog.js';
+import { init as init13 } from './components/guestExport.js';
 import { render } from './app/router.js';
 import { EVENTS } from './data/seed.js';
 import { slugOf } from './lib/domain.js';
@@ -41,6 +42,7 @@ function initUi() {
     init10(); // summaryDialog.js
     init11(); // photoEditor.js
     init12(); // importDialog.js
+    init13(); // guestExport.js
   }
 }
 
