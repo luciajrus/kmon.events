@@ -153,3 +153,33 @@ grant select on public.app_data to service_role;
 grant select, insert, delete on public.invitaciones to service_role;
 grant select, insert, delete on public.respuestas_invitacion to service_role;
 grant select, insert on public.trial_emails to service_role;
+
+-- 8. Invitaciones al equipo de trabajo (Zona de trabajo > Equipo).
+--    Al añadir a alguien con su correo, el servidor (api/equipo.js) crea aquí una invitación con un código
+--    secreto y le envía un correo con el enlace /equipo/<código>. Al abrirlo, la persona crea su cuenta (o entra
+--    con la que ya tiene) y queda unida al equipo: miembro = su cuenta. Solo el servidor escribe esta tabla;
+--    desde la app, cada organizador solo puede ver las invitaciones de su equipo (para saber quién se ha unido).
+create table if not exists public.equipo_invitaciones (
+  token text primary key check (token ~ '^[a-z0-9]{32}$'),
+  owner_id uuid not null references auth.users (id) on delete cascade,
+  colab_id text not null,
+  nombre text not null default '',
+  email text not null,
+  rol text not null default '',
+  estado text not null default 'pendiente' check (estado in ('pendiente', 'unido')),
+  miembro_id uuid references auth.users (id) on delete set null,
+  miembro_email text,
+  enviado_at timestamptz,
+  unido_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (owner_id, colab_id)
+);
+create index if not exists equipo_invitaciones_miembro on public.equipo_invitaciones (miembro_id);
+alter table public.equipo_invitaciones enable row level security;
+drop policy if exists "Ver las invitaciones de mi equipo" on public.equipo_invitaciones;
+create policy "Ver las invitaciones de mi equipo" on public.equipo_invitaciones for select to authenticated
+  using ((select auth.uid()) = owner_id);
+revoke all on public.equipo_invitaciones from anon, authenticated;
+grant select (colab_id, estado, miembro_email, enviado_at, unido_at, owner_id) on public.equipo_invitaciones to authenticated;
+grant select, insert, update, delete on public.equipo_invitaciones to service_role;
+grant select on public.profiles to service_role;
