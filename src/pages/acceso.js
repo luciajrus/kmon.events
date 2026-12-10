@@ -85,10 +85,10 @@ export function renderAuth() {
   m.innerHTML = `<div class="auth auth-${A.view}">${side}<section class="auth-main"><div class="auth-col"><div class="brandmark auth-mark" aria-hidden="true"><span class="bw"><i class="kk"></i>·mon</span><span class="be">events</span></div>${invBox()}${form()}</div></section></div>`;
 }
 
-export function showAuth(view, onReady) {
+export function showAuth(view, onReady, msg) {
   if (view) A.view = view;
   if (onReady) A.onReady = onReady;
-  A.err = '';
+  A.err = msg || '';
   A.busy = false;
   renderAuth();
 }

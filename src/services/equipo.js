@@ -9,6 +9,7 @@ import { signedIn } from './account.js';
 import { getSession } from './auth.js';
 import { saveTeam } from './persistence.js';
 import { schedulePush } from './compartir.js';
+import { readLocal, writeLocal } from './storage.js';
 
 export const TEAM_PATH = /^\/equipo\/([a-z0-9]{32})\/?$/;
 const PENDING = 'kmon-unirse';
@@ -134,9 +135,15 @@ export async function loadMyTeams(rerender) {
     const j = await call('GET', null, '?accion=mis-equipos');
     const before = JSON.stringify(S.COLAB || []);
     S.COLAB = j.equipos || [];
+    writeLocal('colabora', S.COLAB);
     if (JSON.stringify(S.COLAB) !== before) rerender();
   } catch {
-    // Sin servidor o sin la tabla todavía: simplemente no se enseña nada.
+    // Sin servidor o sin la tabla todavía: se enseña lo último guardado en este dispositivo (o nada).
+    const c = readLocal('colabora');
+    if (!(S.COLAB && S.COLAB.length) && Array.isArray(c) && c.length) {
+      S.COLAB = c;
+      rerender();
+    }
   } finally {
     loadingTeams = false;
   }

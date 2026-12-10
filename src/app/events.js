@@ -13,7 +13,7 @@ import { addFiles, shrink } from '../services/files.js';
 import { save, saveTeam, saveUser } from '../services/persistence.js';
 import { uninvite } from '../services/equipo.js';
 import { sendTeamInvite } from '../components/teamInviteDialog.js';
-import { flush, saveAccountProfile, signedIn } from '../services/account.js';
+import { leaveDevice, saveAccountProfile, signedIn } from '../services/account.js';
 import { deleteAccount, signOut, startTrial } from '../services/auth.js';
 import { S } from '../state/store.js';
 import { confirmDlg } from '../components/confirmDialog.js';
@@ -174,7 +174,7 @@ export function init() {
     }
     if (b.dataset.logout) {
       b.disabled = true;
-      flush().finally(() => signOut().finally(() => location.reload()));
+      leaveDevice().finally(() => signOut().finally(() => location.reload()));
       return;
     }
     if (b.dataset.trial && signedIn() && !S.USER.trialUsed) {

@@ -30,6 +30,7 @@ App web "Organizador de eventos" (Vite + JavaScript con módulos ES, sin framewo
 - Guardado vía `src/services/storage.js`: localStorage en modo demostración y tabla `app_data` de Supabase cuando hay cuenta. Registro y acceso con Supabase (`src/pages/acceso.js`, `src/services/auth.js`, `supabase/esquema.sql`), activos solo si existen `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. Las cuentas nuevas empiezan vacías (decidido por la dueña). Pagos: ver `docs/ARQUITECTURA.md`.
 - Qué es real y qué es demostrativo: `docs/FUNCIONALIDADES.md` (actualizarlo al conectar cada pieza).
 - Crear evento: por defecto página en blanco (`briefForm`) → revisión (`reviewForm`) → evento; el formulario clásico (`newForm`) sigue en el mismo diálogo. Análisis en `src/lib/brief.js` (IA vía `api/analizar-evento.js` con respaldo local sin IA). Los eventos creados así guardan `need` (proveedores por contratar, sustituye a los de la plantilla) y `brief` (texto original).
+- Sin conexión: copia de los datos de cada cuenta en el dispositivo (`src/services/localCopy.js`) con subida pendiente y reintentos en `src/services/storage.js`; la web la guarda `/sw.js`, generado al compilar desde `src/offline/sw.js` (`vite.config.js`). Aviso en `src/components/connectionBanner.js`.
 - Estilos separados por zona en `src/styles/`, cargados en orden desde `index.css`; el orden importa.
 
 ## Comprobar cambios

@@ -6,10 +6,13 @@
 //   editar; los cambios se suben a la misma fila. Nunca se guardan en sus propios datos.
 // - Los cambios de los demás se traen al abrir la app, al volver a la pestaña y cada 30 segundos.
 //   Si dos personas cambian el mismo evento a la vez, gana el último en guardar.
+// - Sin conexión: los eventos compartidos y lo que falte por subir se guardan en este dispositivo
+//   (services/storage.js, writeLocal) y se suben al volver internet.
 import { EVENTS } from '../data/seed.js';
 import { S } from '../state/store.js';
 import { ACCOUNT, signedIn } from './account.js';
 import { supabase } from './supabase.js';
+import { isNetworkError, readLocal, writeLocal } from './storage.js';
 
 const synced = new Map(); // id → texto del evento tal como está en la base de datos
 const meta = new Map(); // id → miembros y equipo subidos (solo eventos propios)
@@ -47,11 +50,43 @@ const teamSnapshot = () => S.TEAM.map(c => ({ id: c.id, n: c.n, c: c.c, rol: c.r
 
 function warn(error) {
   console.warn('eventos compartidos', error && error.message);
+  // Sin conexión no es un problema de configuración: se reintenta al volver (ver startSharing).
+  if (isNetworkError(error)) return;
   if (!warned) {
     warned = true;
     S.shareErr = true;
     rerender();
   }
+}
+
+// ---------- Copia en el dispositivo (para trabajar sin conexión) ----------
+function remember() {
+  writeLocal('compartidos', {
+    synced: [...synced],
+    meta: [...meta],
+    shared: EVENTS.filter(isShared).map(e => ({ id: e.shareId, info: e._shared, datos: eventText(e) })),
+  });
+}
+
+function restore() {
+  const c = readLocal('compartidos');
+  if (!c) return;
+  (c.synced || []).forEach(([k, v]) => synced.set(k, v));
+  (c.meta || []).forEach(([k, v]) => meta.set(k, v));
+  (c.shared || []).forEach(r => {
+    if (EVENTS.some(x => isShared(x) && x.shareId === r.id)) return;
+    const e = { shareId: r.id, _shared: r.info };
+    if (fill(e, r.datos)) EVENTS.push(withDefaults(e));
+  });
+}
+
+function withDefaults(e) {
+  if (!e.gl) e.gl = [];
+  if (!e.docs) e.docs = [];
+  if (!e.insp) e.insp = [];
+  if (!e.tasks) e.tasks = [];
+  if (!e.vendors) e.vendors = [];
+  return e;
 }
 
 // ---------- Subir cambios ----------
@@ -80,6 +115,7 @@ async function pushMember(e) {
 
 async function push() {
   if (!signedIn()) return;
+  remember();
   const jobs = [];
   EVENTS.forEach(e => {
     if (isShared(e)) jobs.push(pushMember(e));
@@ -99,6 +135,7 @@ async function push() {
     jobs.push(supabase.from('eventos_compartidos').delete().eq('id', id).then(({ error }) => error && warn(error)));
   });
   await Promise.all(jobs);
+  remember();
 }
 
 // Se llama cada vez que se guardan los eventos: sube lo que haya cambiado unos instantes después.
@@ -143,12 +180,7 @@ export async function pull() {
       if (!e) {
         e = { shareId: r.id, _shared: info };
         if (fill(e, r.datos)) {
-          if (!e.gl) e.gl = [];
-          if (!e.docs) e.docs = [];
-          if (!e.insp) e.insp = [];
-          if (!e.tasks) e.tasks = [];
-          if (!e.vendors) e.vendors = [];
-          EVENTS.push(e);
+          EVENTS.push(withDefaults(e));
           synced.set(r.id, r.datos);
           changed = true;
         }
@@ -176,6 +208,7 @@ export async function pull() {
       }
     }
     if (ownChanged) saveBlob();
+    remember();
     if (changed) {
       const a = document.activeElement;
       if (!(a && a.closest('#main') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !document.querySelector('dialog[open]')) rerender();
@@ -190,6 +223,7 @@ export async function startSharing(render, save) {
   started = true;
   rerender = render;
   saveBlob = save;
+  restore();
   await pull();
   push();
   document.addEventListener('visibilitychange', () => {
@@ -197,6 +231,8 @@ export async function startSharing(render, save) {
     else push();
   });
   setInterval(() => { if (document.visibilityState === 'visible') pull(); }, 30000);
+  // Vuelve la conexión: primero se trae lo de los demás (sin pisar lo cambiado aquí) y luego se sube lo pendiente.
+  window.addEventListener('online', () => pull().then(push));
 }
 
 // Equipo de la persona que comparte el evento (para nombres y avatares de responsables en sus tareas).
