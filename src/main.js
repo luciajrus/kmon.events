@@ -13,7 +13,11 @@ import { init as init8 } from './app/gestures.js';
 import { init as init9 } from './components/confirmDialog.js';
 import { init as init10 } from './components/summaryDialog.js';
 import { init as init11 } from './components/photoEditor.js';
+<<<<<<< HEAD
 import { init as init12 } from './components/teamInviteDialog.js';
+=======
+import { init as init12 } from './components/importDialog.js';
+>>>>>>> origin/main
 import { render } from './app/router.js';
 import { EVENTS } from './data/seed.js';
 import { slugOf } from './lib/domain.js';
@@ -41,7 +45,11 @@ function initUi() {
     init9(); // confirmDialog.js
     init10(); // summaryDialog.js
     init11(); // photoEditor.js
+<<<<<<< HEAD
     init12(render); // teamInviteDialog.js
+=======
+    init12(); // importDialog.js
+>>>>>>> origin/main
   }
 }
 

@@ -18,6 +18,7 @@ import { deleteAccount, signOut, startTrial } from '../services/auth.js';
 import { S } from '../state/store.js';
 import { confirmDlg } from '../components/confirmDialog.js';
 import { openExport } from '../components/summaryDialog.js';
+import { openImport } from '../components/importDialog.js';
 import { closeCardMenu, openCardMenu, toast } from './gestures.js';
 
 export const val = id => document.getElementById(id).value.trim();
@@ -544,6 +545,11 @@ export function init() {
           bubbles: true
         }));
       }
+    }
+    if (t.id === 'fGuests' && t.files[0]) {
+      const f = t.files[0];
+      t.value = '';
+      openImport(S.cur, f, render);
     }
     if (t.id === 'fInsp') addFiles('insp', [...t.files]);
     if (t.id === 'fDocs') addFiles('docs', [...t.files]);
