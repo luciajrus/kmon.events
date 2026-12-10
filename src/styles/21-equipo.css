@@ -23,3 +23,14 @@
 .colab-tasks li.done .colab-t{color:var(--mut)}.colab-tasks li.done .colab-tt{text-decoration:line-through}
 .colab-t{min-width:0;overflow-wrap:anywhere}.colab-t small{display:block;color:var(--mut);font-size:13px;text-decoration:none}
 .late-txt{color:var(--terra);font-weight:500}
+.evshare{margin-top:16px}.evshare h2{margin-top:0}
+.evsh{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.evsh>i{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.evsh-t{flex:1;min-width:0}.evsh-t b{display:block;font-weight:500;overflow-wrap:anywhere}.evsh-t small{display:block;color:var(--mut);font-size:13px}
+.evsh .shr{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:600px){.evsh{flex-wrap:wrap}.evsh .shr{width:100%;justify-content:flex-start;padding-left:22px}}
+.shared-band{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ochre);border-radius:4px;padding:8px 12px;margin:0 0 12px;font-size:14px;color:var(--mut)}
+.shared-band b{color:var(--ink);font-weight:500}
+.tag.shtag{color:var(--lav)}
+.evc .tag.shtag{align-self:flex-start;margin-top:4px}
+.colab-sub{margin:22px 0 -6px;font-family:"Cormorant Garamond",serif;font-size:19px}

@@ -5,7 +5,7 @@ import { preview } from '../components/previewDialog.js';
 import { openShare, shareAct } from '../components/shareDialog.js';
 import { AREAS, PAL, TODAY } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
-import { PL, applyRsvp, defMsg, invLink, slugOf, who } from '../lib/domain.js';
+import { PL, applyRsvp, defMsg, idOf, invLink, slugOf, who } from '../lib/domain.js';
 import { sendRsvp } from '../services/invitaciones.js';
 import { openPhotoEditor } from '../components/photoEditor.js';
 import { fdate, fmt, iso, slugify } from '../lib/format.js';
@@ -55,7 +55,7 @@ export function init() {
     }
   });
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-winv],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen],[data-gselon],[data-gselall],[data-gseldel],[data-gseloff]');
+    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-winv],[data-evshare],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen],[data-gselon],[data-gselall],[data-gseldel],[data-gseloff]');
     if (b && b.dataset.newev) {
       document.getElementById('newBtn').click();
       return;
@@ -76,6 +76,7 @@ export function init() {
         e = EVENTS[i];
       closeCardMenu();
       if (!e) return;
+      if (e._shared) return toast('Solo ' + e._shared.quien + ' puede eliminar este evento');
       confirmDlg('¿Eliminar «' + e.name + '»?', 'Se borrará el evento con sus tareas, invitados, proveedores y documentos.', 'Eliminar evento', () => {
         EVENTS.splice(i, 1);
         if (S.cur >= EVENTS.length) S.cur = 0;
@@ -113,10 +114,10 @@ export function init() {
       }, {
         l: 'Responsable',
         v: 'Sin asignar',
-        o: ['Sin asignar', ...S.TEAM.map(c => c.n)]
+        o: ['Sin asignar', ...[...new Set([...S.TEAM, ...EVENTS.flatMap(x => x._shared ? x._shared.team : [])].map(c => c.n))]]
       }], v => {
         const e = EVENTS[Math.max(0, opts.indexOf(v[1]))];
-        e.tasks.push([v[0], v[2], v[3], 0, S.TEAM.find(c => c.n === v[4])?.id || '', 'Pendiente']);
+        e.tasks.push([v[0], v[2], v[3], 0, idOf(v[4], e), 'Pendiente']);
         S.selDay = v[3];
         S.calY = +v[3].slice(0, 4);
         S.calM = +v[3].slice(5, 7) - 1;
@@ -356,9 +357,21 @@ export function init() {
           e.docs.forEach(f => {
             if (f.shared) f.shared = f.shared.filter(x => x !== c.id);
           });
+          if (e.share) e.share = e.share.filter(x => x !== c.id);
         });
         saveTeam();
       });
+      return;
+    }
+    if (b.dataset.evshare) {
+      // Compartir un evento con una persona del equipo (o dejar de compartirlo).
+      const [ei, id] = b.dataset.evshare.split('|');
+      const e = EVENTS[+ei];
+      if (!e || e._shared) return;
+      e.share = e.share || [];
+      e.share = e.share.includes(id) ? e.share.filter(x => x !== id) : [...e.share, id];
+      save();
+      render();
       return;
     }
     if (b.dataset.winv) {
@@ -674,7 +687,7 @@ export function init() {
     ev.preventDefault();
     if (f === 'addTask') e.tasks.push([val('tName'), val('tArea'), val('tDue'), 0]);
     if (f === 'addVendor') e.vendors.push([val('vName'), val('vCat'), val('vSt'), +val('vCost') || 0, 0]);
-    if (f === 'addGuest' && e.gl.length >= PL().guests) {
+    if (f === 'addGuest' && !e._shared && e.gl.length >= PL().guests) {
       S.flash = 'Tu plan ' + PL().n + ' permite hasta ' + PL().guests + ' invitados por evento.';
       S.page = 'cuenta';
       render();

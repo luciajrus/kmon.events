@@ -8,6 +8,7 @@ import { supabase } from './supabase.js';
 import { signedIn } from './account.js';
 import { getSession } from './auth.js';
 import { saveTeam } from './persistence.js';
+import { schedulePush } from './compartir.js';
 
 export const TEAM_PATH = /^\/equipo\/([a-z0-9]{32})\/?$/;
 const PENDING = 'kmon-unirse';
@@ -48,21 +49,23 @@ export function uninvite(id) {
 // Actualiza en el equipo quién ha aceptado ya la invitación.
 let syncing = false;
 export async function syncTeam(rerender) {
-  if (!signedIn() || syncing || !S.TEAM.some(c => c.inv && c.inv.estado === 'pendiente')) return;
+  if (!signedIn() || syncing || !S.TEAM.some(c => c.inv && (c.inv.estado === 'pendiente' || !c.inv.uid))) return;
   syncing = true;
   try {
-    const { data, error } = await supabase.from('equipo_invitaciones').select('colab_id, estado, miembro_email, unido_at');
+    const { data, error } = await supabase.from('equipo_invitaciones').select('colab_id, estado, miembro_id, miembro_email, unido_at');
     if (error || !data) return;
     let changed = false;
     S.TEAM.forEach(c => {
       const r = data.find(x => x.colab_id === c.id);
-      if (c.inv && r && r.estado === 'unido' && c.inv.estado !== 'unido') {
-        c.inv = Object.assign({}, c.inv, { estado: 'unido', cuenta: r.miembro_email || '', unido: r.unido_at || '' });
+      if (c.inv && r && r.estado === 'unido' && (c.inv.estado !== 'unido' || c.inv.uid !== r.miembro_id)) {
+        c.inv = Object.assign({}, c.inv, { estado: 'unido', uid: r.miembro_id || '', cuenta: r.miembro_email || '', unido: r.unido_at || '' });
         changed = true;
       }
     });
     if (changed) {
       saveTeam();
+      // Quien se acaba de unir ya puede recibir los eventos que le habías marcado.
+      schedulePush();
       const a = document.activeElement;
       if (!(a && a.closest('#main') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) rerender();
     }

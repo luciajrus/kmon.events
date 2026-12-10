@@ -18,6 +18,23 @@ function invState(c) {
   return `<p class="invst"><span>Aún no tiene la invitación</span><button class="invbtn" data-winv="${c.id}">Enviar invitación</button></p>`;
 }
 
+// Con quién del equipo se comparte cada evento (services/compartir.js). Quien lo recibe lo ve y lo edita.
+function shareCard() {
+  const mine = EVENTS.map((e, i) => ({ e, i })).filter(x => !x.e._shared);
+  const first = n => esc(String(n || '').split(' ')[0]);
+  let h = `<section class="card evshare"><h2>Eventos compartidos</h2><p class="meta" style="margin-top:-6px">Toca una cara para compartir el evento con esa persona. Lo verá en su cuenta y podrá editarlo; solo tú puedes eliminarlo o dejar de compartirlo.</p>`;
+  if (S.shareErr) h += `<p class="notebox" style="margin:0 0 12px">Los eventos compartidos se activarán en cuanto se termine de configurar la base de datos.</p>`;
+  if (!S.TEAM.length) return h + `<p class="meta" style="margin:0">Añade primero a alguien a tu equipo.</p></section>`;
+  if (!mine.length) return h + `<p class="meta" style="margin:0">Todavía no tienes eventos.</p></section>`;
+  h += mine.map(({ e, i }) => {
+    const sh = (e.share || []).map(id => who(id)).filter(Boolean),
+      wait = sh.filter(c => !(c.inv && c.inv.estado === 'unido'));
+    const txt = sh.length ? 'Compartido con ' + sh.map(c => first(c.n)).join(', ') + (wait.length ? ` · ${wait.map(c => first(c.n)).join(', ')} lo ${wait.length > 1 ? 'verán' : 'verá'} cuando se una${wait.length > 1 ? 'n' : ''}` : '') : 'Solo tú';
+    return `<div class="evsh"><i style="background:${evCol(e)}"></i><div class="evsh-t"><b>${esc(e.name)}</b><small>${fdate(e.date)} · ${txt}</small></div><div class="shr">${S.TEAM.map(c => `<button class="avt ${(e.share || []).includes(c.id) ? 'on' : ''}" data-evshare="${i}|${c.id}" aria-pressed="${(e.share || []).includes(c.id)}" aria-label="Compartir ${esc(e.name)} con ${esc(c.n)}">${av(c.id)}</button>`).join('')}</div></div>`;
+  }).join('');
+  return h + `</section>`;
+}
+
 export function pWork() {
   if (rank() < 2) return `<h1>Zona de trabajo</h1>` + colabBanner() + lockCard('Professional', 'Trabaja en equipo: asigna tareas, chatea y comparte documentos');
   const tabs = ['Tareas', 'Chat', 'Documentos', 'Equipo'];
@@ -55,7 +72,7 @@ export function pWork() {
         lt = mine.filter(x => !x.t[3] && d(x.t[2]) < TODAY).length;
       return `<div class="card mate"><div style="display:flex;gap:12px;align-items:center">${av(c.id, 1)}<div style="flex:1"><b style="font-family:"Cormorant Garamond",serif;font-size:19px">${esc(c.n)}</b><small class="meta" style="display:block">${esc(c.rol || 'Colaborador')}</small></div><button class="ed" data-wedit="${c.id}" aria-label="Editar">${ED}</button></div><p class="meta" style="margin:10px 0 6px;font-size:14px;overflow-wrap:anywhere">${esc(c.mail || 'Sin email')}</p>${invState(c)}<div class="bar"><i style="width:${mine.length ? Math.round(dn / mine.length * 100) : 0}%"></i></div><p style="margin:8px 0 0;font-size:14px">${mine.length} tareas · ${cur_} en curso · ${dn} hechas${lt ? ` · <b style="color:var(--terra)">${lt} vencidas</b>` : ''}</p><button class="btn ghost" style="margin-top:12px" data-wwho="${c.id}" data-wtab="Tareas">Ver sus tareas</button></div>`;
     }).join('')}
-  <button class="card mate addmate" data-wadd="1"><b>+ Añadir colaborador</b><small class="meta">Nombre, rol y email. Le llegará la invitación por correo</small></button></div>`;
+  <button class="card mate addmate" data-wadd="1"><b>+ Añadir colaborador</b><small class="meta">Nombre, rol y email. Le llegará la invitación por correo</small></button></div>${shareCard()}`;
   }
   if (S.wTab === 'Chat') {
     const chs = ['general', ...EVENTS.map(e => e.name)],
@@ -88,7 +105,7 @@ export function pWork() {
       k
     }) => `<div class="doc" style="grid-template-columns:40px minmax(0,1fr) auto"><span class="ic">${esc((f.name.split('.').pop() || '').slice(0, 4).toUpperCase())}</span><div><b style="font-weight:500">${esc(f.name)}</b><small>${esc(e.name)} · ${esc(f.cat)} · ${(f.shared || []).length ? 'compartido con ' + (f.shared || []).map(id => who(id)?.n.split(' ')[0]).filter(Boolean).join(', ') : 'solo tú'}</small></div><div class="shr">${S.TEAM.map(c => `<button class="avt ${(f.shared || []).includes(c.id) ? 'on' : ''}" data-wshare="${ei}-${k}-${c.id}" aria-label="Compartir con ${esc(c.n)}">${av(c.id)}</button>`).join('')}</div></div>`).join('') : '<p class="meta">No hay documentos todavía. Súbelos desde cada evento.</p>'}</section>`;
   }
-  h += `<div class="notebox">${signedIn() ? 'Cada persona que añades con su email recibe una invitación para unirse a tu equipo con su cuenta y ver las tareas que le asignas. El chat en directo llegará más adelante.' : 'Prototipo: el equipo y el chat se guardan solo en este navegador. En la app real cada colaborador entrará con su cuenta, verá lo que le asignas y el chat será en directo.'}</div>`;
+  h += `<div class="notebox">${signedIn() ? 'Cada persona que añades con su email recibe una invitación para unirse a tu equipo con su cuenta. Después, en Eventos compartidos eliges qué eventos ve y edita cada una. El chat en directo llegará más adelante.' : 'Prototipo: el equipo y el chat se guardan solo en este navegador. En la app real cada colaborador entrará con su cuenta, verá lo que le asignas y el chat será en directo.'}</div>`;
   return h;
 }
 

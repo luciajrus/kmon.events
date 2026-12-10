@@ -183,3 +183,84 @@ revoke all on public.equipo_invitaciones from anon, authenticated;
 grant select (colab_id, estado, miembro_email, enviado_at, unido_at, owner_id) on public.equipo_invitaciones to authenticated;
 grant select, insert, update, delete on public.equipo_invitaciones to service_role;
 grant select on public.profiles to service_role;
+
+-- 9. Eventos compartidos con el equipo (Zona de trabajo > Equipo > Eventos compartidos).
+--    La organizadora elige con quién de su equipo comparte cada evento. Ese evento se guarda aquí (además de
+--    en sus datos) y las personas de "miembros" lo ven y lo editan desde su cuenta. Solo la organizadora
+--    puede elegir quién lo ve o borrarlo, y solo puede compartirlo con quien se ha unido a su equipo.
+--    Si quita a alguien del equipo, deja de ver sus eventos al momento.
+grant select (miembro_id) on public.equipo_invitaciones to authenticated;
+
+create table if not exists public.eventos_compartidos (
+  id uuid primary key,
+  owner_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  owner_nombre text not null default '',
+  miembros uuid[] not null default '{}',
+  equipo jsonb not null default '[]',
+  datos text not null,
+  updated_at timestamptz not null default now(),
+  updated_by uuid default auth.uid()
+);
+create index if not exists eventos_compartidos_owner on public.eventos_compartidos (owner_id);
+create index if not exists eventos_compartidos_miembros on public.eventos_compartidos using gin (miembros);
+alter table public.eventos_compartidos enable row level security;
+
+create or replace function public.mi_equipo_unido() returns uuid[]
+language sql stable security definer set search_path = '' as $$
+  select coalesce(array_agg(miembro_id), '{}') from public.equipo_invitaciones
+  where owner_id = auth.uid() and estado = 'unido' and miembro_id is not null
+$$;
+revoke execute on function public.mi_equipo_unido() from public, anon;
+grant execute on function public.mi_equipo_unido() to authenticated;
+
+drop policy if exists "Mis eventos compartidos" on public.eventos_compartidos;
+create policy "Mis eventos compartidos" on public.eventos_compartidos for all to authenticated
+  using ((select auth.uid()) = owner_id)
+  with check ((select auth.uid()) = owner_id and miembros <@ public.mi_equipo_unido());
+drop policy if exists "Ver los eventos que me comparten" on public.eventos_compartidos;
+create policy "Ver los eventos que me comparten" on public.eventos_compartidos for select to authenticated
+  using ((select auth.uid()) = any (miembros));
+drop policy if exists "Editar los eventos que me comparten" on public.eventos_compartidos;
+create policy "Editar los eventos que me comparten" on public.eventos_compartidos for update to authenticated
+  using ((select auth.uid()) = any (miembros)) with check ((select auth.uid()) = any (miembros));
+
+-- Quien no es la organizadora solo puede cambiar el contenido del evento, nunca quién lo ve.
+create or replace function public.proteger_evento_compartido() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  -- auth.uid() es nulo cuando cambia el servidor (por ejemplo, al quitar a alguien del equipo).
+  if auth.uid() is not null and auth.uid() is distinct from old.owner_id then
+    new.id := old.id;
+    new.owner_id := old.owner_id;
+    new.owner_nombre := old.owner_nombre;
+    new.miembros := old.miembros;
+    new.equipo := old.equipo;
+  end if;
+  new.updated_at := now();
+  new.updated_by := coalesce(auth.uid(), old.updated_by);
+  return new;
+end
+$$;
+drop trigger if exists proteger_evento_compartido on public.eventos_compartidos;
+create trigger proteger_evento_compartido before update on public.eventos_compartidos
+  for each row execute function public.proteger_evento_compartido();
+
+-- Al quitar a alguien del equipo (o cambiarle el correo), deja de ver los eventos compartidos.
+create or replace function public.quitar_de_eventos_compartidos() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if old.miembro_id is not null then
+    update public.eventos_compartidos set miembros = array_remove(miembros, old.miembro_id)
+    where owner_id = old.owner_id and old.miembro_id = any (miembros);
+  end if;
+  return old;
+end
+$$;
+drop trigger if exists quitar_de_eventos_compartidos on public.equipo_invitaciones;
+create trigger quitar_de_eventos_compartidos after delete on public.equipo_invitaciones
+  for each row execute function public.quitar_de_eventos_compartidos();
+
+revoke all on public.eventos_compartidos from anon, authenticated;
+grant select, insert, delete on public.eventos_compartidos to authenticated;
+grant update (owner_nombre, miembros, equipo, datos) on public.eventos_compartidos to authenticated;
+grant select on public.eventos_compartidos to service_role;

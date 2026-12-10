@@ -11,17 +11,21 @@ export const hasB = e => e.hasBudget !== undefined ? e.hasBudget : e.budget > 0;
 
 export const stOf = t => t[3] ? 'Hecha' : t[5] === 'En curso' ? 'En curso' : 'Pendiente';
 
-export const who = id => S.TEAM.find(c => c.id === id);
+// Busca en mi equipo y, si no está, en el equipo de quien me comparte un evento (e._shared.team).
+export const who = id => id ? S.TEAM.find(c => c.id === id) || EVENTS.reduce((f, e) => f || (e._shared && e._shared.team.find(c => c.id === id)), null) || undefined : undefined;
+
+// Equipo con el que se asignan las tareas de un evento: el mío o el de quien me lo comparte.
+export const teamFor = e => (e && e._shared ? e._shared.team : S.TEAM);
 
 export const nameOf = id => who(id)?.n || 'Sin asignar';
 
-export const idOf = n => S.TEAM.find(c => c.n === n)?.id || '';
+export const idOf = (n, e) => teamFor(e).find(c => c.n === n)?.id || '';
 
 export const PL = () => PLANS.find(x => x.k === S.USER.plan) || PLANS[2];
 
 export const rank = () => PLANS.indexOf(PL());
 
-export const activeEv = () => EVENTS.filter(e => d(e.date) >= TODAY).length;
+export const activeEv = () => EVENTS.filter(e => !e._shared && d(e.date) >= TODAY).length;
 
 export function storageUsed() {
   let n = 0;

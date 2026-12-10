@@ -108,7 +108,7 @@ export function openCardMenu(w) {
   const m = document.createElement('div');
   m.className = 'evmenu';
   m.setAttribute('role', 'menu');
-  m.innerHTML = `<button type="button" role="menuitem" data-ev="${i}">Abrir evento</button><button type="button" role="menuitem" class="del" data-evdel="${i}">Eliminar</button>`;
+  m.innerHTML = `<button type="button" role="menuitem" data-ev="${i}">Abrir evento</button>${EVENTS[i] && EVENTS[i]._shared ? '' : `<button type="button" role="menuitem" class="del" data-evdel="${i}">Eliminar</button>`}`;
   w.appendChild(m);
   w.classList.add('menuon');
   if (navigator.vibrate) try { navigator.vibrate(12); } catch (x) {}

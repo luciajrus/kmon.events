@@ -32,7 +32,14 @@ async function findEvent(db, token) {
   try {
     events = JSON.parse(row?.value || '[]');
   } catch {}
-  const ev = Array.isArray(events) ? events.find(e => e && e.invTok === token) : null;
+  let ev = Array.isArray(events) ? events.find(e => e && e.invTok === token) : null;
+  // Si el evento está compartido con el equipo, la copia más reciente está en eventos_compartidos.
+  if (ev && ev.shareId) {
+    const { data: sh } = await db.from('eventos_compartidos').select('datos').eq('id', ev.shareId).maybeSingle();
+    try {
+      if (sh && sh.datos) ev = Object.assign({}, ev, JSON.parse(sh.datos));
+    } catch {}
+  }
   return ev ? { userId: inv.user_id, ev } : null;
 }
 

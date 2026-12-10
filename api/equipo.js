@@ -65,6 +65,18 @@ async function readKey(db, userId, key) {
   }
 }
 
+async function sharedRows(db, ownerId) {
+  const m = new Map();
+  const { data, error } = await db.from('eventos_compartidos').select('id, datos').eq('owner_id', ownerId);
+  if (error) return m; // tabla aún sin crear: se usan los datos de la cuenta
+  (data || []).forEach(r => {
+    try {
+      m.set(r.id, JSON.parse(r.datos));
+    } catch {}
+  });
+  return m;
+}
+
 // ---------- Correo ----------
 function mailHtml({ quien, empresa, nombre, rol, link }) {
   const de = escHtml(quien) + (empresa ? ' (' + escHtml(empresa) + ')' : '');
@@ -202,7 +214,9 @@ async function misEquipos(db, res, user) {
   if (error) throw error;
   const equipos = [];
   for (const r of data || []) {
-    const [o, events, team] = await Promise.all([ownerName(db, r.owner_id), readKey(db, r.owner_id, 'ev-proto3'), readKey(db, r.owner_id, 'ev-team')]);
+    const [o, blob, team, shared] = await Promise.all([ownerName(db, r.owner_id), readKey(db, r.owner_id, 'ev-proto3'), readKey(db, r.owner_id, 'ev-team'), sharedRows(db, r.owner_id)]);
+    // Los eventos compartidos se editan en eventos_compartidos: esa copia es la más reciente.
+    const events = (Array.isArray(blob) ? blob : []).map(e => (e && e.shareId && shared.has(e.shareId) ? shared.get(e.shareId) : e));
     const me = Array.isArray(team?.team) ? team.team.find(c => c && c.id === r.colab_id) : null;
     const eventos = [];
     (Array.isArray(events) ? events : []).forEach(e => {
@@ -216,7 +230,7 @@ async function misEquipos(db, res, user) {
       }));
       if (tareas.length) eventos.push({ name: str(e.name, 200), date: /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') ? e.date : '', place: str(e.place, 300), tareas });
     });
-    equipos.push({ quien: o.n, empresa: o.empresa, rol: str(me?.rol ?? r.rol, 80), eventos });
+    equipos.push({ owner: r.owner_id, quien: o.n, empresa: o.empresa, rol: str(me?.rol ?? r.rol, 80), eventos });
   }
   return res.status(200).json({ ok: true, equipos });
 }
