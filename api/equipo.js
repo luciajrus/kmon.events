@@ -246,6 +246,10 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Acción no válida.' });
   } catch (err) {
     console.error('equipo', err && err.code, err && err.message);
+    // Falta ejecutar el apartado 8 de supabase/esquema.sql: la app sigue funcionando y lo explica con calma.
+    if (['42P01', 'PGRST205', '42501'].includes(String(err && err.code)) || /equipo_invitaciones/.test(String(err && err.message))) {
+      return res.status(503).json({ error: 'Las invitaciones al equipo se activarán en cuanto se termine de configurar la base de datos. Mientras tanto puedes añadir a la persona y asignarle tareas como hasta ahora.' });
+    }
     return res.status(500).json({ error: 'No se ha podido completar. Inténtalo de nuevo en un momento.', code: String((err && err.code) || '') });
   }
 }
