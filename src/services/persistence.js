@@ -3,6 +3,7 @@
 import { isCloud, storage } from './storage.js';
 import { EVENTS, SEEDASSIGN, SEEDS } from '../data/seed.js';
 import { S } from '../state/store.js';
+import { schedulePush } from './compartir.js';
 
 export function norm(e) {
   const sd = SEEDS.find(x => x.name === e.name);
@@ -28,6 +29,7 @@ export const saveTeam = () => {
       team: S.TEAM,
       chat: S.CHAT
     }));
+    schedulePush();
   } catch (x) {
     S.storeFail = true;
   }
@@ -41,8 +43,10 @@ export const saveUser = () => {
 
 export const save = () => {
   try {
-    storage.setItem('ev-proto3', JSON.stringify(EVENTS));
+    // Los eventos que otras personas comparten conmigo no se guardan en mis datos (services/compartir.js).
+    storage.setItem('ev-proto3', JSON.stringify(EVENTS.filter(e => !e._shared)));
     S.storeFail = false;
+    schedulePush();
   } catch (e) {
     S.storeFail = true;
   }

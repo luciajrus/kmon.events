@@ -85,7 +85,7 @@ function plan() {
   const E = EVENTS[ev];
   const added = [], merged = new Set(), out = [];
   let empty = 0, dupFile = 0, over = 0;
-  const room = Math.max(0, PL().guests - E.gl.length);
+  const room = Math.max(0, (E._shared ? Infinity : PL().guests) - E.gl.length);
   records().forEach(r => {
     if (!r.n && !r.a) {
       empty++;

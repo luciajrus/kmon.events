@@ -43,7 +43,8 @@ async function register(tokens) {
 
 // Da su código al evento si aún no lo tiene (solo con cuenta) y lo registra.
 export function ensureInvTok(e) {
-  if (!signedIn() || !e) return;
+  // Los eventos que me comparten ya tienen el código de quien los organiza: no se registran en mi cuenta.
+  if (!signedIn() || !e || e._shared) return;
   if (!e.invTok) {
     e.invTok = newToken();
     save();
@@ -79,13 +80,13 @@ export function startOrganizer(render) {
   rerender = render;
   let changed = false;
   EVENTS.forEach(e => {
-    if (!e.invTok) {
+    if (!e._shared && !e.invTok) {
       e.invTok = newToken();
       changed = true;
     }
   });
   if (changed) save();
-  register(EVENTS.map(e => e.invTok));
+  register(EVENTS.filter(e => !e._shared).map(e => e.invTok));
   pullResponses();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullResponses(); });
   setInterval(() => { if (document.visibilityState === 'visible') pullResponses(); }, 60000);

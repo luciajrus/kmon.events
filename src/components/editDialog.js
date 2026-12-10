@@ -2,7 +2,7 @@
 import { render } from '../app/router.js';
 import { AREAS, STS, TPL } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
-import { hasB, idOf, nameOf, stOf } from '../lib/domain.js';
+import { hasB, idOf, nameOf, stOf, teamFor } from '../lib/domain.js';
 import { esc } from '../lib/format.js';
 import { stepper } from './stepper.js';
 import { save } from '../services/persistence.js';
@@ -93,9 +93,9 @@ export function edit(kind, i) {
     }, {
       l: 'Responsable',
       v: nameOf(t[4]),
-      o: ['Sin asignar', ...S.TEAM.map(c => c.n)]
+      o: ['Sin asignar', ...teamFor(e).map(c => c.n)]
     }], v => {
-      e.tasks[i] = [v[0], v[1], v[2], v[3] === 'Hecha' ? 1 : 0, idOf(v[4]), v[3]];
+      e.tasks[i] = [v[0], v[1], v[2], v[3] === 'Hecha' ? 1 : 0, idOf(v[4], e), v[3]];
     }, () => e.tasks.splice(i, 1));
   }
   if (kind === 'vendor') {

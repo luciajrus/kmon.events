@@ -27,6 +27,8 @@ import { applyAccount, loadAccount } from './services/account.js';
 import { hideAuth, init as initAuth, setInvite, showAuth } from './pages/acceso.js';
 import { GUEST_PATH, loadGuest, startOrganizer } from './services/invitaciones.js';
 import { acceptPending, loadMyTeams, readInvite, rememberInvite, startTeam, TEAM_PATH } from './services/equipo.js';
+import { pull as pullShared, startSharing } from './services/compartir.js';
+import { save } from './services/persistence.js';
 
 let started = false;
 
@@ -57,6 +59,7 @@ function startApp() {
   initUi();
   startOrganizer(render);
   startTeam(render);
+  startSharing(render, save);
   {
     const hs = location.hash.slice(1);
     const hm = /^invitacion-(\d+)$/.exec(hs);
@@ -84,7 +87,10 @@ async function enter(session) {
   if (r) {
     S.flash = r.ok ? 'Ya formas parte del equipo de ' + r.quien + '.' : r.error;
     S.page = 'colabora';
-    if (r.ok) await loadMyTeams(render);
+    if (r.ok) {
+      await loadMyTeams(render);
+      await pullShared();
+    }
     render();
   }
 }
