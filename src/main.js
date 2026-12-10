@@ -15,6 +15,7 @@ import { init as init10 } from './components/summaryDialog.js';
 import { init as init11 } from './components/photoEditor.js';
 import { init as init12 } from './components/importDialog.js';
 import { init as init13 } from './components/guestExport.js';
+import { init as initStp } from './components/stepper.js';
 import { init as init14 } from './components/teamInviteDialog.js';
 import { render } from './app/router.js';
 import { EVENTS } from './data/seed.js';
@@ -45,6 +46,7 @@ function initUi() {
     init11(); // photoEditor.js
     init12(); // importDialog.js
     init13(); // guestExport.js
+    initStp(); // stepper.js
     init14(render); // teamInviteDialog.js
   }
 }

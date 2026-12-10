@@ -1,5 +1,6 @@
 // Vista pública de la invitación con el formulario de confirmación (RSVP).
 import { invCard } from '../components/ui.js';
+import { stepper } from '../components/stepper.js';
 import { EVENTS } from '../data/seed.js';
 import { defMsg } from '../lib/domain.js';
 import { esc } from '../lib/format.js';
@@ -29,7 +30,7 @@ export function pGuest(i) {
  <form class="card rsvp" id="rsvpForm"><h2>Confirma tu asistencia</h2><div class="big2"><button type="button" class="${S.gv.yn === 'Sí' ? 'on' : ''}" data-yn="Sí">Sí, asistiré</button><button type="button" class="${S.gv.yn === 'No' ? 'on' : ''}" data-yn="No">No podré ir</button></div>
  <label for="rN">Nombre</label><input id="rN" required autocomplete="given-name"><label for="rA">Apellidos</label><input id="rA" required autocomplete="family-name">
  <label for="rT">Teléfono</label><input id="rT" type="tel" autocomplete="tel"><label for="rM">Email</label><input id="rM" type="email" autocomplete="email">
- ${S.gv.yn === 'Sí' ? `<label for="rP">¿Cuántos acompañantes vienen contigo?</label><input id="rP" type="number" min="0" max="10" value="0"><label for="rD">Alergias o menú especial</label><input id="rD" placeholder="p. ej. vegetariano, sin gluten">` : ''}
+ ${S.gv.yn === 'Sí' ? `<label for="rP">¿Cuántos acompañantes vienen contigo?</label>${stepper('rP', 0, 10)}<label for="rD">Alergias o menú especial</label><input id="rD" placeholder="p. ej. vegetariano, sin gluten">` : ''}
  <label for="rX">Mensaje (opcional)</label><textarea id="rX" rows="2"></textarea>
  <p id="rsvpErr" class="rsvp-err" role="alert" hidden></p><button class="btn terra" style="width:100%;margin-top:16px;padding:14px">Enviar respuesta</button></form></div></div>`;
 }
