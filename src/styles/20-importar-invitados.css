@@ -1,0 +1,24 @@
+/* 2026-12-10: importar invitados desde Excel o CSV. */
+.gi-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px}
+.gi-bar .meta{font-size:13px;flex:1 1 240px}
+.gi-btn{position:relative;display:inline-flex;align-items:center;cursor:pointer;font-size:15px;padding:9px 16px}
+.gi-btn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.gi-btn:focus-within{outline:2px solid var(--ochre);outline-offset:2px}
+.gidlg{max-width:560px;max-height:calc(100dvh - 32px);overflow:auto}
+.gidlg h2{margin:0 0 4px;font-size:26px}
+.gi-sub{margin:0 0 6px;overflow-wrap:anywhere}
+.gidlg .gi-chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:10px 0 4px}
+.gidlg .gi-chk input{width:auto;margin:0;accent-color:var(--ochre)}
+.gi-map{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.gi-map label{margin:10px 0 4px}
+.gi-sum{list-style:none;margin:16px 0 0;padding:12px 14px;background:var(--soft);border-left:3px solid var(--ochre);border-radius:4px;font-size:14px;line-height:1.5}
+.gi-sum li+li{margin-top:4px}
+.gi-h{font-size:15px;margin:16px 0 4px;font-family:inherit;font-weight:600}
+.gi-prev{border-top:1px solid var(--line)}
+.gi-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.gi-row>div{min-width:0}
+.gi-row b{display:block;font-weight:600;overflow-wrap:anywhere}
+.gi-row small{display:block;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.gi-row .tag{flex:0 0 auto;white-space:nowrap}
+#giOk[disabled]{opacity:.5;cursor:default}
+@media(max-width:520px){.gi-map{grid-template-columns:1fr}.gidlg{padding:20px}.gi-row{flex-wrap:wrap}}

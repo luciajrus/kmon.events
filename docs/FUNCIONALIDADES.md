@@ -20,6 +20,8 @@
 | Eliminar evento | Desde Eventos: mantener pulsada la tarjeta, clic derecho o botón ⋯; pide confirmación y permite Deshacer | `src/pages/eventos.js`, `src/app/gestures.js` |
 | Exportar resumen | Botón Exportar en la ficha del evento: PDF (vía imprimir), compartir/email y copiar como texto | `src/components/summaryDialog.js` |
 | Invitados | Nombre, apellidos, contacto, alergias; Asiste / No asiste / No contesta; buscador | `src/pages/evento.js` |
+| Importar invitados | Botón "Importar Excel o CSV" en la lista: lee .xlsx (primera hoja) y CSV (`,` `;` o tabulador, UTF-8 o Windows-1252), adivina las columnas (nombre, apellidos, teléfono, email, menú) y deja cambiarlas, enseña resumen y primeras filas antes de importar, respeta el límite del plan y se puede deshacer. No repite a nadie | `src/components/importDialog.js`, `src/lib/hojas.js` |
+| Sin invitados repetidos | Al importar y al responder por el enlace se busca si la persona ya está: mismo email, mismo teléfono (solo cifras, sin +34/0034) o mismo nombre y apellidos sin tildes ni mayúsculas. Email o teléfono solo cuentan si el nombre de pila encaja (una pareja que comparte teléfono no se junta). Si ya está, se actualiza en vez de duplicarla | `src/lib/domain.js` (findGuest, applyRsvp) |
 | Día del evento | Checklist de llegadas de los confirmados | `src/pages/evento.js` |
 | Proveedores | Alta, estado, importe, pagado; avisos de proveedores imprescindibles sin cubrir | `src/pages/evento.js` |
 | Presupuesto | Con o sin cantidad; gastado, porcentaje, lo que queda, pagado, pendiente, por invitado y desglose por categoría; pagos por proveedor (botón Pagado, apuntar pagos parciales y lo que falta por pagar) | `src/pages/evento.js` |
