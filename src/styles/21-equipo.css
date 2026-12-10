@@ -1,0 +1,25 @@
+/* Invitaciones al equipo de trabajo: estado en la tarjeta de cada colaborador, diálogo de invitación,
+   aviso en el acceso y página "Equipos en los que colaboras". */
+.invst{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:13px;color:var(--mut)}
+.invst.ok{color:var(--olive);justify-content:flex-start;gap:6px}
+.invbtn{border:1px solid var(--line);background:none;color:var(--lav);border-radius:4px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.invbtn:hover{border-color:var(--lav)}
+.tdlg{max-width:460px}.tdlg h2{margin-top:0}
+.tlink{font-size:12px;color:var(--mut);overflow-wrap:anywhere;margin:4px 0 0}
+.auth-invite{border:1px solid var(--line);border-left:3px solid var(--ochre);background:var(--card);border-radius:4px;padding:14px 16px;margin:0 0 22px}
+.auth-invite small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--lav);margin-bottom:4px}
+.auth-invite p{margin:0;line-height:1.5}.auth-invite .auth-invite-sub{color:var(--mut);font-size:14px;margin-top:4px}
+.colab-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;border:1px solid var(--line);border-left:3px solid var(--ochre);background:var(--card);border-radius:4px;padding:12px 16px;margin:16px 0 4px;cursor:pointer;color:inherit;font:inherit}
+.colab-banner:hover{border-color:var(--lav)}
+.colab-banner small{display:block;color:var(--mut);font-size:13px}.colab-banner b{font-weight:500}
+.colab-go{font-size:24px;color:var(--lav);line-height:1}
+.colab-team{margin-bottom:16px}
+.colab-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.colab-head h2{margin:0;font-size:24px}.colab-head p{margin:2px 0 0;font-size:14px}
+.colab-ev{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.colab-ev h3{margin:0;font-family:"Cormorant Garamond",serif;font-size:19px}
+.colab-tasks{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.colab-tasks li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px 12px}
+.colab-tasks li.done .colab-t{color:var(--mut)}.colab-tasks li.done .colab-tt{text-decoration:line-through}
+.colab-t{min-width:0;overflow-wrap:anywhere}.colab-t small{display:block;color:var(--mut);font-size:13px;text-decoration:none}
+.late-txt{color:var(--terra);font-weight:500}

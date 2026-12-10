@@ -4,6 +4,7 @@ import { EVENTS } from '../data/seed.js';
 import { analyse, items, prog, upcoming } from '../lib/domain.js';
 import { d, days, esc, fdate } from '../lib/format.js';
 import { S } from '../state/store.js';
+import { colabBanner } from './colabora.js';
 
 export function pInicio() {
   const up = upcoming(),
@@ -23,7 +24,7 @@ export function pInicio() {
     weekday: 'long',
     day: 'numeric',
     month: 'long'
-  })} · ${up.length} eventos en marcha</p>`;
+  })} · ${up.length} eventos en marcha</p>` + colabBanner();
   if (!EVENTS.length) {
     return h + `<section class="card welcome"><h2>Te damos la bienvenida a Kmon</h2><p>Empieza creando tu primer evento. Cuéntalo con tus palabras o usa una plantilla, y Kmon te dirá qué necesitas y qué te falta: tareas, proveedores, invitados y presupuesto.</p><button class="btn terra" data-newev="1">+ Crear mi primer evento</button></section>`;
   }

@@ -15,6 +15,7 @@ import { init as init10 } from './components/summaryDialog.js';
 import { init as init11 } from './components/photoEditor.js';
 import { init as init12 } from './components/importDialog.js';
 import { init as init13 } from './components/guestExport.js';
+import { init as init14 } from './components/teamInviteDialog.js';
 import { render } from './app/router.js';
 import { EVENTS } from './data/seed.js';
 import { slugOf } from './lib/domain.js';
@@ -22,8 +23,9 @@ import { S } from './state/store.js';
 import { authEnabled, fromRecoveryLink } from './services/supabase.js';
 import { getSession, onAuthChange } from './services/auth.js';
 import { applyAccount, loadAccount } from './services/account.js';
-import { hideAuth, init as initAuth, showAuth } from './pages/acceso.js';
+import { hideAuth, init as initAuth, setInvite, showAuth } from './pages/acceso.js';
 import { GUEST_PATH, loadGuest, startOrganizer } from './services/invitaciones.js';
+import { acceptPending, loadMyTeams, readInvite, rememberInvite, startTeam, TEAM_PATH } from './services/equipo.js';
 
 let started = false;
 
@@ -43,6 +45,7 @@ function initUi() {
     init11(); // photoEditor.js
     init12(); // importDialog.js
     init13(); // guestExport.js
+    init14(render); // teamInviteDialog.js
   }
 }
 
@@ -51,6 +54,7 @@ function startApp() {
   applyAccount();
   initUi();
   startOrganizer(render);
+  startTeam(render);
   {
     const hs = location.hash.slice(1);
     const hm = /^invitacion-(\d+)$/.exec(hs);
@@ -73,6 +77,14 @@ async function enter(session) {
   }
   hideAuth();
   startApp();
+  // Invitación al equipo de trabajo pendiente (abierta desde /equipo/<código>): se acepta al entrar.
+  const r = await acceptPending();
+  if (r) {
+    S.flash = r.ok ? 'Ya formas parte del equipo de ' + r.quien + '.' : r.error;
+    S.page = 'colabora';
+    if (r.ok) await loadMyTeams(render);
+    render();
+  }
 }
 
 // Enlace de invitación (/i/<código>/...): se abre directamente, sin registro ni inicio de sesión.
@@ -87,8 +99,22 @@ function startGuest(token) {
 async function boot() {
   const g = GUEST_PATH.exec(location.pathname);
   if (g) return startGuest(g[1]);
+  const tm = TEAM_PATH.exec(location.pathname);
+  if (tm) history.replaceState(null, '', '/');
   if (!authEnabled) return startApp();
   initAuth();
+  let invInfo = null;
+  if (tm) {
+    // Enlace de invitación al equipo: se guarda para aceptarla al entrar y se enseña encima del acceso.
+    rememberInvite(tm[1]);
+    showAuth('cargando');
+    try {
+      invInfo = Object.assign({ token: tm[1] }, await readInvite(tm[1]));
+      setInvite(invInfo);
+    } catch (e) {
+      setInvite(null);
+    }
+  }
   let recovering = fromRecoveryLink;
   onAuthChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') {
@@ -99,7 +125,7 @@ async function boot() {
   const session = await getSession();
   if (recovering) return showAuth('nueva', () => { recovering = false; getSession().then(s => s && enter(s)); });
   if (session) return enter(session);
-  showAuth('entrar', s => s && enter(s));
+  showAuth(invInfo && invInfo.estado === 'pendiente' && !invInfo.cuenta ? 'crear' : 'entrar', s => s && enter(s));
 }
 
 boot();

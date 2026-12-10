@@ -34,7 +34,7 @@ Supabase da base de datos Postgres, login por correo y almacenamiento de archivo
 3. **Sustituir el guardado**: cambiar `persistence.js` para leer y escribir en esas tablas. El resto de la app usa `EVENTS` y `S`, así que las páginas apenas cambian.
 4. **Archivos**: subir temática y documentos a Supabase Storage en lugar de guardarlos dentro de los datos.
 5. **Invitaciones reales**: hecho (2026-12-07) con `api/invitacion.js` y las tablas `invitaciones` y `respuestas_invitacion` (ver `supabase/esquema.sql`, apartado 6).
-6. **Equipo y chat**: invitaciones por correo, permisos por evento y chat en tiempo real (Supabase Realtime).
+6. **Equipo y chat**: invitaciones por correo hechas (`api/equipo.js`, tabla `equipo_invitaciones`: quien se une ve sus tareas a través del servidor, solo lectura). Falta: que los colaboradores cambien sus tareas (hay que sacar las tareas de `app_data` a una tabla propia con permisos por miembro, porque hoy cada cuenta guarda todos sus eventos en una sola fila y la última en guardar gana), permisos por evento y chat en tiempo real (Supabase Realtime).
 
 ## Suscripciones con Stripe
 

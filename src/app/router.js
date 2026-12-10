@@ -3,6 +3,7 @@ import { PL } from '../lib/domain.js';
 import { ini } from '../lib/format.js';
 import { pCal } from '../pages/calendario.js';
 import { pCheck } from '../pages/checklist.js';
+import { pColabora } from '../pages/colabora.js';
 import { pCuenta } from '../pages/cuenta.js';
 import { pDetalle } from '../pages/evento.js';
 import { pEventos } from '../pages/eventos.js';
@@ -19,6 +20,7 @@ export const TITLES = {
   trabajo: 'Zona de trabajo',
   cuenta: 'Mi cuenta',
   checklist: 'Checklist',
+  colabora: 'Equipos',
   detalle: 'Evento'
 };
 
@@ -29,7 +31,7 @@ export function render() {
     m.innerHTML = pGuest(S.guestEv);
     return;
   }
-  m.innerHTML = (S.page === 'inicio' ? pInicio() : S.page === 'eventos' ? pEventos() : S.page === 'calendario' ? pCal() : S.page === 'checklist' ? pCheck() : S.page === 'trabajo' ? pWork() : S.page === 'cuenta' ? pCuenta() : pDetalle()) + (signedIn() ? '' : '<p class="note">Prototipo con datos de ejemplo. Los cambios se guardan solo en este navegador.</p>');
+  m.innerHTML = (S.page === 'inicio' ? pInicio() : S.page === 'eventos' ? pEventos() : S.page === 'calendario' ? pCal() : S.page === 'checklist' ? pCheck() : S.page === 'trabajo' ? pWork() : S.page === 'cuenta' ? pCuenta() : S.page === 'colabora' ? pColabora() : pDetalle()) + (signedIn() ? '' : '<p class="note">Prototipo con datos de ejemplo. Los cambios se guardan solo en este navegador.</p>');
   document.getElementById('ptitle').textContent = TITLES[S.page];
   document.getElementById('meBtn').textContent = ini(S.USER.n || S.USER.mail || 'K');
   document.getElementById('planFoot').textContent = 'Plan ' + PL().n + (signedIn() ? '' : ' · prototipo con datos de ejemplo.');
@@ -40,7 +42,7 @@ export function render() {
   const tb = document.querySelector('nav.tabs'),
     on = tb && tb.querySelector('.on');
   if (on) tb.scrollLeft = on.offsetLeft - tb.clientWidth / 2 + on.offsetWidth / 2;
-  document.querySelectorAll('.drawer .nav').forEach(b => b.classList.toggle('on', b.dataset.page === S.page || S.page === 'detalle' && b.dataset.page === 'eventos'));
+  document.querySelectorAll('.drawer .nav').forEach(b => b.classList.toggle('on', b.dataset.page === S.page || S.page === 'detalle' && b.dataset.page === 'eventos' || S.page === 'colabora' && b.dataset.page === 'trabajo'));
 }
 
 export const shell = document.getElementById('shell');

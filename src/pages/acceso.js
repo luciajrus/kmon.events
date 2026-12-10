@@ -2,8 +2,21 @@
 // crear cuenta, entrar, revisa tu correo, recuperar contraseña y contraseña nueva.
 import { esc } from '../lib/format.js';
 import { authError, resendConfirmation, sendPasswordReset, setNewPassword, signIn, signUp } from '../services/auth.js';
+import { createInvitedAccount } from '../services/equipo.js';
 
-const A = { view: 'entrar', mail: '', err: '', busy: false, onReady: null };
+// inv: invitación al equipo de trabajo abierta desde /equipo/<código> (ver services/equipo.js).
+const A = { view: 'entrar', mail: '', err: '', busy: false, onReady: null, inv: null };
+
+export function setInvite(inv) {
+  A.inv = inv;
+  if (inv && inv.email) A.mail = inv.email;
+}
+
+const invBox = () => {
+  const i = A.inv;
+  if (!i || !['crear', 'entrar'].includes(A.view)) return '';
+  return `<div class="auth-invite"><small>Invitación al equipo de trabajo</small><p><b>${esc(i.quien)}</b>${i.empresa ? ' (' + esc(i.empresa) + ')' : ''} te ha invitado a su equipo${i.rol ? ' como <b>' + esc(i.rol) + '</b>' : ''}.</p><p class="auth-invite-sub">${A.view === 'crear' ? 'Crea tu cuenta para unirte. Es gratis.' : 'Entra con tu cuenta para unirte.'}</p></div>`;
+};
 
 const side = `<aside class="auth-side">
   <div class="auth-brand"><img class="auth-k" src="/kmon-k-sola.png" alt="K·mon events"></div>
@@ -26,9 +39,9 @@ function form() {
   const v = A.view;
   if (v === 'crear') return `<form class="auth-form" data-auth="crear" novalidate>${tabs('crear')}
     <h1>Crea tu cuenta</h1><p class="auth-sub">Empiezas con el plan Starter, gratis.</p>
-    <label for="aName">Nombre</label><input id="aName" required autocomplete="name" maxlength="80">
-    <label for="aMail">Correo electrónico</label><input id="aMail" type="email" required autocomplete="email" value="${esc(A.mail)}">
-    <small class="auth-hint">Será tu usuario. No se podrá cambiar más adelante.</small>
+    <label for="aName">Nombre</label><input id="aName" required autocomplete="name" maxlength="80" value="${esc(A.inv && A.inv.nombre || '')}">
+    <label for="aMail">Correo electrónico</label><input id="aMail" type="email" required autocomplete="email" value="${esc(A.mail)}"${A.inv ? ' readonly' : ''}>
+    <small class="auth-hint">${A.inv ? 'Es el correo al que te llegó la invitación. Será tu usuario y no se podrá cambiar.' : 'Será tu usuario. No se podrá cambiar más adelante.'}</small>
     <label for="aPass">Contraseña</label>${pass('aPass', 'new-password')}
     <small class="auth-hint">Mínimo 8 caracteres.</small>
     <label class="auth-check"><input type="checkbox" id="aTerms" required><span>Acepto las condiciones de uso y la política de privacidad.</span></label>
@@ -69,7 +82,7 @@ export function renderAuth() {
   document.body.classList.add('authview');
   document.title = 'K·mon events';
   const m = document.getElementById('main');
-  m.innerHTML = `<div class="auth auth-${A.view}">${side}<section class="auth-main"><div class="auth-col"><div class="brandmark auth-mark" aria-hidden="true"><span class="bw"><i class="kk"></i>·mon</span><span class="be">events</span></div>${form()}</div></section></div>`;
+  m.innerHTML = `<div class="auth auth-${A.view}">${side}<section class="auth-main"><div class="auth-col"><div class="brandmark auth-mark" aria-hidden="true"><span class="bw"><i class="kk"></i>·mon</span><span class="be">events</span></div>${invBox()}${form()}</div></section></div>`;
 }
 
 export function showAuth(view, onReady) {
@@ -114,6 +127,18 @@ async function submit(kind) {
     if (pw.length < 8) return fail(null, 'La contraseña tiene que tener al menos 8 caracteres.');
     if (!document.getElementById('aTerms').checked) return fail(null, 'Para crear la cuenta tienes que aceptar las condiciones de uso y la política de privacidad.');
     A.busy = true; A.err = ''; renderAuth();
+    if (A.inv && A.inv.token && A.inv.estado === 'pendiente') {
+      // Invitación al equipo: la cuenta se crea ya confirmada con el correo de la invitación y entra al momento.
+      try {
+        await createInvitedAccount(A.inv.token, nombre, pw);
+        const s = await signIn(A.inv.email, pw, true);
+        A.onReady && A.onReady(s);
+      } catch (e) {
+        if (e.status === 409) { A.busy = false; A.view = 'entrar'; A.err = e.message; renderAuth(); return; }
+        fail(null, e.message);
+      }
+      return;
+    }
     try {
       const r = await signUp({ nombre, email: mail, password: pw });
       if (r === 'confirmar') { A.busy = false; A.view = 'correo'; renderAuth(); }

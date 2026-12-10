@@ -11,6 +11,8 @@ import { openPhotoEditor } from '../components/photoEditor.js';
 import { fdate, fmt, iso, slugify } from '../lib/format.js';
 import { addFiles, shrink } from '../services/files.js';
 import { save, saveTeam, saveUser } from '../services/persistence.js';
+import { uninvite } from '../services/equipo.js';
+import { sendTeamInvite } from '../components/teamInviteDialog.js';
 import { flush, saveAccountProfile, signedIn } from '../services/account.js';
 import { deleteAccount, signOut, startTrial } from '../services/auth.js';
 import { S } from '../state/store.js';
@@ -34,7 +36,7 @@ export function init() {
     }
   });
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen]');
+    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-winv],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen]');
     if (b && b.dataset.newev) {
       document.getElementById('newBtn').click();
       return;
@@ -293,6 +295,9 @@ export function init() {
           c: PAL.find(x => !S.TEAM.some(m => m.c === x)) || PAL[S.TEAM.length % PAL.length]
         });
         saveTeam();
+        // Si tiene email, le llega la invitación al equipo (services/equipo.js).
+        const nc = S.TEAM[S.TEAM.length - 1];
+        if (nc.mail) setTimeout(() => sendTeamInvite(nc), 0);
       }, null);
       return;
     }
@@ -310,9 +315,20 @@ export function init() {
         v: c.mail,
         t: 'email'
       }], v => {
+        const before = (c.mail || '').toLowerCase();
         [c.n, c.rol, c.mail] = v;
         saveTeam();
+        // Si se corrige el email de alguien invitado que aún no se ha unido, la invitación va al correo nuevo.
+        if (c.inv && c.inv.estado !== 'unido' && (c.mail || '').toLowerCase() !== before) {
+          if (c.mail) setTimeout(() => sendTeamInvite(c), 0);
+          else {
+            uninvite(c.id);
+            delete c.inv;
+            saveTeam();
+          }
+        }
       }, () => {
+        if (c.inv) uninvite(c.id);
         S.TEAM = S.TEAM.filter(x => x !== c);
         EVENTS.forEach(e => {
           e.tasks.forEach(t => {
@@ -324,6 +340,10 @@ export function init() {
         });
         saveTeam();
       });
+      return;
+    }
+    if (b.dataset.winv) {
+      sendTeamInvite(who(b.dataset.winv));
       return;
     }
     if (b.dataset.wshare) {
