@@ -38,7 +38,7 @@ export function pCuenta() {
   <div class="planbadge"><div><span class="meta">Tu plan</span><b>${P.n}</b><span class="meta">${tr ? 'Prueba gratis hasta el ' + fdate(tr.until) : P.price ? price(P.price) + ' al mes' : 'Gratis'}</span></div></div></section>
   <section class="card"><h2>Lo que estás usando</h2>
   ${meter('Eventos activos', ae, P.ev, ae + ' de ' + lim(P.ev))}
-  ${meter('Miembros del equipo', P.team ? S.TEAM.length : 0, P.team, P.team ? S.TEAM.length + ' de ' + P.team : 'No incluido')}
+  ${meter('Miembros del equipo, sin contarte a ti', P.team ? S.TEAM.length : 0, P.team, P.team ? S.TEAM.length + ' de ' + P.team : 'No incluido')}
   ${meter('Invitados por evento (el más grande)', maxG, P.guests, maxG + (P.guests === Infinity ? ' · ilimitados' : ' de ' + P.guests))}
   ${meter('Almacenamiento', used, P.gb * 1e9, kb(used) + ' de ' + (P.gb < 1 ? P.gb * 1000 + ' MB' : P.gb + ' GB'))}</section></div>
   <section class="card" style="margin-top:20px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Usuarios de tu cuenta</h2>${P.team ? `<button class="edbtn" data-wadd="1">+ Añadir usuario</button>` : ''}</div>

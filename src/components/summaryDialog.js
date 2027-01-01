@@ -1,6 +1,6 @@
 // Exportar el resumen de un evento: PDF (a través de imprimir), compartir o copiar como texto.
 import { EVENTS } from '../data/seed.js';
-import { cenaDe, cenan, analyse, nameOf, prog, stOf } from '../lib/domain.js';
+import { cenaDe, cenan, analyse, nameOf, previstos, prog, stOf } from '../lib/domain.js';
 import { d, esc, fdate, fmt } from '../lib/format.js';
 import { S } from '../state/store.js';
 
@@ -28,7 +28,7 @@ export function summaryText(e) {
   const L = [];
   L.push(`RESUMEN · ${e.name}`);
   L.push(`${e.type} · ${longDate(e.date)}`);
-  L.push(`${e.place || 'Lugar sin definir'} · ${e.guests} invitados previstos${e.tema ? ' · Temática: ' + e.tema : ''}`);
+  L.push(`${e.place || 'Lugar sin definir'} · ${previstos(e)}${e.tema ? ' · Temática: ' + e.tema : ''}`);
   L.push(`${p}% preparado · ${A.left >= 0 ? 'faltan ' + A.left + ' días' : 'ya celebrado'}`);
   L.push('');
   L.push('QUÉ FALTA');
@@ -60,7 +60,7 @@ export function summaryHTML(e) {
   const kpi = (b, s) => `<div><b>${b}</b><span>${s}</span></div>`;
   return `<header><div class="ps-brand">K·mon <i>events</i></div><small>Resumen del evento · ${esc(today)}</small></header>
  <h1>${esc(e.name)}</h1>
- <p class="ps-meta">${esc(e.type)} · ${esc(longDate(e.date))}<br>${esc(e.place || 'Lugar sin definir')} · ${e.guests} invitados previstos${e.tema ? ' · Temática: ' + esc(e.tema) : ''}</p>
+ <p class="ps-meta">${esc(e.type)} · ${esc(longDate(e.date))}<br>${esc(e.place || 'Lugar sin definir')} · ${previstos(e)}${e.tema ? ' · Temática: ' + esc(e.tema) : ''}</p>
  <div class="ps-kpis">${kpi(p + '%', 'preparado')}${kpi(A.left >= 0 ? A.left : '—', A.left >= 0 ? (A.left === 1 ? 'día para el evento' : 'días para el evento') : 'ya celebrado')}${kpi(e.tasks.filter(t => t[3]).length + '/' + e.tasks.length, 'tareas hechas')}${kpi(si, 'invitados confirmados')}</div>
  <section><h2>Qué falta</h2>${A.miss.length ? `<ul>${A.miss.map(m => `<li class="${m.hi ? 'hi' : ''}">${esc(m.t)} <small>${esc(m.s)}</small></li>`).join('')}</ul>` : '<p>No falta nada. Todo está al día.</p>'}</section>
  <section><h2>Presupuesto</h2><div class="ps-kpis sm">${e.budget > 0 ? kpi(fmt(e.budget), 'presupuesto') : ''}${kpi(fmt(A.spent), 'gastado')}${kpi(fmt(A.paid), 'pagado')}${kpi(fmt(A.spent - A.paid), 'falta por pagar')}</div>

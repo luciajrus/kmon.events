@@ -36,6 +36,8 @@ export function storageUsed() {
   return n;
 }
 
+export const gastoDe = v => v[2] === 'Descartado' ? +v[4] || 0 : +v[3] || 0;
+
 export function analyse(e) {
   const miss = [],
     score = {};
@@ -75,7 +77,8 @@ export function analyse(e) {
     t: pend + ' invitados sin confirmar asistencia',
     s: 'Invitados · envía recordatorio'
   });
-  const spent = e.vendors.reduce((s, v) => s + v[3], 0),
+  // De un proveedor descartado solo cuenta lo que ya se le haya pagado.
+  const spent = e.vendors.reduce((s, v) => s + gastoDe(v), 0),
     paid = e.vendors.reduce((s, v) => s + v[4], 0);
   score.Presupuesto[1]++;
   if (!(e.budget > 0) || spent <= e.budget) score.Presupuesto[0]++;else miss.push({
@@ -137,6 +140,10 @@ export function items() {
   });
   return out;
 }
+
+// Invitados previstos (e.guests, el número que se escribe al crear el evento) y personas que ya están en la lista, con sus acompañantes.
+export const previstos = e => e.guests > 0 ? `${e.guests} ${+e.guests === 1 ? 'invitado previsto' : 'invitados previstos'}` : 'Invitados sin definir';
+export const enLista = e => e.gl.reduce((n, g) => n + 1 + (g.rsvp !== 'No' ? +g.plus || 0 : 0), 0);
 
 // Cena: el evento dice si la incluye (e.cena) y, si es así, todos los que asisten se quedan salvo que se marque lo contrario (g.cena === 0).
 // Quien no se queda a cenar cuenta con sus acompañantes: o cenan todos o ninguno.

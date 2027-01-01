@@ -1,7 +1,7 @@
 // Página Calendario: vistas Mes (Apilado o Detalles), Semana y Día.
 import { MES, TODAY } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
-import { evCol, items } from '../lib/domain.js';
+import { evCol, items, previstos } from '../lib/domain.js';
 import { d, esc, iso } from '../lib/format.js';
 import { S } from '../state/store.js';
 
@@ -56,7 +56,7 @@ function dayView(all) {
     evs = EVENTS.map((e, i) => ({ e, i })).filter(x => x.e.date === s);
   let h = '';
   evs.forEach(({ e, i }) => {
-    h += `<div class="dev" style="--c:${evCol(e)}" data-ev="${i}"><small>Día del evento</small><strong>${esc(e.name)}</strong><span class="meta">${esc(e.place || 'Lugar sin definir')} · ${e.guests} invitados</span>`;
+    h += `<div class="dev" style="--c:${evCol(e)}" data-ev="${i}"><small>Día del evento</small><strong>${esc(e.name)}</strong><span class="meta">${esc(e.place || 'Lugar sin definir')} · ${previstos(e)}</span>`;
     const sc = (e.sched || []).slice().sort((a, b) => a[0].localeCompare(b[0]));
     if (sc.length) h += `<ol class="dtl">${sc.map(x => `<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ol>`;
     h += `</div>`;
