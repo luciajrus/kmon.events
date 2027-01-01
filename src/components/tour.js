@@ -10,7 +10,7 @@
 import { render } from '../app/router.js';
 import { toast } from '../app/gestures.js';
 import { TODAY } from '../config/constants.js';
-import { exampleEvent, exampleTeam } from '../data/ejemplo.js';
+import { exampleChat, exampleEvent, exampleTeam } from '../data/ejemplo.js';
 import { EVENTS } from '../data/seed.js';
 import { esc, iso } from '../lib/format.js';
 import { signedIn } from '../services/account.js';
@@ -23,19 +23,32 @@ const SEEN = 'ev-tour';
 const first = () => esc((S.USER.n || '').trim().split(/\s+/)[0] || '');
 
 const nav = p => `.drawer [data-page="${p}"]`, tab = t => `#main [data-tab="${t}"]`;
+const ev = (t, more) => ({ page: 'detalle', tab: t, ...more }), work = t => ({ page: 'trabajo', wTab: t });
 const STEPS = [
   { view: { page: 'inicio' }, h: () => `Hola${first() ? ', ' + first() : ''}`, p: 'Te enseñamos Kmon con una boda de ejemplo. Al terminar, desaparece.' },
-  { view: { page: 'inicio' }, at: nav('inicio'), h: 'Inicio', p: 'Lo urgente de todos tus eventos.' },
-  { view: { page: 'detalle', tab: 'Checklist' }, at: '#main [data-edit="task:3"]', side: 'izquierda', h: 'El lápiz', p: 'Donde lo veas, puedes cambiar lo que quieras.' },
-  { view: { page: 'detalle', tab: 'Invitados', gMode: 'lista' }, at: tab('Invitados'), h: 'Invitados', p: 'Importa tu lista e invita por WhatsApp.' },
-  { view: { page: 'detalle', tab: 'Presupuesto' }, at: tab('Presupuesto'), h: 'Presupuesto', p: 'Lo gastado y lo que falta por pagar.' },
-  { view: { page: 'calendario', calMode: 'escrito' }, at: nav('calendario'), h: 'Calendario', p: 'Cada tarea, en su día.' },
-  { view: { page: 'trabajo', wTab: 'Tareas' }, at: nav('trabajo'), h: 'Zona de trabajo', p: 'Reparte tareas con tu equipo. Desde el plan Professional.' },
+  { view: { page: 'inicio' }, at: nav('inicio'), h: 'Inicio', p: 'Lo urgente, lo primero.' },
+  { view: { page: 'eventos' }, at: nav('eventos'), h: 'Eventos', p: 'Todos en un sitio.' },
+  { view: ev('Resumen'), at: tab('Resumen'), h: 'Resumen', p: 'Lo que falta por cerrar.' },
+  { view: ev('Checklist'), at: '#main [data-edit="task:3"]', side: 'izquierda', h: 'El lápiz', p: 'Donde lo veas, puedes editar.' },
+  { view: ev('Invitados', { gMode: 'lista' }), at: tab('Invitados'), h: 'Invitados', p: 'Impórtalos desde Excel.' },
+  { view: ev('Invitados', { gMode: 'inv' }), at: '#main [data-gmode="inv"]', h: 'Invitación', p: 'Envíala por WhatsApp.' },
+  { view: ev('Invitados', { gMode: 'dia' }), at: '#main [data-gmode="dia"]', h: 'Día del evento', p: 'Marca quién va llegando.' },
+  { view: ev('Proveedores'), at: tab('Proveedores'), h: 'Proveedores', p: 'Contratados y por cerrar.' },
+  { view: ev('Presupuesto'), at: tab('Presupuesto'), h: 'Presupuesto', p: 'Gastado y por pagar.' },
+  { view: ev('Cronograma'), at: tab('Cronograma'), h: 'Cronograma', p: 'El día, hora a hora.' },
+  { view: ev('Temática'), at: tab('Temática'), h: 'Temática', p: 'Fotos e ideas. Desde el plan Individual.' },
+  { view: ev('Documentos'), at: tab('Documentos'), h: 'Documentos', p: 'Contratos y facturas.' },
+  { view: ev('Documentos'), at: '#main [data-export]', h: 'Exportar', p: 'Todo el evento en PDF.' },
+  { view: { page: 'calendario', calMode: 'escrito' }, at: nav('calendario'), h: 'Calendario', p: 'Arrastra una tarea a otro día.' },
+  { view: { page: 'checklist' }, at: nav('checklist'), h: 'Checklist', p: 'Las tareas de todos tus eventos.' },
+  { view: work('Tareas'), at: nav('trabajo'), h: 'Zona de trabajo', p: 'Reparte tareas. Desde el plan Professional.' },
+  { view: work('Chat'), at: '#main [data-wtab="Chat"]', h: 'Chat', p: 'Habla con tu equipo.' },
+  { view: work('Equipo'), at: '#main [data-wtab="Equipo"]', h: 'Equipo', p: 'Comparte eventos con quien quieras.' },
   { view: { page: 'inicio' }, at: '#newBtn', h: () => mine() ? 'Eso es todo' : 'Te toca', p: () => mine() ? 'Vuelves a tus eventos.' : 'Crea aquí tu primer evento.' }
 ];
 
 const KEEP = ['page', 'cur', 'tab', 'gMode', 'wTab', 'wWho', 'wCh', 'calMode', 'calView', 'calY', 'calM', 'selDay', 'filter', 'docF', 'ckF', 'ckE', 'acctView', 'gSel', 'TEAM', 'CHAT'];
-let n = 0, box, spot, obs;
+let n = 0, paused = false, box, spot, obs;
 
 const mine = () => S.tour.events.some(e => !e._shared);
 const txt = x => typeof x === 'function' ? x() : x;
@@ -47,9 +60,10 @@ export function startTour() {
   if (S.tour) return;
   const keep = {};
   KEEP.forEach(k => { keep[k] = S[k]; });
+  paused = false;
   S.tour = { keep, events: EVENTS.splice(0, EVENTS.length), pend: new Set(), scroll: window.scrollY };
   EVENTS.push(exampleEvent());
-  Object.assign(S, { TEAM: exampleTeam(), CHAT: [], cur: 0, calView: 'mes', calY: TODAY.getFullYear(), calM: TODAY.getMonth(), selDay: iso(TODAY), wWho: 'Todos', wCh: 'general', gSel: null });
+  Object.assign(S, { TEAM: exampleTeam(), CHAT: exampleChat(), cur: 0, calView: 'mes', calY: TODAY.getFullYear(), calM: TODAY.getMonth(), selDay: iso(TODAY), wWho: 'Todos', wCh: 'general', gSel: null });
   // Marco sobre el botón señalado: pulsarlo también pasa al siguiente.
   spot = document.createElement('button');
   spot.type = 'button';
@@ -67,9 +81,16 @@ export function startTour() {
     if (!b) return;
     const a = b.dataset.tourGo;
     if (a === 'next') go(n + 1);
-    else if (a === 'prev') go(n - 1);
+    else if (a === 'pause') {
+      paused = !paused;
+      b.textContent = paused ? 'Seguir' : 'Pausar';
+      box.classList.toggle('quieto', paused);
+    }
     else endTour(a === 'new', a === 'skip');
   });
+  // Avanza solo: al llenarse la línea del bocadillo pasa al siguiente. Se para con Pausar o con el ratón
+  // encima; cada uno dura según lo que hay que leer. Con «reducir movimiento» no avanza solo.
+  box.addEventListener('animationend', () => go(n + 1));
   document.body.append(spot, box);
   document.body.classList.add('touring');
   document.getElementById('shell').classList.remove('open');
@@ -91,8 +112,10 @@ function go(k) {
   const btn = (a, t, c) => `<button type="button" class="${c}" data-tour-go="${a}">${t}</button>`;
   const acts = n === 0 ? btn('next', 'Empezar', 'btn terra') + btn('skip', 'Saltar', 'tour-x')
     : last ? (mine() ? btn('end', 'Terminar', 'btn terra') : btn('new', 'Crear evento', 'btn terra') + btn('end', 'Ahora no', 'tour-x'))
-      : btn('next', 'Siguiente', 'btn terra') + btn('skip', 'Saltar', 'tour-x');
-  box.innerHTML = `<h2 id="tourH" tabindex="-1">${txt(s.h)}</h2><p>${txt(s.p)}</p><div class="tour-a">${acts}</div><i class="tour-p" aria-hidden="true"></i>`;
+      : btn('next', 'Siguiente', 'btn terra') + btn('pause', paused ? 'Seguir' : 'Pausar', 'tour-x tour-auto') + btn('skip', 'Saltar', 'tour-x');
+  const secs = 1.4 + (txt(s.h) + ' ' + txt(s.p)).split(' ').length * .32;
+  box.classList.toggle('quieto', paused);
+  box.innerHTML = `<h2 id="tourH" tabindex="-1">${txt(s.h)}</h2><p>${txt(s.p)}</p><div class="tour-a">${acts}</div><i class="tour-p" aria-hidden="true"></i>${n && !last ? `<i class="tour-l" aria-hidden="true" style="animation-duration:${secs.toFixed(1)}s"></i>` : ''}`;
   // Las pestañas se dejan justo debajo del bocadillo, para que se vea el contenido que abren.
   const t = target();
   if (s.side) {
@@ -142,7 +165,10 @@ function onKey(ev) {
   if (document.querySelector('dialog[open]')) return;
   if (ev.key === 'Escape') endTour(false, true);
   else if (ev.key === 'ArrowRight' && n < STEPS.length - 1) go(n + 1);
-  else if (ev.key === 'ArrowLeft' && n > 0) go(n - 1);
+  else if (ev.key === 'ArrowLeft' && n > 0) {
+    paused = true;
+    go(n - 1);
+  }
   else if (ev.key === 'Tab') {
     // El foco no sale de la tarjeta.
     const f = [...box.querySelectorAll('button')], a = document.activeElement;

@@ -9,6 +9,11 @@
 .tour-x{border:0;background:none;color:inherit;opacity:.8;cursor:pointer;padding:7px 2px;font-size:14px}.tour-x:hover{opacity:1;text-decoration:underline}
 /* Todo lo que se puede editar queda marcado mientras dura el recorrido */
 .touring #main [data-edit]{outline:2px solid var(--terra);outline-offset:1px;border-radius:4px;color:var(--terra);opacity:1}
+/* Línea que se llena hasta pasar al siguiente */
+.tour-l{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--sidei);opacity:.55;transform-origin:left;border-radius:0 0 4px 4px;animation:tour-l linear both}
+.tour:hover .tour-l,.tour.quieto .tour-l{animation-play-state:paused}
+@keyframes tour-l{from{transform:scaleX(0)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.tour-l,.tour-auto{display:none}}
 /* Punta del bocadillo */
 .tour-p{position:absolute;width:12px;height:12px;background:var(--side);transform:rotate(45deg)}
 .tour[data-side=derecha] .tour-p{left:-5px;top:calc(var(--p) - 6px)}

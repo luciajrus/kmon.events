@@ -12,10 +12,17 @@ const day = n => {
 };
 const g = (n, a, rsvp, menu = '', plus = 0, via = 0) => ({ n, a, tel: '', mail: '', rsvp, menu, plus, via, vino: 0 });
 
+const inv = { estado: 'unido', uid: 'ejemplo' };
 export const exampleTeam = () => [
-  { id: 'ej1', n: 'Paula Romero', rol: 'Coordinadora', mail: '', c: PAL[1] },
-  { id: 'ej2', n: 'Andrés Vega', rol: 'Logística y proveedores', mail: '', c: PAL[3] },
-  { id: 'ej3', n: 'Irene Soto', rol: 'Diseño y decoración', mail: '', c: PAL[5] }
+  { id: 'ej1', n: 'Paula Romero', rol: 'Coordinadora', mail: 'paula@ejemplo.com', inv, c: PAL[1] },
+  { id: 'ej2', n: 'Andrés Vega', rol: 'Logística y proveedores', mail: 'andres@ejemplo.com', inv, c: PAL[3] },
+  { id: 'ej3', n: 'Irene Soto', rol: 'Diseño y decoración', mail: 'irene@ejemplo.com', inv, c: PAL[5] }
+];
+
+export const exampleChat = () => [
+  { ch: 'general', from: 'ej2', txt: 'El grupo de música nos guarda la fecha hasta el viernes.', ts: day(-1) + 'T10:12' },
+  { ch: 'general', from: 'yo', txt: 'Genial, lo confirmo hoy con Clara y Hugo.', ts: day(-1) + 'T10:20' },
+  { ch: 'general', from: 'ej3', txt: 'Os he subido el plano de mesas a Temática.', ts: day(-1) + 'T17:05' }
 ];
 
 export const exampleEvent = () => ({
@@ -27,6 +34,7 @@ export const exampleEvent = () => ({
   budget: 26000,
   tema: 'Jardín romántico en tonos pastel',
   invTok: 'ejemplo',
+  share: ['ej1', 'ej3'],
   need: ['Catering', 'Fotografía', 'Flores'], // pocos avisos, para que el resumen del ejemplo sea corto
   tasks: [
     ['Reservar la finca', 'Lugar', day(-120), 1, 'ej1', 'Hecha'],
@@ -49,7 +57,7 @@ export const exampleEvent = () => ({
   gl: [
     g('Carmen', 'García López', 'Sí', 'Vegetariana', 1, 1),
     g('Luis', 'Ortega Ramos', 'Sí', '', 2, 1),
-    g('Ana', 'Ruiz Martín', 'Sí'),
+    { ...g('Ana', 'Ruiz Martín', 'Sí'), vino: 1 },
     g('Sofía', 'Navarro Díaz', 'Sí', 'Alergia a frutos secos', 0, 1),
     g('Pedro', 'Sanz Gil', 'Pendiente'),
     g('Íñigo', 'Etxeberria', 'Pendiente', 'Sin gluten'),
