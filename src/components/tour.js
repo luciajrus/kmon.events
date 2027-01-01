@@ -42,7 +42,7 @@ const STEPS = [
   { view: { page: 'calendario', calMode: 'escrito' }, at: nav('calendario'), h: 'Calendario', p: 'Arrastra una tarea a otro día.' },
   { view: { page: 'checklist' }, at: nav('checklist'), h: 'Checklist', p: 'Las tareas de todos tus eventos.' },
   { view: work('Tareas'), at: nav('trabajo'), h: 'Zona de trabajo', p: 'Reparte tareas. Desde el plan Professional.' },
-  { view: work('Chat'), at: '#main [data-wtab="Chat"]', h: 'Chat', p: 'Habla con tu equipo.' },
+  { view: work('Chat'), at: '#main [data-wtab="Chat"]', h: 'Chat', p: 'Muy pronto, en directo con tu equipo.' },
   { view: work('Equipo'), at: '#main [data-wtab="Equipo"]', h: 'Equipo', p: 'Comparte eventos con quien quieras.' },
   { view: { page: 'inicio' }, at: '#newBtn', h: () => mine() ? 'Eso es todo' : 'Te toca', p: () => mine() ? 'Vuelves a tus eventos.' : 'Crea aquí tu primer evento.' }
 ];
