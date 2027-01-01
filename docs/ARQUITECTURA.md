@@ -16,6 +16,7 @@
 - `src/services/storage.js` en modo nube guarda cada clave (`ev-proto3`, `ev-team`, `ev-user`) en la tabla `app_data` del usuario. Al entrar se cargan en memoria y cada cambio se sube medio segundo después. Así las páginas no han cambiado.
 - `src/services/account.js` aplica el perfil: el correo sale de la cuenta, nombre y empresa de `profiles`, y la prueba usada de `trial_emails`.
 - Base de datos: `supabase/esquema.sql` (tablas `profiles`, `app_data`, `trial_emails`; funciones `prueba_usada` y `usar_prueba`; disparadores que crean el perfil al registrarse y que impiden cambiar el correo). Todas las tablas tienen RLS: cada usuario solo ve lo suyo.
+- `api/mantener-activa.js` hace tres lecturas a la base de datos, tres veces al día (`crons` en `vercel.json`), para que Supabase no pause el proyecto gratis por falta de actividad. En el plan gratis de Vercel cada cron solo puede ejecutarse una vez al día, por eso hay tres. No reanuda un proyecto ya pausado (eso se hace en el panel de Supabase) y Supabase no lo garantiza: lo seguro es su plan Pro.
 - `api/eliminar-cuenta.js` borra la cuenta con la clave secreta del servidor y guarda antes la huella del correo.
 
 ## Siguientes pasos con Supabase

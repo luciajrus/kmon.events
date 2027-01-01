@@ -3,6 +3,11 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "crons": [
+    { "path": "/api/mantener-activa", "schedule": "0 6 * * *" },
+    { "path": "/api/mantener-activa", "schedule": "0 13 * * *" },
+    { "path": "/api/mantener-activa", "schedule": "0 20 * * *" }
+  ],
   "rewrites": [
     { "source": "/i/:tok", "destination": "/api/invitacion?pagina=1&t=:tok" },
     { "source": "/i/:tok/:rest*", "destination": "/api/invitacion?pagina=1&t=:tok" },
