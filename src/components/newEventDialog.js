@@ -1,13 +1,13 @@
 // Diálogo de creación de evento.
 // Por defecto se abre una página en blanco (briefForm) donde se describe el evento con texto libre;
-// al pulsar "Crear evento" se analiza (IA o análisis local, ver src/lib/brief.js) y se muestra
+// al pulsar "Crear evento" se analiza (sin IA, ver src/lib/brief.js) y se muestra
 // una revisión editable (reviewForm) antes de crear. El formulario clásico (newForm) sigue disponible.
 import { val } from '../app/events.js';
 import { render } from '../app/router.js';
-import { TPL } from '../config/constants.js';
+import { TODAY, TPL } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
 import { PL, activeEv } from '../lib/domain.js';
-import { TYPES, analyzeBrief } from '../lib/brief.js';
+import { TYPES, analyzeBrief, schedFrom } from '../lib/brief.js';
 import { d, esc, fmt, iso } from '../lib/format.js';
 import { save } from '../services/persistence.js';
 import { S } from '../state/store.js';
@@ -30,9 +30,12 @@ export function step(name) {
 
 function drawReview() {
   const r = draft;
-  $('rvSrc').textContent = r.source === 'ia' ? 'Kmon ha ordenado tu texto en los apartados del evento. Cambia lo que quieras antes de crearlo.' : 'Hemos ordenado tu texto con el análisis básico (sin IA). Repasa que esté todo bien antes de crearlo.';
+  const falta = [!r.date && 'la fecha', !r.hora && 'la hora', !r.place && 'el lugar', !r.guests && 'cuántas personas sois'].filter(Boolean);
+  $('rvSrc').textContent = 'Hemos repartido lo que has escrito. ' + (falta.length ? 'No has dicho ' + falta.join(', ').replace(/, ([^,]*)$/, ' ni $1') + ': puedes completarlo aquí.' : 'Repasa que esté todo bien antes de crearlo.');
   $('rName').value = r.name;
   $('rDate').value = r.date;
+  $('rHora').value = r.hora;
+  dateHint();
   $('rType').innerHTML = TYPES.map(t => `<option${t === r.type ? ' selected' : ''}>${t}</option>`).join('');
   $('rGuests').value = r.guests || '';
   $('rBudget').value = r.budget || '';
@@ -47,6 +50,12 @@ function drawReview() {
 // El texto libre habla de una cena ("cena", "cenar", "cenamos"…) y no dice que no la haya.
 export const incluyeCena = t => /(^|[^\p{L}])cen(a|as|ar|amos|aremos|an)(?!\p{L})/iu.test(t || '') && !/(^|[^\p{L}])(sin|no (hay|habrá|incluye|haremos|queremos))\s+(una\s+|la\s+)?cenar?(?!\p{L})/iu.test(t);
 
+// Debajo de la fecha, el día de la semana; o lo que se ha escrito si no llega a ser un día concreto ("en junio").
+function dateHint() {
+  const v = $('rDate').value;
+  $('rDateHint').textContent = v ? d(v).toLocaleDateString('es-ES', { weekday: 'long', timeZone: 'UTC' }).replace(/^./, c => c.toUpperCase()) : draft.dateNote ? `Has escrito «${draft.dateNote}». Elige el día.` : '';
+}
+
 function budgetHint() {
   const per = draft.budgetPerPerson,
     g = +$('rGuests').value || 0;
@@ -56,7 +65,7 @@ function budgetHint() {
 function drawTasks() {
   const on = draft.tasks.filter(t => !t.off).length;
   $('rvCount').textContent = `· ${on} ${on === 1 ? 'tarea' : 'tareas'}`;
-  $('rvTasks').innerHTML = draft.tasks.map((t, i) => `<div class="rv-task${t.off ? ' off' : ''}"><input type="checkbox" data-rvt="${i}" ${t.off ? '' : 'checked'} aria-label="Incluir tarea"><input type="text" data-rvtx="${i}" value="${esc(t.t)}" aria-label="Texto de la tarea"><span class="tag">${esc(t.area)}</span></div>`).join('') || '<p class="meta">No hemos encontrado tareas. Podrás añadirlas dentro del evento.</p>';
+  $('rvTasks').innerHTML = draft.tasks.map((t, i) => `<div class="rv-task${t.off ? ' off' : ''}"><input type="checkbox" data-rvt="${i}" ${t.off ? '' : 'checked'} aria-label="Incluir tarea"><input type="text" data-rvtx="${i}" value="${esc(t.t)}" aria-label="Texto de la tarea"><span class="tag${t.done ? ' ok' : ''}">${t.done ? 'Ya hecho' : esc(t.area)}</span></div>`).join('') || '<p class="meta">No hemos encontrado tareas. Podrás añadirlas dentro del evento.</p>';
 }
 
 function drawVendors() {
@@ -83,7 +92,7 @@ function resetAll() {
 export function drawTypes() {
   document.getElementById('types').innerHTML = Object.keys(TPL).map(k => `<button type="button" class="${k === S.newType ? 'on' : ''}" data-type="${k}">${k}</button>`).join('');
   const T = TPL[S.newType];
-  document.getElementById('tplInfo').textContent = `Se crearán ${T.t.length} tareas con fechas calculadas desde el día del evento y se vigilarán ${T.v.length} proveedores imprescindibles: ${T.v.join(', ').toLowerCase()}.`;
+  document.getElementById('tplInfo').textContent = `Se crearán ${T.t.length} tareas con fechas calculadas desde el día del evento${T.v.length ? ` y se vigilará${T.v.length > 1 ? 'n' : ''} ${T.v.length} proveedor${T.v.length > 1 ? 'es imprescindibles' : ' imprescindible'}: ${T.v.join(', ').toLowerCase()}` : ''}.`;
 }
 
 export function setTema(on) {
@@ -165,6 +174,7 @@ export function init() {
       go.textContent = 'Crear evento';
     }
   });
+  $('rDate').addEventListener('input', dateHint);
   $('rGuests').addEventListener('input', () => {
     budgetHint();
     const per = draft && draft.budgetPerPerson,
@@ -203,7 +213,8 @@ export function init() {
     const tasks = draft.tasks.filter(t => !t.off && t.t.trim()).map(t => {
       const x = new Date(base);
       x.setDate(x.getDate() - t.daysBefore);
-      return [t.t.trim(), t.area, iso(x), 0];
+      // Si el evento es pronto, lo que ya tocaría haber hecho queda para hoy, no como vencido.
+      return [t.t.trim(), t.area, iso(x < TODAY ? TODAY : x), t.done ? 1 : 0];
     }).sort((a, b) => a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0);
     const budget = +val('rBudget') || 0;
     const tema = val('rTema');
@@ -224,7 +235,7 @@ export function init() {
       gl: [],
       insp: [],
       docs: [],
-      sched: []
+      sched: schedFrom(draft, val('rHora'), $('rType').value)
     });
     S.cur = EVENTS.length - 1;
     S.page = 'detalle';
@@ -271,7 +282,7 @@ export function init() {
       gl: [],
       insp: [],
       docs: [],
-      sched: []
+      sched: schedFrom({}, val('nHora'), S.newType)
     });
     S.cur = EVENTS.length - 1;
     S.page = 'detalle';
