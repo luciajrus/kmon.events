@@ -8,5 +8,5 @@
 .gl-r{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
 .ci-r{display:flex;align-items:center;justify-content:flex-end;gap:10px}
 .big2.rcena{margin-top:0}.big2.rcena button{padding:11px;font-size:15px}
-@media(max-width:600px){.gl-r{grid-column:1;justify-content:flex-start}.ci-r{flex-direction:column;align-items:flex-end;gap:6px}}
+@media(max-width:600px){.gl-r{display:contents}.gl .cena{grid-column:2;grid-row:1}.gl .yn{grid-row:2}.gl:has(.cena) .ed{grid-row:2;justify-self:end}.ci-r{flex-direction:column;align-items:flex-end;gap:6px}}
 @media print{.printsum .ps-kpis.k5{grid-template-columns:repeat(5,1fr)}}

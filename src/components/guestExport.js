@@ -14,7 +14,7 @@ const sorted = e => e.gl.slice().sort((a, b) => (a.a || a.n || '').localeCompare
 const rowOf = g => [g.n || '', g.a || '', g.tel || '', g.mail || '', RSVP[g.rsvp] || 'No contesta', g.rsvp !== 'No' && +g.plus ? +g.plus : '', g.menu || '', g.note || '', g.vino ? 'Sí' : ''];
 // Con cena en el evento se añade su columna al final.
 const headOf = e => e.cena ? [...HEAD, 'Se queda a cenar'] : HEAD;
-const cellsOf = (e, g) => e.cena ? [...rowOf(g), g.rsvp === 'No' ? '' : cenaDe(g) ? 'Sí' : 'No'] : rowOf(g);
+const cellsOf = (e, g) => e.cena ? [...rowOf(g), g.rsvp !== 'Sí' ? '' : cenaDe(g) ? 'Sí' : 'No'] : rowOf(g);
 const fileName = (e, ext) => ('Invitados - ' + e.name).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + '.' + ext;
 
 // ---------- Excel ----------
@@ -68,7 +68,7 @@ export function guestListHTML(e) {
  <h1>${esc(e.name)}</h1>
  <p class="ps-meta">${esc(when)} · ${esc(e.place || 'Lugar sin definir')}</p>
  <div class="ps-kpis${e.cena ? ' k5' : ''}">${kpi(e.gl.length, 'invitados en la lista')}${kpi(c('Sí') + plusN, (c('Sí') + plusN === 1 ? 'persona asiste' : 'personas asisten') + '<br>' + c('Sí') + ' invitados + ' + plusN + ' acompañantes')}${e.cena ? kpi(C.t, (C.t === 1 ? 'se queda a cenar' : 'se quedan a cenar') + '<br>' + C.g + ' invitados + ' + C.a + ' acompañantes') : ''}${kpi(c('No'), 'no asisten')}${kpi(c('Pendiente'), 'no contestan')}</div>
- <section><table class="ps-guests"><thead><tr><th>Invitado</th><th>Contacto</th><th>Asistencia</th><th>Menú y notas</th></tr></thead><tbody>${list.map(g => `<tr><td><b>${esc(g.a ? g.a + ', ' + g.n : g.n)}</b></td><td>${[g.tel, g.mail].filter(Boolean).map(esc).join('<br>') || '—'}</td><td class="ps-rs ${g.rsvp === 'Sí' ? 'si' : g.rsvp === 'No' ? 'no' : ''}">${RSVP[g.rsvp] || 'No contesta'}${g.rsvp !== 'No' && +g.plus ? ' · +' + +g.plus : ''}${e.cena && g.rsvp !== 'No' ? `<br><small>${cenaDe(g) ? 'Cena' : 'No cena'}</small>` : ''}</td><td>${[g.menu, g.note && '"' + g.note + '"'].filter(Boolean).map(esc).join('<br>') || ''}</td></tr>`).join('') || '<tr><td colspan="4">Todavía no hay invitados.</td></tr>'}</tbody></table></section>`;
+ <section><table class="ps-guests"><thead><tr><th>Invitado</th><th>Contacto</th><th>Asistencia</th><th>Menú y notas</th></tr></thead><tbody>${list.map(g => `<tr><td><b>${esc(g.a ? g.a + ', ' + g.n : g.n)}</b></td><td>${[g.tel, g.mail].filter(Boolean).map(esc).join('<br>') || '—'}</td><td class="ps-rs ${g.rsvp === 'Sí' ? 'si' : g.rsvp === 'No' ? 'no' : ''}">${RSVP[g.rsvp] || 'No contesta'}${g.rsvp !== 'No' && +g.plus ? ' · +' + +g.plus : ''}${e.cena && g.rsvp === 'Sí' ? `<br><small>${cenaDe(g) ? 'Cena' : 'No cena'}</small>` : ''}</td><td>${[g.menu, g.note && '"' + g.note + '"'].filter(Boolean).map(esc).join('<br>') || ''}</td></tr>`).join('') || '<tr><td colspan="4">Todavía no hay invitados.</td></tr>'}</tbody></table></section>`;
 }
 
 function printList(e) {
