@@ -1,5 +1,5 @@
 // Página Mi cuenta: perfil, plan, uso, usuarios, ajustes y cambio de plan (con prueba gratis única por correo).
-import { GEAR, LOCK, LOGOUT, TRASH, USERIC } from '../components/icons.js';
+import { GEAR, LOCK, LOGOUT, TOUR, TRASH, USERIC } from '../components/icons.js';
 import { av } from '../components/ui.js';
 import { PLANS } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
@@ -47,6 +47,7 @@ export function pCuenta() {
   <section class="card settings" style="margin-top:20px"><h2>Ajustes</h2>
    <button class="setrow" data-acct="planes">${GEAR}<span><b>Cambiar plan</b><small>Ahora tienes ${P.n}${S.USER.trialUsed ? '' : ' · prueba gratis disponible'}</small></span><i>›</i></button>
    <button class="setrow" data-uedit="1">${USERIC}<span><b>Datos de la cuenta</b><small>Nombre y empresa. El correo de registro no se puede cambiar.</small></span><i>›</i></button>
+   <button class="setrow" data-tourstart="1">${TOUR}<span><b>Ver el recorrido</b><small>Un paseo por la web con una boda de ejemplo.</small></span><i>›</i></button>
    ${signedIn() ? `<button class="setrow" data-logout="1">${LOGOUT}<span><b>Cerrar sesión</b><small>Sales de Kmon en este dispositivo. Tus datos quedan guardados en tu cuenta.</small></span><i>›</i></button>` : ''}
    <button class="setrow danger2" data-udel="1">${TRASH}<span><b>Eliminar cuenta</b><small>El correo queda registrado y no podrá volver a usar la prueba gratis.</small></span><i>›</i></button>
   </section>`;
