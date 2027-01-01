@@ -55,7 +55,7 @@ export function init() {
     }
   });
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-winv],[data-evshare],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen],[data-gselon],[data-gselall],[data-gseldel],[data-gseloff]');
+    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-winv],[data-evshare],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen],[data-gselon],[data-gselall],[data-gseldel],[data-gseloff],[data-cena],[data-cenaev],[data-rcena]');
     if (b && b.dataset.newev) {
       document.getElementById('newBtn').click();
       return;
@@ -454,11 +454,20 @@ export function init() {
       });
       return;
     }
-    if (b.dataset.rsvpset) {
-      const [i, v] = b.dataset.rsvpset.split(':');
-      const g = EVENTS[S.cur].gl[+i];
-      g.rsvp = v;
+    if (b.dataset.cenaev) {
+      // ¿El evento incluye cena? Lo marcado en cada invitado se conserva aunque se quite y se vuelva a poner.
+      EVENTS[S.cur].cena = +b.dataset.cenaev;
       save();
+      renderKeepSearch();
+      return;
+    }
+    if (b.dataset.cena) {
+      const g = EVENTS[S.cur].gl[+b.dataset.cena];
+      g.cena = g.cena === 0 ? 1 : 0;
+      save();
+      renderKeepSearch();
+      document.querySelector('[data-cena="' + b.dataset.cena + '"]')?.focus({ preventScroll: true });
+      return;
     }
     if (b.dataset.guestview) {
       S.guestEv = +b.dataset.guestview;
@@ -476,6 +485,15 @@ export function init() {
       try {
         history.replaceState(null, '', location.pathname + location.search);
       } catch (x) {}
+    }
+    if (b.dataset.rcena) {
+      // Sin volver a pintar, para no perder lo que el invitado ya ha escrito.
+      S.gv.cena = +b.dataset.rcena;
+      b.parentNode.querySelectorAll('button').forEach(x => {
+        x.classList.toggle('on', x === b);
+        x.setAttribute('aria-pressed', x === b);
+      });
+      return;
     }
     if (b.dataset.yn) {
       const keep = ['rN', 'rA', 'rT', 'rM'].map(id => document.getElementById(id)?.value || '');
@@ -612,6 +630,14 @@ export function init() {
         openPhotoEditor(ei, u, render); // al subirla, se abre el editor para encuadrarla
       });
     }
+    if (t.dataset.rsvpsel) {
+      const i = t.dataset.rsvpsel;
+      e.gl[+i].rsvp = t.value;
+      save();
+      renderKeepSearch();
+      document.querySelector('[data-rsvpsel="' + i + '"]')?.focus({ preventScroll: true });
+      return;
+    }
     if (t.dataset.gpick && S.gSel) {
       S.gSel.set[t.checked ? 'add' : 'delete'](+t.dataset.gpick);
       t.closest('.gpick').classList.toggle('on', t.checked);
@@ -671,6 +697,7 @@ export function init() {
         mail: val('rM'),
         plus: S.gv.yn === 'Sí' ? +document.getElementById('rP').value || 0 : 0,
         menu: S.gv.yn === 'Sí' ? val('rD') : '',
+        ...(document.querySelector('[data-rcena]') ? { cena: S.gv.cena === 0 ? 0 : 1 } : {}),
         note: val('rX')
       };
       if (S.guestRemote) {

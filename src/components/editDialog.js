@@ -2,7 +2,7 @@
 import { render } from '../app/router.js';
 import { AREAS, STS, TPL } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
-import { hasB, idOf, nameOf, stOf, teamFor } from '../lib/domain.js';
+import { cenaDe, hasB, idOf, nameOf, stOf, teamFor } from '../lib/domain.js';
 import { esc } from '../lib/format.js';
 import { stepper } from './stepper.js';
 import { save } from '../services/persistence.js';
@@ -51,6 +51,10 @@ export function edit(kind, i) {
     v: e.guests,
     t: 'number'
   }, {
+    l: '¿Incluye cena?',
+    v: e.cena ? 'Sí' : 'No',
+    o: ['Sí', 'No']
+  }, {
     l: '¿Hay presupuesto?',
     v: hasB(e) ? 'Sí' : 'No',
     o: ['Sí', 'No']
@@ -63,9 +67,10 @@ export function edit(kind, i) {
     v: e.tema || ''
   }], v => {
     [e.name, e.type, e.date, e.place, e.guests] = v;
-    e.hasBudget = v[5] === 'Sí';
-    e.budget = e.hasBudget ? v[6] : 0;
-    e.tema = v[7];
+    e.cena = v[5] === 'Sí' ? 1 : 0;
+    e.hasBudget = v[6] === 'Sí';
+    e.budget = e.hasBudget ? v[7] : 0;
+    e.tema = v[8];
   }, () => {
     EVENTS.splice(S.cur, 1);
     S.cur = 0;
@@ -152,7 +157,11 @@ export function edit(kind, i) {
     }, {
       l: 'Menú o alergias',
       v: g.menu
-    }], v => {
+    }, ...(e.cena ? [{
+      l: '¿Se queda a cenar?',
+      v: cenaDe(g) ? 'Sí' : 'No',
+      o: ['Sí', 'No']
+    }] : [])], v => {
       Object.assign(g, {
         n: v[0],
         a: v[1],
@@ -162,6 +171,7 @@ export function edit(kind, i) {
         plus: Math.max(0, Math.round(+v[5] || 0)),
         menu: v[6]
       });
+      if (e.cena) g.cena = v[7] === 'No' ? 0 : 1;
     }, () => e.gl.splice(i, 1));
   }
   if (kind === 'sched') {

@@ -36,12 +36,16 @@ function drawReview() {
   $('rType').innerHTML = TYPES.map(t => `<option${t === r.type ? ' selected' : ''}>${t}</option>`).join('');
   $('rGuests').value = r.guests || '';
   $('rBudget').value = r.budget || '';
+  $('rCena').value = incluyeCena(r.brief) ? 'Sí' : 'No';
   $('rTema').value = r.tema;
   $('rPlace').value = r.place;
   budgetHint();
   drawTasks();
   drawVendors();
 }
+
+// El texto libre habla de una cena ("cena", "cenar", "cenamos"…) y no dice que no la haya.
+export const incluyeCena = t => /(^|[^\p{L}])cen(a|as|ar|amos|aremos|an)(?!\p{L})/iu.test(t || '') && !/(^|[^\p{L}])(sin|no (hay|habrá|incluye|haremos|queremos))\s+(una\s+|la\s+)?cenar?(?!\p{L})/iu.test(t);
 
 function budgetHint() {
   const per = draft.budgetPerPerson,
@@ -73,6 +77,7 @@ function resetAll() {
   draft = null;
   setTema(false);
   setBud(false);
+  setCena(false);
 }
 
 export function drawTypes() {
@@ -85,6 +90,12 @@ export function setTema(on) {
   document.getElementById('temaBox').hidden = !on;
   document.querySelectorAll('#temaYN button').forEach(b => b.className = b.dataset.tyn === 'si' === on ? on ? 'si' : 'no' : '');
   if (on) document.getElementById('nTema').focus();
+}
+
+let nCena = false;
+export function setCena(on) {
+  nCena = on;
+  document.querySelectorAll('#cenaYN button').forEach(b => b.className = b.dataset.cyn === 'si' === on ? on ? 'si' : 'no' : '');
 }
 
 export function setBud(on) {
@@ -202,6 +213,7 @@ export function init() {
       date,
       place: val('rPlace'),
       guests: +val('rGuests') || 0,
+      cena: val('rCena') === 'Sí' ? 1 : 0,
       hasBudget: budget > 0,
       budget,
       tema,
@@ -227,6 +239,10 @@ export function init() {
     const b = ev.target.closest('[data-byn]');
     if (b) setBud(b.dataset.byn === 'si');
   });
+  document.getElementById('cenaYN').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-cyn]');
+    if (b) setCena(b.dataset.cyn === 'si');
+  });
   document.getElementById('temaYN').addEventListener('click', ev => {
     const b = ev.target.closest('[data-tyn]');
     if (b) setTema(b.dataset.tyn === 'si');
@@ -246,6 +262,7 @@ export function init() {
       date,
       place: '',
       guests: +val('nGuests') || 0,
+      cena: nCena ? 1 : 0,
       hasBudget: !document.getElementById('budBox').hidden,
       budget: document.getElementById('budBox').hidden ? 0 : +val('nBudget') || 0,
       tema: document.getElementById('temaBox').hidden ? '' : val('nTema'),
@@ -264,6 +281,7 @@ export function init() {
     ev.target.reset();
     setTema(false);
     setBud(false);
+    setCena(false);
     render();
   });
 }

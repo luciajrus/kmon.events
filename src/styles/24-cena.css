@@ -1,0 +1,16 @@
+/* Cena y asistencia en la lista de invitados: sin cajas, para no llenar la pantalla de botones. */
+.linkbtn.cenaev{display:inline-block;margin:12px 0 0;min-height:36px}
+/* Cubiertos en verde = se queda a cenar; apagados, no se queda. */
+.cena{display:inline-flex;align-items:center;gap:6px;min-width:92px;min-height:40px;padding:6px 8px;border:0;border-radius:4px;background:none;color:var(--ink);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+.cena svg{flex:0 0 auto;opacity:.4}
+.cena.on{color:var(--mut)}
+.cena.on svg{color:var(--olive);opacity:1}
+.cena:hover,.gl .asis:hover{background:var(--soft)}
+.gl .asis{width:118px;min-height:40px;padding:6px 8px;border:0;border-radius:4px;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer}
+.gl .asis.si{color:var(--olive);font-weight:600}.gl .asis.no{color:var(--terra)}
+.gl .asis option{color:var(--ink);background:var(--card);font-weight:400}
+.gl-r{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.ci-r{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.big2.rcena{margin-top:0}.big2.rcena button{padding:11px;font-size:15px}
+@media(max-width:600px){.gl .asis{width:auto;field-sizing:content}.gl-r{grid-column:1;grid-row:2;justify-content:flex-start;margin:-6px 0 0 -8px}.gl:has(.gl-r) .ed{grid-column:2;grid-row:1/3}.ci-r{flex-direction:column;align-items:flex-end;gap:2px}.ci-r .cena{min-width:0;padding-right:0}}
+@media print{.printsum .ps-kpis.k5{grid-template-columns:repeat(5,1fr)}}
