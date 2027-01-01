@@ -43,6 +43,7 @@
 | Correo fijo | El correo de registro no se puede cambiar (lo impide la base de datos) | `supabase/esquema.sql` |
 | Prueba gratis única | Con cuenta, la base de datos guarda la huella del correo y no deja repetir la prueba, aunque se borre la cuenta | `supabase/esquema.sql`, `src/app/events.js` |
 | Eliminar cuenta | Con cuenta, borra la cuenta y todos sus datos; el correo queda registrado para las pruebas gratis. Necesita `SUPABASE_SERVICE_ROLE_KEY` en Vercel | `api/eliminar-cuenta.js` |
+| Base de datos siempre activa | Visitas automáticas tres veces al día para que Supabase no pause el proyecto gratis por falta de uso | `api/mantener-activa.js`, `vercel.json` |
 | Modo oscuro | Sigue el ajuste del dispositivo | `src/styles/01-tokens.css` |
 
 Límite práctico de hoy: el navegador deja guardar unos 5 MB, así que caben pocas imágenes o documentos. Si se llena, la app lo avisa.
