@@ -1,0 +1,21 @@
+/* Recorrido de bienvenida (src/components/tour.js). Solo usa las variables de 01-tokens.css. */
+.tour-spot{position:fixed;z-index:30;padding:0;border:2px solid var(--terra);background:none;border-radius:4px;cursor:pointer;box-shadow:0 0 0 4px color-mix(in srgb,var(--terra) 30%,transparent)}
+.tour-spot[hidden]{display:none}
+.tour{position:fixed;z-index:31;width:max-content;max-width:min(270px,calc(100vw - 24px));background:var(--side);color:var(--sidei);border-radius:4px;padding:14px 16px;box-shadow:0 0 0 1px color-mix(in srgb,var(--sidei) 30%,transparent),0 8px 28px rgba(40,25,15,.35)}
+.tour h2{margin:0;font-size:20px;line-height:1.15;outline:0}
+.tour p{margin:3px 0 12px;font-size:15px;line-height:1.4}
+.tour-a{display:flex;align-items:center;gap:12px}
+.tour-a .btn{white-space:nowrap;padding:7px 14px;font-size:14px}
+.tour-x{border:0;background:none;color:inherit;opacity:.8;cursor:pointer;padding:7px 2px;font-size:14px}.tour-x:hover{opacity:1;text-decoration:underline}
+/* Todo lo que se puede editar queda marcado mientras dura el recorrido */
+.touring #main :is([data-edit],[data-wedit]){outline:2px solid var(--terra);outline-offset:1px;border-radius:4px;color:var(--terra);opacity:1}
+/* Punta del bocadillo */
+.tour-p{position:absolute;width:12px;height:12px;background:var(--side);transform:rotate(45deg)}
+.tour[data-side=derecha] .tour-p{left:-5px;top:calc(var(--p) - 6px)}
+.tour[data-side=izquierda] .tour-p{right:-5px;top:calc(var(--p) - 6px)}
+.tour[data-side=arriba] .tour-p{bottom:-5px;left:calc(var(--p) - 6px)}
+.tour[data-side=abajo] .tour-p{top:-5px;left:calc(var(--p) - 6px)}
+.tour[data-side=centro]{left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(340px,calc(100vw - 32px));padding:24px;box-shadow:0 8px 28px rgba(40,25,15,.35),0 0 0 200vmax rgba(40,25,15,.45)}
+.tour[data-side=centro] h2{font-size:28px}.tour[data-side=centro] .tour-p{display:none}
+/* Sitio para poder subir las pestañas hasta el bocadillo en las páginas cortas */
+.touring main{min-height:140vh}

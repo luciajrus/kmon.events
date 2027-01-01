@@ -79,7 +79,7 @@ async function pushMember(e) {
 }
 
 async function push() {
-  if (!signedIn()) return;
+  if (!signedIn() || S.tour) return;
   const jobs = [];
   EVENTS.forEach(e => {
     if (isShared(e)) jobs.push(pushMember(e));
@@ -110,11 +110,12 @@ export function schedulePush() {
 
 // ---------- Traer cambios ----------
 export async function pull() {
-  if (!signedIn() || pulling) return;
+  if (!signedIn() || pulling || S.tour) return;
   pulling = true;
   try {
     const { data, error } = await supabase.from('eventos_compartidos').select('id, owner_id, owner_nombre, miembros, equipo, datos, updated_by');
     if (error) return warn(error);
+    if (S.tour) return; // el recorrido empezó mientras llegaban los datos
     if (warned) {
       warned = false;
       S.shareErr = false;
@@ -197,6 +198,13 @@ export async function startSharing(render, save) {
     else push();
   });
   setInterval(() => { if (document.visibilityState === 'visible') pull(); }, 30000);
+}
+
+// Al acabar el recorrido de bienvenida: trae y sube lo que quedó en espera.
+export async function resumeSharing() {
+  if (!started) return;
+  await pull();
+  push();
 }
 
 // Equipo de la persona que comparte el evento (para nombres y avatares de responsables en sus tareas).
