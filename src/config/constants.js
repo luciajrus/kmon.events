@@ -25,6 +25,34 @@ const TPL = {
   Conferencia: {
     t: [['Reservar auditorio', 'Lugar', 180], ['Call for speakers', 'Comunicación', 150], ['Web e inscripciones', 'Comunicación', 120], ['Bloqueo de hotel', 'Logística', 90], ['Streaming y sonido', 'Proveedores', 60], ['Patrocinios cerrados', 'Presupuesto', 45], ['Kit de bienvenida', 'Logística', 14]],
     v: ['Audiovisuales', 'Streaming', 'Catering', 'Hotel', 'Imprenta']
+  },
+  Cena: {
+    t: [['Reservar el sitio', 'Lugar', 30], ['Avisar a los invitados', 'Comunicación', 21], ['Decidir el menú', 'Proveedores', 14], ['Preguntar por alergias y menús especiales', 'Invitados', 12], ['Confirmar cuántos vienen', 'Invitados', 5], ['Encargar las bebidas', 'Proveedores', 4], ['Preparar la mesa y la decoración', 'Logística', 1]],
+    v: []
+  },
+  Comida: {
+    t: [['Reservar el sitio', 'Lugar', 30], ['Avisar a los invitados', 'Comunicación', 21], ['Decidir el menú', 'Proveedores', 14], ['Preguntar por alergias y menús especiales', 'Invitados', 12], ['Confirmar cuántos vienen', 'Invitados', 5], ['Encargar las bebidas', 'Proveedores', 4], ['Preparar la mesa y la decoración', 'Logística', 1]],
+    v: []
+  },
+  Fiesta: {
+    t: [['Reservar el local', 'Lugar', 45], ['Enviar invitaciones', 'Comunicación', 21], ['Contratar la música', 'Proveedores', 30], ['Encargar comida y picoteo', 'Proveedores', 14], ['Encargar las bebidas', 'Proveedores', 7], ['Decoración', 'Logística', 7], ['Confirmar asistencia', 'Invitados', 5], ['Organizar la recogida y la limpieza', 'Logística', 2]],
+    v: ['Música', 'Bebidas']
+  },
+  Bautizo: {
+    t: [['Reservar fecha en la iglesia', 'Lugar', 90], ['Reservar el sitio de la celebración', 'Lugar', 75], ['Enviar invitaciones', 'Comunicación', 45], ['Contratar catering y cerrar menú', 'Proveedores', 45], ['Fotógrafo', 'Proveedores', 45], ['Encargar la tarta', 'Proveedores', 14], ['Preparar los detalles para los invitados', 'Logística', 14], ['Confirmar asistencia', 'Invitados', 10]],
+    v: ['Catering', 'Fotografía']
+  },
+  Comunión: {
+    t: [['Confirmar fecha y hora en la iglesia', 'Lugar', 150], ['Reservar el sitio de la celebración', 'Lugar', 150], ['Elegir el traje o vestido', 'Logística', 90], ['Contratar catering y cerrar menú', 'Proveedores', 90], ['Fotógrafo', 'Proveedores', 75], ['Enviar invitaciones', 'Comunicación', 60], ['Encargar la tarta', 'Proveedores', 21], ['Preparar los detalles para los invitados', 'Logística', 21], ['Confirmar asistencia', 'Invitados', 15]],
+    v: ['Catering', 'Fotografía']
+  },
+  Despedida: {
+    t: [['Acordar la fecha con el grupo', 'Comunicación', 60], ['Elegir y reservar la actividad', 'Proveedores', 45], ['Reservar dónde cenar', 'Lugar', 30], ['Organizar el transporte', 'Logística', 21], ['Recoger el dinero de cada persona', 'Presupuesto', 21], ['Comprar disfraces y detalles', 'Logística', 10], ['Confirmar quién viene', 'Invitados', 10]],
+    v: ['Actividad']
+  },
+  Otro: {
+    t: [['Reservar el sitio', 'Lugar', 45], ['Avisar a los invitados', 'Comunicación', 21], ['Preparar el material necesario', 'Logística', 7], ['Confirmar asistencia', 'Invitados', 5], ['Repasar gastos y pagos pendientes', 'Presupuesto', 3]],
+    v: []
   }
 };
 

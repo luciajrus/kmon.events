@@ -25,5 +25,5 @@ export const invCard = e => `<div class="inv">${e.invImg ? `<img class="cover${e
 // Lista de lo que falta (ver analyse): qué es, de qué área y cuánto hace que venció o cuánto queda.
 export const missList = ms => `<ul class="pl">${ms.map(m => {
   const [a, b = ''] = m.s.split(' · ');
-  return `<li class="${m.hi ? 'hi' : ''}"><span>${esc(m.t)}</span><small>${esc(a)}</small><em>${esc(/^ven/.test(b) ? b.replace('vencida hace', 'hace').replace('vence en', 'en').replace(/\b1 días/, '1 día') : '')}</em></li>`;
+  return `<li class="${m.hi ? 'hi' : ''}"><span>${esc(m.t)}</span><small>${esc(a)}</small><em>${esc(/^ven/.test(b) ? b.replace('vencida hace', 'hace').replace('vence en', 'en').replace('en 0 días', 'hoy').replace(/\b1 días/, '1 día') : '')}</em></li>`;
 }).join('')}</ul>`;
