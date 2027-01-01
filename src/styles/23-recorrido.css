@@ -1,19 +1,19 @@
 /* Recorrido de bienvenida (src/components/tour.js). Solo usa las variables de 01-tokens.css. */
-.tour-spot{position:fixed;z-index:30;pointer-events:none;border-radius:4px;box-shadow:0 0 0 2px var(--ochre),0 0 0 200vmax rgba(40,25,15,.55);transition:left .25s,top .25s,width .25s,height .25s}
-.tour-spot.full{inset:0;border-radius:0;box-shadow:none;background:rgba(40,25,15,.6);transition:none}
+.tour-spot{position:fixed;z-index:30;padding:0;border:2px solid var(--terra);background:none;border-radius:4px;cursor:pointer;box-shadow:0 0 0 4px color-mix(in srgb,var(--terra) 30%,transparent)}
 .tour-spot[hidden]{display:none}
-.tour{position:fixed;z-index:31;right:24px;bottom:24px;width:380px;background:var(--card);color:var(--ink);border-radius:4px;padding:20px;box-shadow:0 12px 40px rgba(40,25,15,.35)}
-.tour.big{right:auto;left:50%;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100% - 32px));padding:28px}
-.tour-t{display:flex;align-items:flex-start;gap:12px}
-.tour-t h2{flex:1;margin:0;font-size:24px;line-height:1.15;outline:0}
-.tour.big h2{font-size:32px}
-.tour p{margin:8px 0 18px}
-.tour-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.tour-a .btn{white-space:nowrap}
-.tour-n{flex:1;color:var(--mut);font-size:14px}
-.tour-x{border:0;background:none;color:var(--mut);cursor:pointer;padding:10px;margin:-8px -10px 0 0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
-/* Sitio para que el final de cada página quede por encima de la tarjeta */
-.touring main{padding-bottom:min(420px,60vh)}
-@media(max-width:699px){
-  .tour:not(.big){left:0;right:0;bottom:0;width:auto;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px);border-radius:4px 4px 0 0}
-}
-@media(prefers-reduced-motion:reduce){.tour-spot{transition:none}}
+.tour{position:fixed;z-index:31;width:max-content;max-width:min(270px,calc(100vw - 24px));background:var(--side);color:var(--sidei);border-radius:4px;padding:14px 16px;box-shadow:0 0 0 1px color-mix(in srgb,var(--sidei) 30%,transparent),0 8px 28px rgba(40,25,15,.35)}
+.tour h2{margin:0;font-size:20px;line-height:1.15;outline:0}
+.tour p{margin:3px 0 12px;font-size:15px;line-height:1.4}
+.tour-a{display:flex;align-items:center;gap:12px}
+.tour-a .btn{white-space:nowrap;padding:7px 14px;font-size:14px}
+.tour-n{margin-left:auto;font-size:13px;opacity:.7}
+.tour-x{border:0;background:none;color:inherit;opacity:.8;cursor:pointer;padding:7px 2px;font-size:14px}.tour-x:hover{opacity:1;text-decoration:underline}
+/* Punta del bocadillo */
+.tour-p{position:absolute;width:12px;height:12px;background:var(--side);transform:rotate(45deg)}
+.tour[data-side=derecha] .tour-p{left:-5px;top:calc(var(--p) - 6px)}
+.tour[data-side=arriba] .tour-p{bottom:-5px;left:calc(var(--p) - 6px)}
+.tour[data-side=abajo] .tour-p{top:-5px;left:calc(var(--p) - 6px)}
+.tour[data-side=centro]{left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(340px,calc(100vw - 32px));padding:24px;box-shadow:0 8px 28px rgba(40,25,15,.35),0 0 0 200vmax rgba(40,25,15,.45)}
+.tour[data-side=centro] h2{font-size:28px}.tour[data-side=centro] .tour-p{display:none}
+/* Sitio para poder subir las pestañas hasta el bocadillo en las páginas cortas */
+.touring main{min-height:140vh}

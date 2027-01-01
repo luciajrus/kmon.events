@@ -51,7 +51,7 @@ export function pWork() {
   if (S.wTab === 'Tareas') {
     const list = all.filter(x => S.wWho === 'Todos' || (S.wWho === 'Sin asignar' ? !who(x.t[4]) : x.t[4] === S.wWho));
     h += `<div class="filters" style="margin:0 0 14px">${['Todos', ...S.TEAM.map(c => c.id), 'Sin asignar'].map(f => `<button class="chip ${f === S.wWho ? 'on' : ''}" data-wwho="${f}">${f === 'Todos' || f === 'Sin asignar' ? f : esc(who(f).n.split(' ')[0])}</button>`).join('')}</div>
-  <div class="board" data-tour="trabajo">${STS.map(st => {
+  <div class="board">${STS.map(st => {
       const col = list.filter(x => stOf(x.t) === st).sort((a, b) => a.t[2].localeCompare(b.t[2]));
       return `<section class="col"><h3>${st} <span class="meta">${col.length}</span></h3>${col.slice(0, st === 'Hecha' ? 8 : 40).map(({
         e,

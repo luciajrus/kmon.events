@@ -14,7 +14,7 @@ export function pDetalle() {
     A = analyse(e);
   const tabs = ['Resumen', 'Checklist', 'Invitados', 'Proveedores', 'Presupuesto', 'Cronograma', 'Temática', 'Documentos'];
   let h = `<button class="back" data-page="eventos">‹ Todos los eventos</button>${e._shared ? `<div class="shared-band"><span>Evento de <b>${esc(e._shared.quien)}</b>, compartido contigo. Los cambios que hagas los verá todo el equipo.</span></div>` : ''}<div class="head"><div class="count"><b>${A.left}</b><span>${A.left === 1 ? 'día' : 'días'}</span></div><div class="info">${pill(e)}<h1 style="margin-top:6px">${esc(e.name)}</h1><div class="meta">${fdate(e.date)} · ${esc(e.place || 'Lugar sin definir')} · ${e.guests} invitados${e.tema ? ' · Temática: ' + esc(e.tema) : ''}</div></div><div class="hacts"><button class="edbtn" data-export="1" aria-label="Exportar resumen">${DLI}<span class="edt"> Exportar</span></button><button class="edbtn" data-edit="event:0" aria-label="Editar evento">${ED}<span class="edt"> Editar</span></button></div></div>
- <nav class="tabs" data-tour="ficha">${tabs.map(t => `<button class="${t === S.tab ? 'on' : ''}" data-tab="${t}">${t}${t === 'Resumen' && A.miss.length ? ' (' + A.miss.length + ')' : ''}</button>`).join('')}</nav>`;
+ <nav class="tabs">${tabs.map(t => `<button class="${t === S.tab ? 'on' : ''}" data-tab="${t}">${t}${t === 'Resumen' && A.miss.length ? ' (' + A.miss.length + ')' : ''}</button>`).join('')}</nav>`;
   if (S.tab === 'Resumen') {
     h += `<div class="two" style="margin-top:0"><section class="card"><h2>Qué te falta</h2>${A.miss.length ? `<ul class="miss">${A.miss.map(m => `<li class="${m.hi ? 'hi' : ''}"><div>${esc(m.t)}<small>${esc(m.s)}</small></div></li>`).join('')}</ul>` : '<p>No falta nada. Todo está al día.</p>'}</section>
   <section class="card"><h2>Preparación por área</h2>${AREAS.map(a => {
@@ -34,13 +34,13 @@ export function pDetalle() {
   if (S.tab === 'Invitados') {
     const c = k => e.gl.filter(p => p.rsvp === k).length,
       came = e.gl.filter(p => p.vino).length;
-    h += `<section class="card"${S.gMode === 'inv' ? '' : ' data-tour="invitados"'}><div class="seg"><button class="${S.gMode === 'lista' ? 'on' : ''}" data-gmode="lista">Lista</button><button class="${S.gMode === 'dia' ? 'on' : ''}" data-gmode="dia">Día del evento</button><button class="${S.gMode === 'inv' ? 'on' : ''}" data-gmode="inv">Invitación</button></div>`;
+    h += `<section class="card"><div class="seg"><button class="${S.gMode === 'lista' ? 'on' : ''}" data-gmode="lista">Lista</button><button class="${S.gMode === 'dia' ? 'on' : ''}" data-gmode="dia">Día del evento</button><button class="${S.gMode === 'inv' ? 'on' : ''}" data-gmode="inv">Invitación</button></div>`;
     if (S.gMode === 'inv') {
       ensureInvTok(e);
       const link = invLink(e),
         msg = (e.invMsg || defMsg(e)) + '\n\n' + link,
         resp = e.gl.filter(g => g.via);
-      h += `<div class="two" style="margin-top:6px"><div data-tour="invitacion">${invCard(e)}
+      h += `<div class="two" style="margin-top:6px"><div>${invCard(e)}
    <h2 style="margin-top:20px">Así se verá en WhatsApp</h2><div class="wa"><div class="bub"><div class="og${e.invImg && e.invFmt === 'peque' ? ' sm' : ''}">${e.invImg ? `<img src="${esc(e.invImg)}" alt="">` : `<div class="ogph">${esc(invTitle(e))}</div>`}<div class="ogt"><b>${esc(invTitle(e))}</b><span>${d(e.date).toLocaleDateString('es-ES', {
         day: 'numeric',
         month: 'long',
@@ -106,7 +106,7 @@ export function pDetalle() {
     });
     const ck = Object.entries(cats).sort((x, y) => y[1] - x[1]),
       mx = ck.length ? ck[0][1] : 1;
-    h += `<section class="card" data-tour="presupuesto"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Presupuesto</h2><span class="tag" style="color:${hb ? 'var(--olive)' : 'var(--mut)'}">${hb ? B ? 'Presupuesto de ' + fmt(e.budget) : 'Hay presupuesto, sin cantidad' : 'Sin presupuesto'}</span></div>
+    h += `<section class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Presupuesto</h2><span class="tag" style="color:${hb ? 'var(--olive)' : 'var(--mut)'}">${hb ? B ? 'Presupuesto de ' + fmt(e.budget) : 'Hay presupuesto, sin cantidad' : 'Sin presupuesto'}</span></div>
   <div class="spent"><div class="sp2"><div><span class="meta">Llevamos gastado</span><b>${fmt(A.spent)}</b></div>${B ? `<div class="pc ${A.spent > e.budget ? 'over' : ''}"><b>${Math.round(A.spent / e.budget * 100)}%</b><span class="meta">del presupuesto</span></div>` : ''}</div>${B ? `<div class="bar" style="height:12px;margin-top:10px"><i class="${A.spent > e.budget ? 'lo' : ''}" style="width:${pct}%"></i></div><p class="left ${A.spent > e.budget ? 'over' : ''}">${A.spent > e.budget ? 'Te pasas en <b>' + fmt(A.spent - e.budget) + '</b>' : 'Quedan <b>' + fmt(e.budget - A.spent) + '</b> de ' + fmt(e.budget)}</p>` : `<p class="meta" style="margin:8px 0 0">Si sabéis la cantidad, ponla y verás el porcentaje y lo que queda. <button class="back" data-edit="event:0" style="display:inline;margin:0;color:var(--lav)">Poner cantidad</button></p>`}</div>
   <div class="kpis" style="margin-top:12px">${B ? `<div class="kpi"><b>${fmt(e.budget)}</b><span>presupuesto total</span></div><div class="kpi"><b style="color:${A.spent > e.budget ? 'var(--terra)' : 'inherit'}">${fmt(e.budget - A.spent)}</b><span>${A.spent > e.budget ? 'por encima' : 'libre'}</span></div>` : ''}<div class="kpi"><b>${fmt(A.paid)}</b><span>pagado</span></div><div class="kpi"><b>${fmt(A.spent - A.paid)}</b><span>pendiente de pagar</span></div><div class="kpi"><b>${fmt(e.guests ? Math.round(A.spent / e.guests) : 0)}</b><span>por invitado</span></div></div>
   ${ck.length ? `<h2 style="margin-top:22px">En qué se va el dinero</h2>${ck.map(([c, v]) => `<div class="area brk" style="cursor:default"><span>${esc(c)}</span><div class="bar"><i style="width:${Math.round(v / mx * 100)}%;background:var(--lav)"></i></div><span class="pct" style="white-space:nowrap;font-weight:600">${fmt(v)}</span></div>`).join('')}` : '<p class="meta" style="margin-top:18px">Aún no hay gastos. Se suman solos cuando añades proveedores con su importe.</p>'}
@@ -127,7 +127,7 @@ export function pDetalle() {
   if (S.tab === 'Temática' && rank() < 1) {
     h += lockCard('Individual', 'Moodboards y temática');
   } else if (S.tab === 'Temática') {
-    h += `<section class="card" data-tour="tematica"><h2>Temática</h2>${e.tema ? `<div class="bocadillo show" style="margin:0 0 16px"><b>${esc(e.tema)}</b></div>` : `<p class="meta" style="margin-top:-4px">Este evento no tiene temática. <button class="back" data-edit="event:0" style="display:inline;color:var(--lav);margin:0">Añadir una</button></p>`}<label class="drop" data-drop="insp"><input type="file" id="fInsp" multiple accept="image/*,application/pdf">Sube o arrastra aquí moodboards, planos, fotos o PDFs de la temática</label>
+    h += `<section class="card"><h2>Temática</h2>${e.tema ? `<div class="bocadillo show" style="margin:0 0 16px"><b>${esc(e.tema)}</b></div>` : `<p class="meta" style="margin-top:-4px">Este evento no tiene temática. <button class="back" data-edit="event:0" style="display:inline;color:var(--lav);margin:0">Añadir una</button></p>`}<label class="drop" data-drop="insp"><input type="file" id="fInsp" multiple accept="image/*,application/pdf">Sube o arrastra aquí moodboards, planos, fotos o PDFs de la temática</label>
   ${e.insp.length ? `<div class="mood">${e.insp.map((f, i) => `<button class="tile" data-prev="insp:${i}">${f.kind === 'img' ? `<img src="${esc(f.data)}" alt="">` : '<div class="pdf">PDF</div>'}<div class="cap"><span>${esc(f.name)}</span></div></button>`).join('')}</div>` : '<p class="meta">Aún no hay nada. Empieza subiendo una imagen.</p>'}</section>`;
   }
   if (S.tab === 'Documentos') {
