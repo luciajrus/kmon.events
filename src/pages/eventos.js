@@ -1,28 +1,19 @@
-// Página Eventos: todas las tarjetas de eventos con filtro por tipo.
-import { pill } from '../components/ui.js';
-import { COL, TODAY } from '../config/constants.js';
+// Página Eventos: un cartel por evento, con su color, y filtro por tipo.
+import { TODAY } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
-import { evCol, analyse, prog } from '../lib/domain.js';
-import { d, days, esc, fdate, fmt } from '../lib/format.js';
+import { analyse, evCol } from '../lib/domain.js';
+import { d, esc, fmt, quedan } from '../lib/format.js';
 import { S } from '../state/store.js';
 
 export function pEventos() {
   const types = ['Todos', ...new Set(EVENTS.map(e => e.type))];
-  const list = EVENTS.map((e, i) => ({
-    e,
-    i
-  })).filter(x => S.filter === 'Todos' || x.e.type === S.filter).sort((a, b) => d(a.e.date) - d(b.e.date));
-  return `<h1>Eventos</h1><p class="meta" style="margin:0">Todos tus eventos, del más cercano al más lejano.${EVENTS.length ? ' Para eliminar uno, mantén pulsada su tarjeta o usa el botón ⋯.' : ''}</p>
- <div class="filters">${types.map(t => `<button class="chip ${t === S.filter ? 'on' : ''}" data-filter="${t}">${t}</button>`).join('')}</div>
- ${EVENTS.length ? '' : '<section class="card welcome"><p>Todavía no tienes eventos.</p><button class="btn terra" data-newev="1">+ Crear mi primer evento</button></section>'}
- <div class="evgrid">${list.map(({
-    e,
-    i
-  }) => {
-    const A = analyse(e),
-      p = prog(e),
-      L = days(d(e.date), TODAY);
-    return `<div class="evw" data-evw="${i}"><button class="evc" data-ev="${i}"><div class="band" style="background:${evCol(e)}"></div><div class="in">${pill(e)}${e._shared ? `<span class="tag shtag">De ${esc(e._shared.quien.split(' ')[0])}</span>` : ''}<b>${esc(e.name)}</b><span class="meta" style="font-size:14px">${fdate(e.date)} · ${e.guests} invitados</span><span class="meta" style="font-size:14px">${esc(e.place || 'Lugar sin definir')}</span><div class="bar" style="margin-top:8px"><i class="${p < 50 ? 'lo' : ''}" style="width:${p}%"></i></div><div class="row2"><span style="font-size:14px">${p}% preparado</span><span class="tag ${A.miss.some(m => m.hi) ? 'late' : ''}">${A.miss.length ? A.miss.length + ' pendientes' : 'Todo listo'}</span></div><span class="meta" style="font-size:13px">${L >= 0 ? 'Faltan ' + L + ' días' : 'Ya celebrado'} · gastado ${fmt(A.spent)}</span></div></button><button class="evmore" data-evmore="${i}" aria-label="Más opciones de ${esc(e.name)}" title="Más opciones">⋯</button></div>`;
+  // Primero los que están por venir, del más cercano al más lejano; después los ya celebrados.
+  const list = EVENTS.map((e, i) => ({ e, i, past: d(e.date) < TODAY })).filter(x => S.filter === 'Todos' || x.e.type === S.filter)
+    .sort((a, b) => a.past - b.past || (a.past ? d(b.e.date) - d(a.e.date) : d(a.e.date) - d(b.e.date)));
+  return `<h1>Eventos</h1>
+ ${EVENTS.length ? `<div class="filters">${types.map(t => `<button class="chip ${t === S.filter ? 'on' : ''}" data-filter="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : '<section class="card welcome"><p>Todavía no tienes eventos.</p><button class="btn terra" data-newev="1">+ Crear mi primer evento</button></section>'}
+ <div class="post">${list.map(({ e, i, past }) => {
+    const A = analyse(e), D = d(e.date), n = A.miss.length;
+    return `<div class="evw${past ? ' past' : ''}" data-evw="${i}"><button class="poster" data-ev="${i}" style="--c:${evCol(e)}"><span class="pd"><b>${D.getUTCDate()}</b><span>${D.toLocaleDateString('es-ES', { month: 'long', timeZone: 'UTC' })}<br>${D.getUTCFullYear()}</span></span><strong>${esc(e.name)}</strong><span class="pl2">${esc(e.place || 'Lugar sin definir')}<br>${e.guests} invitados${e._shared ? `<br>De ${esc(e._shared.quien.split(' ')[0])}, compartido contigo` : ''}</span></button><button class="evmore" data-evmore="${i}" aria-label="Más opciones de ${esc(e.name)}" title="Más opciones">⋯</button><p><b>${quedan(e.date)}</b>${n ? `${n} ${n === 1 ? 'cosa' : 'cosas'} por cerrar` : 'Todo listo'}, ${fmt(A.spent).replace(' ', '\u00a0')} gastados</p></div>`;
   }).join('')}</div>`;
 }
-

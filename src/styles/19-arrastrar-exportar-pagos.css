@@ -64,20 +64,20 @@ body.isdragging,body.isdragging *{cursor:grabbing!important;-webkit-user-select:
   body.printing{background:#fff!important;padding:0!important}
   body.printing>*:not(#printSum){display:none!important}
   body.printing #printSum{display:block}
-  .printsum{color:#2b201b;font:11pt/1.45 Inter,system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .printsum{color:#2b201b;font:11pt/1.45 var(--fb);-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .printsum header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #49352D;padding-bottom:6px;margin-bottom:14px}
   .ps-brand{font-family:"Fredoka",sans-serif;font-weight:600;font-size:15pt;color:#49352D}.ps-brand i{font-family:"Pinyon Script",cursive;font-style:normal;font-weight:400;color:#B04A5C;margin-left:3px}
   .printsum header small{color:#8A7766;font-size:9pt}
-  .printsum h1{font-family:"Cormorant Garamond",serif;font-size:28pt;line-height:1.05;margin:0 0 4px;color:#49352D}
+  .printsum h1{font-family:var(--ft);font-size:28pt;line-height:1.05;margin:0 0 4px;color:#49352D}
   .ps-meta{margin:0 0 12px;color:#6b5a4d}
   .ps-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 6px}
   .ps-kpis div{border:1px solid #DCCFBB;border-top:3px solid #B08A63;padding:6px 8px;background:#FBF7F0}
-  .ps-kpis b{display:block;font-family:"Cormorant Garamond",serif;font-size:18pt;line-height:1.1;color:#49352D}
+  .ps-kpis b{display:block;font-family:var(--ft);font-size:18pt;line-height:1.1;color:#49352D}
   .ps-kpis span{font-size:8.5pt;color:#8A7766}
   .ps-kpis.sm b{font-size:14pt}
   .printsum section{margin-top:14px;break-inside:avoid-page}
-  .printsum h2{font-family:"Cormorant Garamond",serif;font-size:16pt;margin:0 0 6px;color:#49352D;border-bottom:1px solid #DCCFBB;padding-bottom:2px}
-  .printsum h2 small{font-family:Inter,sans-serif;font-size:9pt;color:#8A7766;font-weight:400;margin-left:6px}
+  .printsum h2{font-family:var(--ft);font-size:16pt;margin:0 0 6px;color:#49352D;border-bottom:1px solid #DCCFBB;padding-bottom:2px}
+  .printsum h2 small{font-family:var(--fb);font-size:9pt;color:#8A7766;font-weight:400;margin-left:6px}
   .printsum h3{font-size:10pt;margin:8px 0 4px;color:#796052}
   .printsum ul{margin:0;padding-left:16px}.printsum li{margin:2px 0}.printsum li.hi{color:#A65F48;font-weight:600}
   .printsum li small,.printsum td small{color:#8A7766;font-weight:400;margin-left:4px}

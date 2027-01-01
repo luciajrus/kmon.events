@@ -1,5 +1,7 @@
 // Utilidades de formato: fechas, moneda, escape de HTML, slugs e iniciales.
 
+import { TODAY } from '../config/constants.js';
+
 export const d = s => new Date(s);
 
 export const days = (a, b) => Math.round((a - b) / 864e5);
@@ -43,3 +45,12 @@ export const kb = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math
 
 export const slugify = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'evento';
 
+
+// Fecha corta sin año: "3 dic".
+export const corto = s => d(s).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+
+// Tiempo que queda hasta una fecha, en palabras.
+export function quedan(s) {
+  const n = days(d(s), TODAY);
+  return n > 1 ? `Faltan ${n} días` : n === 1 ? 'Es mañana' : n === 0 ? 'Es hoy' : n === -1 ? 'Fue ayer' : `Fue hace ${-n} días`;
+}

@@ -38,7 +38,7 @@ function shareCard() {
 export function pWork() {
   if (rank() < 2) return `<h1>Zona de trabajo</h1>` + colabBanner() + lockCard('Professional', 'Trabaja en equipo: asigna tareas, chatea y comparte documentos');
   const tabs = ['Tareas', 'Chat', 'Documentos', 'Equipo'];
-  let h = `<h1>Zona de trabajo</h1><p class="meta" style="margin:0">Tu equipo, quién hace qué y cómo va cada tarea.</p>${colabBanner()}
+  let h = `<h1>Zona de trabajo</h1>${colabBanner()}
  <div class="team-strip">${S.TEAM.map(c => av(c.id, 1)).join('')}<button class="av big addav" data-wadd="1" aria-label="Añadir colaborador">+</button></div>
  <div class="seg">${tabs.map(t => `<button class="${t === S.wTab ? 'on' : ''}" data-wtab="${t}">${t}</button>`).join('')}</div>`;
   const all = [];
@@ -70,7 +70,7 @@ export function pWork() {
         dn = mine.filter(x => x.t[3]).length,
         cur_ = mine.filter(x => stOf(x.t) === 'En curso').length,
         lt = mine.filter(x => !x.t[3] && d(x.t[2]) < TODAY).length;
-      return `<div class="card mate"><div style="display:flex;gap:12px;align-items:center">${av(c.id, 1)}<div style="flex:1"><b style="font-family:"Cormorant Garamond",serif;font-size:19px">${esc(c.n)}</b><small class="meta" style="display:block">${esc(c.rol || 'Colaborador')}</small></div><button class="ed" data-wedit="${c.id}" aria-label="Editar">${ED}</button></div><p class="meta" style="margin:10px 0 6px;font-size:14px;overflow-wrap:anywhere">${esc(c.mail || 'Sin email')}</p>${invState(c)}<div class="bar"><i style="width:${mine.length ? Math.round(dn / mine.length * 100) : 0}%"></i></div><p style="margin:8px 0 0;font-size:14px">${mine.length} tareas · ${cur_} en curso · ${dn} hechas${lt ? ` · <b style="color:var(--terra)">${lt} vencidas</b>` : ''}</p><button class="btn ghost" style="margin-top:12px" data-wwho="${c.id}" data-wtab="Tareas">Ver sus tareas</button></div>`;
+      return `<div class="card mate"><div style="display:flex;gap:12px;align-items:center">${av(c.id, 1)}<div style="flex:1"><b style="font-family:var(--ft);font-size:19px">${esc(c.n)}</b><small class="meta" style="display:block">${esc(c.rol || 'Colaborador')}</small></div><button class="ed" data-wedit="${c.id}" aria-label="Editar">${ED}</button></div><p class="meta" style="margin:10px 0 6px;font-size:14px;overflow-wrap:anywhere">${esc(c.mail || 'Sin email')}</p>${invState(c)}<div class="bar"><i style="width:${mine.length ? Math.round(dn / mine.length * 100) : 0}%"></i></div><p style="margin:8px 0 0;font-size:14px">${mine.length} tareas · ${cur_} en curso · ${dn} hechas${lt ? ` · <b style="color:var(--terra)">${lt} vencidas</b>` : ''}</p><button class="btn ghost" style="margin-top:12px" data-wwho="${c.id}" data-wtab="Tareas">Ver sus tareas</button></div>`;
     }).join('')}
   <button class="card mate addmate" data-wadd="1"><b>+ Añadir colaborador</b><small class="meta">Nombre, rol y email. Le llegará la invitación por correo</small></button></div>${shareCard()}`;
   }
