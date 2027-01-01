@@ -26,13 +26,9 @@ const nav = p => `.drawer [data-page="${p}"]`, tab = t => `#main [data-tab="${t}
 const STEPS = [
   { view: { page: 'inicio' }, h: () => `Hola${first() ? ', ' + first() : ''}`, p: 'Te enseñamos Kmon con una boda de ejemplo. Al terminar, desaparece.' },
   { view: { page: 'inicio' }, at: nav('inicio'), h: 'Inicio', p: 'Lo urgente de todos tus eventos.' },
-  { view: { page: 'detalle', tab: 'Resumen' }, at: tab('Resumen'), h: 'Resumen', p: 'Lo que falta por cerrar.' },
-  { view: { page: 'detalle', tab: 'Checklist' }, at: tab('Checklist'), h: 'Checklist', p: 'Cada tarea, con su fecha.' },
-  { view: { page: 'detalle', tab: 'Invitados', gMode: 'lista' }, at: tab('Invitados'), h: 'Invitados', p: 'Quién viene y qué come.' },
-  { view: { page: 'detalle', tab: 'Invitados', gMode: 'inv' }, at: '#main [data-gmode="inv"]', h: 'Invitación', p: 'Envíala por WhatsApp. Responden sin registrarse.' },
+  { view: { page: 'detalle', tab: 'Checklist' }, at: '#main [data-edit="task:3"]', side: 'izquierda', h: 'El lápiz', p: 'Donde lo veas, puedes cambiar lo que quieras.' },
+  { view: { page: 'detalle', tab: 'Invitados', gMode: 'lista' }, at: tab('Invitados'), h: 'Invitados', p: 'Importa tu lista e invita por WhatsApp.' },
   { view: { page: 'detalle', tab: 'Presupuesto' }, at: tab('Presupuesto'), h: 'Presupuesto', p: 'Lo gastado y lo que falta por pagar.' },
-  { view: { page: 'detalle', tab: 'Temática' }, at: tab('Temática'), h: 'Temática', p: 'Fotos, planos e ideas. Desde el plan Individual.' },
-  { view: { page: 'detalle', tab: 'Documentos' }, at: tab('Documentos'), h: 'Documentos', p: 'Contratos y facturas, juntos.' },
   { view: { page: 'calendario', calMode: 'escrito' }, at: nav('calendario'), h: 'Calendario', p: 'Cada tarea, en su día.' },
   { view: { page: 'trabajo', wTab: 'Tareas' }, at: nav('trabajo'), h: 'Zona de trabajo', p: 'Reparte tareas con tu equipo. Desde el plan Professional.' },
   { view: { page: 'inicio' }, at: '#newBtn', h: () => mine() ? 'Eso es todo' : 'Te toca', p: () => mine() ? 'Vuelves a tus eventos.' : 'Crea aquí tu primer evento.' }
@@ -95,11 +91,15 @@ function go(k) {
   const btn = (a, t, c) => `<button type="button" class="${c}" data-tour-go="${a}">${t}</button>`;
   const acts = n === 0 ? btn('next', 'Empezar', 'btn terra') + btn('skip', 'Saltar', 'tour-x')
     : last ? (mine() ? btn('end', 'Terminar', 'btn terra') : btn('new', 'Crear evento', 'btn terra') + btn('end', 'Ahora no', 'tour-x'))
-      : btn('next', 'Siguiente', 'btn terra') + btn('skip', 'Saltar', 'tour-x') + `<span class="tour-n">${n}/${STEPS.length - 2}</span>`;
+      : btn('next', 'Siguiente', 'btn terra') + btn('skip', 'Saltar', 'tour-x');
   box.innerHTML = `<h2 id="tourH" tabindex="-1">${txt(s.h)}</h2><p>${txt(s.p)}</p><div class="tour-a">${acts}</div><i class="tour-p" aria-hidden="true"></i>`;
   // Las pestañas se dejan justo debajo del bocadillo, para que se vea el contenido que abren.
   const t = target();
-  window.scrollTo(0, t && t.closest('#main') ? t.getBoundingClientRect().top + window.scrollY - topBar() - box.offsetHeight - 34 : 0);
+  if (s.side) {
+    // El lápiz: se ve la pantalla desde arriba, salvo que quede fuera.
+    window.scrollTo(0, 0);
+    if (t && t.getBoundingClientRect().bottom > window.innerHeight - 120) t.scrollIntoView({ block: 'center' });
+  } else window.scrollTo(0, t && t.closest('#main') ? t.getBoundingClientRect().top + window.scrollY - topBar() - box.offsetHeight - 34 : 0);
   place();
   document.getElementById('tourH').focus({ preventScroll: true });
 }
@@ -116,7 +116,7 @@ function target() {
   return at && at.startsWith('.drawer') && seen(bg) ? bg : null;
 }
 
-// Coloca el marco sobre el botón y el bocadillo a su lado: a la derecha en el menú lateral, encima en las
+// Coloca el marco sobre el botón y el bocadillo a su lado: a la derecha en el menú lateral, a la izquierda en el lápiz, encima en las
 // pestañas y debajo en la barra de arriba.
 function place() {
   if (!S.tour) return;
@@ -128,12 +128,13 @@ function place() {
     return;
   }
   const r = t.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight,
-    side = t.closest('.drawer') ? 'derecha' : t.closest('#main') && r.top - bh - gap > topBar() ? 'arriba' : 'abajo';
+    side = STEPS[n].side || (t.closest('.drawer') ? 'derecha' : t.closest('#main') && r.top - bh - gap > topBar() ? 'arriba' : 'abajo'),
+    lado = side === 'derecha' || side === 'izquierda';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-  const x = side === 'derecha' ? r.right + gap : clamp(cx - bw / 2, 12, w - bw - 12),
-    y = side === 'derecha' ? clamp(cy - 34, 12, window.innerHeight - bh - 12) : side === 'arriba' ? r.top - bh - gap : r.bottom + gap;
+  const x = side === 'derecha' ? r.right + gap : side === 'izquierda' ? Math.max(12, r.left - bw - gap) : clamp(cx - bw / 2, 12, w - bw - 12),
+    y = lado ? clamp(cy - 34, 12, window.innerHeight - bh - 12) : side === 'arriba' ? r.top - bh - gap : r.bottom + gap;
   box.dataset.side = side;
-  box.style.cssText = `left:${x}px;top:${y}px;--p:${side === 'derecha' ? clamp(cy - y, 14, bh - 14) : clamp(cx - x, 16, bw - 16)}px`;
+  box.style.cssText = `left:${x}px;top:${y}px;--p:${lado ? clamp(cy - y, 14, bh - 14) : clamp(cx - x, 16, bw - 16)}px`;
   spot.style.cssText = `left:${r.left - 3}px;top:${r.top - 3}px;width:${r.width + 6}px;height:${r.height + 6}px`;
 }
 

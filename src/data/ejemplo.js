@@ -27,6 +27,7 @@ export const exampleEvent = () => ({
   budget: 26000,
   tema: 'Jardín romántico en tonos pastel',
   invTok: 'ejemplo',
+  need: ['Catering', 'Fotografía', 'Flores'], // pocos avisos, para que el resumen del ejemplo sea corto
   tasks: [
     ['Reservar la finca', 'Lugar', day(-120), 1, 'ej1', 'Hecha'],
     ['Cerrar el menú con el catering', 'Proveedores', day(-20), 1, 'ej2', 'Hecha'],
@@ -34,7 +35,7 @@ export const exampleEvent = () => ({
     ['Contratar la música', 'Proveedores', day(-4), 0, 'ej2', 'En curso'],
     ['Elegir las flores', 'Proveedores', day(3), 0, 'ej3', 'En curso'],
     ['Prueba de menú', 'Proveedores', day(8), 0, 'ej1', 'Pendiente'],
-    ['Reservar el autobús de invitados', 'Logística', day(12), 0, 'ej2', 'Pendiente'],
+    ['Reservar el autobús de invitados', 'Logística', day(25), 0, 'ej2', 'Pendiente'],
     ['Cerrar la lista de invitados', 'Invitados', day(34), 0, 'ej1', 'Pendiente'],
     ['Plano de mesas', 'Invitados', day(44), 0, 'ej3', 'Pendiente'],
     ['Pago final a proveedores', 'Presupuesto', day(57), 0, '', 'Pendiente']
