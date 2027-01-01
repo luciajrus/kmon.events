@@ -1,13 +1,15 @@
 // Ficha de un evento y sus pestañas: Resumen, Checklist, Invitados, Proveedores, Presupuesto, Cronograma, Temática y Documentos.
-import { CENA, DLI, ED, SH } from '../components/icons.js';
+import { DLI, ED, SH } from '../components/icons.js';
 import { av, invCard, lockCard, pill } from '../components/ui.js';
 import { AREAS, TODAY, TPL } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
 import { ensureInvTok } from '../services/invitaciones.js';
 import { signedIn } from '../services/account.js';
-import { analyse, cenaDe, cenan, defMsg, hasB, invLink, invTitle, rank, slugOf, stOf } from '../lib/domain.js';
+import { analyse, defMsg, hasB, invLink, invTitle, rank, slugOf, stOf } from '../lib/domain.js';
 import { d, days, esc, fdate, fmt, kb } from '../lib/format.js';
 import { S } from '../state/store.js';
+import { CENA } from '../components/icons.js';
+import { cenaDe, cenan } from '../lib/domain.js';
 
 export function pDetalle() {
   const e = EVENTS[S.cur],
