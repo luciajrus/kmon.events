@@ -1,15 +1,21 @@
 // Ficha de un evento y sus pestañas: Resumen, Checklist, Invitados, Proveedores, Presupuesto, Cronograma, Temática y Documentos.
 import { DLI, ED, SH } from '../components/icons.js';
 import { av, invCard, lockCard, missList } from '../components/ui.js';
-import { AREAS, TODAY, TPL } from '../config/constants.js';
+import { AREAS, TPL } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
 import { ensureInvTok } from '../services/invitaciones.js';
 import { signedIn } from '../services/account.js';
-import { analyse, defMsg, enLista, evCol, gastoDe, hasB, previstos, invLink, invTitle, rank, slugOf, stOf } from '../lib/domain.js';
-import { d, days, esc, fdate, fmt, kb, quedan } from '../lib/format.js';
+import { analyse, defMsg, enLista, evCol, gastoDe, hasB, previstos, invLink, invTitle, noHecha, pasado, rank, sinCerrar, slugOf, stOf, vencida } from '../lib/domain.js';
+import { d, esc, fdate, fmt, kb, quedan } from '../lib/format.js';
 import { S } from '../state/store.js';
 import { CENA } from '../components/icons.js';
 import { cenaDe, cenan } from '../lib/domain.js';
+
+// Resumen de un evento ya celebrado: lo que quedó pendiente, para cerrarlo, y los pagos que faltan.
+const cierre = (e, A) => `<h2>Por cerrar</h2>${A.cerrar.length ? `<ul class="pl cierre">${A.cerrar.map(k => {
+  const t = e.tasks[k];
+  return `<li><span>${esc(t[0])}</span><small>${esc(t[1])}</small><select class="asis" data-cierre="${k}" aria-label="Cerrar ${esc(t[0])}"><option value="">Sin cerrar</option><option>Hecha</option><option>No se hizo</option><option>Para después</option></select></li>`;
+}).join('')}</ul>${A.cerrar.length > 1 ? '<button class="linkbtn mas" type="button" data-cierretodo="1">Dar todas por hechas</button>' : ''}` : ''}${A.miss.length ? missList(A.miss) : ''}${A.cerrar.length + A.miss.length ? '' : '<p>No queda nada por cerrar.</p>'}`;
 
 export function pDetalle() {
   const e = EVENTS[S.cur],
@@ -17,9 +23,9 @@ export function pDetalle() {
   const tabs = ['Resumen', 'Checklist', 'Invitados', 'Proveedores', 'Presupuesto', 'Cronograma', 'Temática', 'Documentos'];
   const cuando = d(e.date).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   let h = `<div class="ph" style="--c:${evCol(e)}"><button class="back" data-page="eventos">‹ Todos los eventos</button>${e._shared ? `<p class="shared-band">Evento de <b>${esc(e._shared.quien)}</b>, compartido contigo. Los cambios que hagas los verá todo el equipo.</p>` : ''}<div class="phr"><div class="fecha" aria-hidden="true"><b>${d(e.date).getUTCDate()}</b><span>${d(e.date).toLocaleDateString('es-ES', { month: 'long', timeZone: 'UTC' })}<br>${d(e.date).getUTCFullYear()}</span></div><div class="info"><h1>${esc(e.name)}</h1><p>${cuando[0].toUpperCase() + cuando.slice(1)}${e.sched?.[0]?.[0] ? ', a las ' + esc(e.sched[0][0]) : ''}. ${esc(e.place || 'Lugar sin definir')}${/[.!?]$/.test(e.place || '') ? '' : '.'} ${previstos(e)}, ${enLista(e)} en la lista.</p>${e.tema ? `<p>Temática: ${esc(e.tema)}</p>` : ''}</div><div class="pq"><b>${quedan(e.date)}</b><div class="hacts"><button class="edbtn" data-export="1" aria-label="Exportar resumen">${DLI} Exportar</button><button class="edbtn" data-edit="event:0" aria-label="Editar evento">Editar</button></div></div></div>
- <nav class="tabs">${tabs.map(t => `<button class="${t === S.tab ? 'on' : ''}" data-tab="${t}">${t}${t === 'Resumen' && A.miss.length ? ' (' + A.miss.length + ')' : ''}</button>`).join('')}</nav></div>`;
+ <nav class="tabs">${tabs.map(t => `<button class="${t === S.tab ? 'on' : ''}" data-tab="${t}">${t}${t === 'Resumen' && A.miss.length + A.cerrar.length ? ' (' + (A.miss.length + A.cerrar.length) + ')' : ''}</button>`).join('')}</nav></div>`;
   if (S.tab === 'Resumen') {
-    h += `<div class="rs" style="--c:${evCol(e)}"><section><h2>Qué te falta</h2>${A.miss.length ? missList(A.miss) : '<p>No falta nada. Todo está al día.</p>'}</section>
+    h += `<div class="rs" style="--c:${evCol(e)}"><section>${pasado(e) ? cierre(e, A) : `<h2>Qué te falta</h2>${A.miss.length ? missList(A.miss) : '<p>No falta nada. Todo está al día.</p>'}`}</section>
   <section><h2>Por áreas</h2><div class="ars">${AREAS.map(a => {
       const [x, y] = A.score[a],
         n = Math.min(y, 12);
@@ -29,8 +35,7 @@ export function pDetalle() {
   }
   if (S.tab === 'Checklist') {
     h += `<section class="card"><h2>Checklist de ${esc(e.type.toLowerCase())}</h2><p class="meta" style="margin-top:-6px">Marca la casilla para tachar una tarea. Con ✎ cambias el texto, la fecha o la borras.</p>` + e.tasks.map((t, i) => {
-      const l = days(d(t[2]), TODAY);
-      const tag = t[3] ? '<span class="tag ok">Hecho</span>' : l < 0 ? '<span class="tag late">Vencida</span>' : `<span class="tag">${fdate(t[2])}</span>`;
+      const tag = noHecha(t) ? '<span class="tag">No se hizo</span>' : sinCerrar(e, t) ? '<span class="tag">Sin cerrar</span>' : t[3] ? '<span class="tag ok">Hecho</span>' : vencida(e, t) ? '<span class="tag late">Vencida</span>' : `<span class="tag">${fdate(t[2])}</span>`;
       return `<div class="row ${t[3] ? 'done' : ''}"><input type="checkbox" id="tk${i}" data-task="${i}" ${t[3] ? 'checked' : ''}><label class="t" for="tk${i}">${esc(t[0])} <small class="meta">· ${t[1]}${stOf(t) === 'En curso' ? ' · en curso' : ''}</small></label><span style="display:flex;gap:6px;align-items:center">${av(t[4])}${tag}</span><button class="ed" data-edit="task:${i}" aria-label="Editar tarea">${ED}</button></div>`;
     }).join('') + `<form class="add" id="addTask"><input id="tName" placeholder="Nueva tarea" required><select id="tArea">${AREAS.map(a => `<option>${a}</option>`).join('')}</select><input id="tDue" type="date" required value="${e.date}"><button class="btn">Añadir</button></form></section>`;
   }

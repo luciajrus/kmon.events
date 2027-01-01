@@ -32,7 +32,9 @@ export function pColabora() {
     if (eq.eventos.length) h += `<h3 class="colab-sub">Tus tareas</h3>`;
     eq.eventos.forEach(e => {
       h += `<div class="colab-ev"><h3>${esc(e.name)}</h3><small class="meta">${e.date ? fdate(e.date) : 'Fecha por definir'}${e.place ? ' · ' + esc(e.place) : ''}</small><ul class="colab-tasks">${e.tareas.slice().sort((a, b) => a.hecha - b.hecha || a.fecha.localeCompare(b.fecha)).map(t => {
-        const late = !t.hecha && t.fecha && d(t.fecha) < TODAY;
+        // Las de preparación de un evento ya celebrado no vencen: las cierra la organizadora.
+        const old = !t.hecha && e.date && d(e.date) < TODAY && t.fecha <= e.date,
+          late = !old && !t.hecha && t.fecha && d(t.fecha) < TODAY;
         return `<li class="${t.hecha ? 'done' : ''}"><span class="colab-t"><span class="colab-tt">${esc(t.t)}</span><small>${esc(t.area)}${t.fecha ? ' · ' + (late ? '<b class="late-txt">vencida (' + fdate(t.fecha) + ')</b>' : fdate(t.fecha)) : ''}</small></span><span class="tag ${t.hecha ? 'ok' : t.estado === 'En curso' ? '' : 'pend'}">${esc(t.estado)}</span></li>`;
       }).join('')}</ul></div>`;
     });

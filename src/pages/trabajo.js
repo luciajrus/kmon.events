@@ -1,9 +1,9 @@
 // Página Zona de trabajo: tablero de tareas, chat, documentos compartidos y equipo.
 import { ED } from '../components/icons.js';
 import { av, lockCard } from '../components/ui.js';
-import { COL, STS, TODAY } from '../config/constants.js';
+import { COL, STS } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
-import { evCol, rank, stOf, who } from '../lib/domain.js';
+import { evCol, rank, sinCerrar, stOf, vencida, who } from '../lib/domain.js';
 import { d, esc, fdate } from '../lib/format.js';
 import { S } from '../state/store.js';
 import { signedIn } from '../services/account.js';
@@ -59,17 +59,17 @@ export function pWork() {
         t,
         k
       }) => {
-        const late = !t[3] && d(t[2]) < TODAY;
-        return `<div class="tk ${late ? 'late' : ''}"><div class="tkh"><b>${esc(t[0])}</b>${av(t[4])}</div><small><i style="background:${evCol(e)}"></i>${esc(e.name)} · ${late ? 'vencida' : fdate(t[2])}</small><div class="tkf"><select data-wassign="${ei}-${k}" aria-label="Responsable"><option value="">Sin asignar</option>${S.TEAM.map(c => `<option value="${c.id}" ${c.id === t[4] ? 'selected' : ''}>${esc(c.n)}</option>`).join('')}</select><select data-wst="${ei}-${k}" aria-label="Estado">${STS.map(x => `<option ${x === st ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>`;
+        const late = vencida(e, t), old = sinCerrar(e, t);
+        return `<div class="tk ${late ? 'late' : ''}"><div class="tkh"><b>${esc(t[0])}</b>${av(t[4])}</div><small><i style="background:${evCol(e)}"></i>${esc(e.name)} · ${late ? 'vencida' : old ? 'sin cerrar' : fdate(t[2])}</small><div class="tkf"><select data-wassign="${ei}-${k}" aria-label="Responsable"><option value="">Sin asignar</option>${S.TEAM.map(c => `<option value="${c.id}" ${c.id === t[4] ? 'selected' : ''}>${esc(c.n)}</option>`).join('')}</select><select data-wst="${ei}-${k}" aria-label="Estado">${STS.map(x => `<option ${x === st ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>`;
       }).join('')}${st === 'Hecha' && col.length > 8 ? `<p class="meta">y ${col.length - 8} más</p>` : ''}</section>`;
     }).join('')}</div>`;
   }
   if (S.wTab === 'Equipo') {
     h += `<div class="evgrid" style="margin-top:0">${S.TEAM.map(c => {
       const mine = all.filter(x => x.t[4] === c.id),
-        dn = mine.filter(x => x.t[3]).length,
+        dn = mine.filter(x => stOf(x.t) === 'Hecha').length,
         cur_ = mine.filter(x => stOf(x.t) === 'En curso').length,
-        lt = mine.filter(x => !x.t[3] && d(x.t[2]) < TODAY).length;
+        lt = mine.filter(x => vencida(x.e, x.t)).length;
       return `<div class="card mate"><div style="display:flex;gap:12px;align-items:center">${av(c.id, 1)}<div style="flex:1"><b style="font-family:var(--ft);font-size:19px">${esc(c.n)}</b><small class="meta" style="display:block">${esc(c.rol || 'Colaborador')}</small></div><button class="ed" data-wedit="${c.id}" aria-label="Editar">${ED}</button></div><p class="meta" style="margin:10px 0 6px;font-size:14px;overflow-wrap:anywhere">${esc(c.mail || 'Sin email')}</p>${invState(c)}<div class="bar"><i style="width:${mine.length ? Math.round(dn / mine.length * 100) : 0}%"></i></div><p style="margin:8px 0 0;font-size:14px">${mine.length} tareas · ${cur_} en curso · ${dn} hechas${lt ? ` · <b style="color:var(--terra)">${lt} vencidas</b>` : ''}</p><button class="btn ghost" style="margin-top:12px" data-wwho="${c.id}" data-wtab="Tareas">Ver sus tareas</button></div>`;
     }).join('')}
   <button class="card mate addmate" data-wadd="1"><b>+ Añadir colaborador</b><small class="meta">Nombre, rol y email. Le llegará la invitación por correo</small></button></div>${shareCard()}`;

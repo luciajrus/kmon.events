@@ -16,6 +16,7 @@
 | Crear evento (formulario) | Plantilla por tipo (boda, corporativo, cumpleaños, conferencia, cena, comida, fiesta, bautizo, comunión, despedida, otro) con hora opcional, con tareas y fechas calculadas; preguntas de presupuesto y temática | `src/components/newEventDialog.js` Se llega con «Prefiero el formulario» |
 | Editar | Lápiz en evento, tareas, proveedores, invitados, cronograma y documentos; eliminar con doble confirmación | `src/components/editDialog.js` |
 | Qué te falta | Tareas vencidas o cercanas, proveedores imprescindibles sin contratar, invitados sin responder, presupuesto superado | `src/lib/domain.js` (analyse) |
+| Después del evento | Las tareas de preparación pendientes de un evento ya celebrado dejan de contar como atrasadas y salen "sin cerrar". En su Resumen se cierran con un desplegable (Hecha, No se hizo, Para después con otra fecha) o con "Dar todas por hechas", con Deshacer; también salen los pagos pendientes a proveedores contratados | `src/lib/domain.js` (sinCerrar, analyse), `src/pages/evento.js` (cierre) |
 | Checklist | Por evento y global, con filtros, responsable y estado | `src/pages/evento.js`, `src/pages/checklist.js` |
 | Calendario | Vista mensual Apilado y Detalles, semana y día; crear tareas (botón +) y moverlas de día arrastrándolas (ratón, o mantener pulsado en móvil) con Deshacer | `src/pages/calendario.js`, `src/app/gestures.js` |
 | Eliminar evento | Desde Eventos: mantener pulsada la tarjeta, clic derecho o botón ⋯; pide confirmación y permite Deshacer | `src/pages/eventos.js`, `src/app/gestures.js` |
