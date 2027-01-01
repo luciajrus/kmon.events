@@ -5,7 +5,7 @@ import { preview } from '../components/previewDialog.js';
 import { openShare, shareAct } from '../components/shareDialog.js';
 import { AREAS, PAL, TODAY } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
-import { PL, applyRsvp, defMsg, idOf, invLink, slugOf, who } from '../lib/domain.js';
+import { NO_HECHA, PL, analyse, applyRsvp, marcar, defMsg, idOf, invLink, slugOf, who } from '../lib/domain.js';
 import { sendRsvp } from '../services/invitaciones.js';
 import { openPhotoEditor } from '../components/photoEditor.js';
 import { fdate, fmt, iso, slugify } from '../lib/format.js';
@@ -55,7 +55,7 @@ export function init() {
     }
   });
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-winv],[data-evshare],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen],[data-gselon],[data-gselall],[data-gseldel],[data-gseloff],[data-cena],[data-cenaev]');
+    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-winv],[data-evshare],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen],[data-gselon],[data-gselall],[data-gseldel],[data-gseloff],[data-cena],[data-cenaev],[data-cierretodo]');
     if (b && b.dataset.newev) {
       document.getElementById('newBtn').click();
       return;
@@ -123,6 +123,20 @@ export function init() {
         S.calM = +v[3].slice(5, 7) - 1;
       }, null);
       document.querySelector('#edForm .btn').textContent = 'Crear tarea';
+      return;
+    }
+    if (b.dataset.cierretodo) {
+      // Evento ya celebrado: todas las tareas sin cerrar pasan a hechas, con Deshacer.
+      const T = analyse(EVENTS[S.cur]).cerrar.map(k => EVENTS[S.cur].tasks[k]),
+        st = T.map(t => t[5]);
+      T.forEach(t => (marcar(t, 1), t[5] = 'Hecha'));
+      save();
+      render();
+      toast(T.length + ' tareas hechas', () => {
+        T.forEach((t, i) => (t[3] = 0, t[5] = st[i]));
+        save();
+        render();
+      });
       return;
     }
     if (b.dataset.vpaid) {
@@ -574,15 +588,38 @@ export function init() {
     const e = EVENTS[S.cur],
       t = ev.target;
     if (t.dataset.task) {
-      e.tasks[+t.dataset.task][3] = t.checked ? 1 : 0;
+      marcar(e.tasks[+t.dataset.task], t.checked);
       save();
       render();
     }
     if (t.dataset.gtask) {
       const [a, k] = t.dataset.gtask.split('-').map(Number);
-      EVENTS[a].tasks[k][3] = t.checked ? 1 : 0;
+      marcar(EVENTS[a].tasks[k], t.checked);
       save();
       render();
+    }
+    if (t.dataset.cierre && t.value) {
+      const T = e.tasks[+t.dataset.cierre];
+      if (t.value === 'Para después') {
+        render(); // si se cancela, la tarea sigue sin cerrar
+        const x = new Date(TODAY);
+        x.setUTCDate(x.getUTCDate() + 7);
+        openEdit(T[0], [{ l: 'Nueva fecha', v: iso(x), t: 'date', req: 1 }], r => T[2] = r[0], null);
+        document.getElementById('ef0').min = iso(TODAY);
+        return;
+      }
+      const st = T[5];
+      T[3] = 1;
+      T[5] = t.value;
+      save();
+      render();
+      toast(`«${T[0]}»: ${t.value === NO_HECHA ? 'no se hizo' : 'hecha'}`, () => {
+        T[3] = 0;
+        T[5] = st;
+        save();
+        render();
+      });
+      return;
     }
     if (t.dataset.wassign) {
       const [a, k] = t.dataset.wassign.split('-').map(Number);

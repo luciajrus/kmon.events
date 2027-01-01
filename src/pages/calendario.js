@@ -1,7 +1,7 @@
 // Página Calendario: vistas Mes (Apilado o Detalles), Semana y Día.
 import { MES, TODAY } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
-import { evCol, items } from '../lib/domain.js';
+import { evCol, items, noHecha, previstos } from '../lib/domain.js';
 import { d, esc, iso } from '../lib/format.js';
 import { S } from '../state/store.js';
 
@@ -18,7 +18,7 @@ const sortIts = its => its.sort((a, b) => (b.kind === 'ev') - (a.kind === 'ev'))
 // Atributos para poder arrastrar una tarea a otro día (ver app/gestures.js).
 const dt = y => y.kind === 'ev' ? '' : ` data-task="${y.i}:${y.k}" data-tname="${esc(y.t)}" data-tcol="${y.c}"`;
 const chip = (y, drag) => y.kind === 'ev' ? `<span class="chipc ev" style="background:${y.c}">${esc(y.t)}</span>` : `<span class="chipc ${y.kind}"${drag ? dt(y) : ''} style="background:color-mix(in srgb,${y.c} 22%,transparent)">${esc(y.t)}</span>`;
-const sub = y => (y.kind === 'ev' ? 'Día del evento' : esc(y.ev)) + (y.kind === 'late' ? ' · vencida' : y.kind === 'done' ? ' · hecha' : '');
+const sub = y => (y.kind === 'ev' ? 'Día del evento' : esc(y.ev)) + (y.kind === 'late' ? ' · vencida' : y.kind === 'old' ? ' · sin cerrar' : y.kind === 'done' ? (noHecha(EVENTS[y.i].tasks[y.k]) ? ' · no se hizo' : ' · hecha') : '');
 const li = y => `<li data-ev="${y.i}"${dt(y)} style="cursor:pointer"><b style="color:${y.c}">${d(y.date).getDate()}<span>${MES[d(y.date).getMonth()].slice(0, 3)}</span></b><div>${y.kind === 'ev' ? '<strong>' + esc(y.t) + '</strong>' : esc(y.t)}<small class="meta" style="display:block;font-size:13px">${sub(y)}</small></div></li>`;
 const fullDay = s => `${DL[wd(s)]}, ${d(s).getUTCDate()} de ${MES[d(s).getUTCMonth()]}`;
 
@@ -56,7 +56,7 @@ function dayView(all) {
     evs = EVENTS.map((e, i) => ({ e, i })).filter(x => x.e.date === s);
   let h = '';
   evs.forEach(({ e, i }) => {
-    h += `<div class="dev" style="--c:${evCol(e)}" data-ev="${i}"><small>Día del evento</small><strong>${esc(e.name)}</strong><span class="meta">${esc(e.place || 'Lugar sin definir')} · ${e.guests} invitados</span>`;
+    h += `<div class="dev" style="--c:${evCol(e)}" data-ev="${i}"><small>Día del evento</small><strong>${esc(e.name)}</strong><span class="meta">${esc(e.place || 'Lugar sin definir')} · ${previstos(e)}</span>`;
     const sc = (e.sched || []).slice().sort((a, b) => a[0].localeCompare(b[0]));
     if (sc.length) h += `<ol class="dtl">${sc.map(x => `<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ol>`;
     h += `</div>`;

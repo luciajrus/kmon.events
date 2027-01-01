@@ -1,6 +1,6 @@
 // Exportar el resumen de un evento: PDF (a través de imprimir), compartir o copiar como texto.
 import { EVENTS } from '../data/seed.js';
-import { cenaDe, cenan, analyse, nameOf, prog, stOf } from '../lib/domain.js';
+import { cenaDe, cenan, analyse, nameOf, noHecha, previstos, prog, stOf } from '../lib/domain.js';
 import { d, esc, fdate, fmt } from '../lib/format.js';
 import { S } from '../state/store.js';
 
@@ -11,7 +11,9 @@ const paidOf = v => Math.min(+v[4] || 0, +v[3] || 0);
 const dueOf = v => Math.max(0, (+v[3] || 0) - (+v[4] || 0));
 
 function data(e) {
-  const A = analyse(e),
+  const A = analyse(e);
+  A.miss = [...A.cerrar.map(k => ({ hi: 0, t: e.tasks[k][0], s: e.tasks[k][1] + ' · sin cerrar' })), ...A.miss];
+  const
     active = e.vendors.filter(v => v[2] !== 'Descartado'),
     pend = e.tasks.filter(t => !t[3]).slice().sort((a, b) => a[2].localeCompare(b[2])),
     c = k => e.gl.filter(p => p.rsvp === k).length,
@@ -28,7 +30,7 @@ export function summaryText(e) {
   const L = [];
   L.push(`RESUMEN · ${e.name}`);
   L.push(`${e.type} · ${longDate(e.date)}`);
-  L.push(`${e.place || 'Lugar sin definir'} · ${e.guests} invitados previstos${e.tema ? ' · Temática: ' + e.tema : ''}`);
+  L.push(`${e.place || 'Lugar sin definir'} · ${previstos(e)}${e.tema ? ' · Temática: ' + e.tema : ''}`);
   L.push(`${p}% preparado · ${A.left >= 0 ? 'faltan ' + A.left + ' días' : 'ya celebrado'}`);
   L.push('');
   L.push('QUÉ FALTA');
@@ -60,8 +62,8 @@ export function summaryHTML(e) {
   const kpi = (b, s) => `<div><b>${b}</b><span>${s}</span></div>`;
   return `<header><div class="ps-brand">K·mon <i>events</i></div><small>Resumen del evento · ${esc(today)}</small></header>
  <h1>${esc(e.name)}</h1>
- <p class="ps-meta">${esc(e.type)} · ${esc(longDate(e.date))}<br>${esc(e.place || 'Lugar sin definir')} · ${e.guests} invitados previstos${e.tema ? ' · Temática: ' + esc(e.tema) : ''}</p>
- <div class="ps-kpis">${kpi(p + '%', 'preparado')}${kpi(A.left >= 0 ? A.left : '—', A.left >= 0 ? (A.left === 1 ? 'día para el evento' : 'días para el evento') : 'ya celebrado')}${kpi(e.tasks.filter(t => t[3]).length + '/' + e.tasks.length, 'tareas hechas')}${kpi(si, 'invitados confirmados')}</div>
+ <p class="ps-meta">${esc(e.type)} · ${esc(longDate(e.date))}<br>${esc(e.place || 'Lugar sin definir')} · ${previstos(e)}${e.tema ? ' · Temática: ' + esc(e.tema) : ''}</p>
+ <div class="ps-kpis">${kpi(p + '%', 'preparado')}${kpi(A.left >= 0 ? A.left : '—', A.left >= 0 ? (A.left === 1 ? 'día para el evento' : 'días para el evento') : 'ya celebrado')}${kpi(e.tasks.filter(t => t[3] && !noHecha(t)).length + '/' + e.tasks.filter(t => !noHecha(t)).length, 'tareas hechas')}${kpi(si, 'invitados confirmados')}</div>
  <section><h2>Qué falta</h2>${A.miss.length ? `<ul>${A.miss.map(m => `<li class="${m.hi ? 'hi' : ''}">${esc(m.t)} <small>${esc(m.s)}</small></li>`).join('')}</ul>` : '<p>No falta nada. Todo está al día.</p>'}</section>
  <section><h2>Presupuesto</h2><div class="ps-kpis sm">${e.budget > 0 ? kpi(fmt(e.budget), 'presupuesto') : ''}${kpi(fmt(A.spent), 'gastado')}${kpi(fmt(A.paid), 'pagado')}${kpi(fmt(A.spent - A.paid), 'falta por pagar')}</div>
  ${active.length ? `<table><thead><tr><th>Proveedor</th><th>Estado</th><th class="n">Importe</th><th class="n">Pagado</th><th class="n">Falta</th></tr></thead><tbody>${active.map(v => `<tr><td>${esc(v[0])}<small>${esc(v[1])}</small></td><td>${esc(v[2])}</td><td class="n">${fmt(v[3])}</td><td class="n">${fmt(paidOf(v))}</td><td class="n">${dueOf(v) ? fmt(dueOf(v)) : 'Pagado'}</td></tr>`).join('')}</tbody></table>` : '<p>Aún no hay proveedores.</p>'}</section>

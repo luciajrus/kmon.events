@@ -226,7 +226,7 @@ async function misEquipos(db, res, user) {
         area: str(t[1], 60),
         fecha: /^\d{4}-\d{2}-\d{2}$/.test(t[2] || '') ? t[2] : '',
         hecha: !!t[3],
-        estado: t[3] ? 'Hecha' : t[5] === 'En curso' ? 'En curso' : 'Pendiente'
+        estado: t[3] ? (t[5] === 'No se hizo' ? 'No se hizo' : 'Hecha') : t[5] === 'En curso' ? 'En curso' : 'Pendiente'
       }));
       if (tareas.length) eventos.push({ name: str(e.name, 200), date: /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') ? e.date : '', place: str(e.place, 300), tareas });
     });

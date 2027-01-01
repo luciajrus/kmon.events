@@ -9,7 +9,21 @@ export const evCol = e => PAL[Math.max(0, EVENTS.indexOf(e)) % PAL.length];
 
 export const hasB = e => e.hasBudget !== undefined ? e.hasBudget : e.budget > 0;
 
-export const stOf = t => t[3] ? 'Hecha' : t[5] === 'En curso' ? 'En curso' : 'Pendiente';
+// Después del evento: las tareas de preparación que quedaron pendientes no vencen, quedan "sin cerrar"
+// hasta que se marcan como hechas, como no hechas (hecha = 1 y estado NO_HECHA) o se pasan a otra fecha.
+export const NO_HECHA = 'No se hizo';
+export const noHecha = t => !!t[3] && t[5] === NO_HECHA;
+export const pasado = e => d(e.date) < TODAY;
+export const sinCerrar = (e, t) => !t[3] && pasado(e) && t[2] <= e.date;
+export const vencida = (e, t) => !t[3] && d(t[2]) < TODAY && !sinCerrar(e, t);
+
+// Marca o desmarca una tarea con su casilla.
+export function marcar(t, on) {
+  t[3] = on ? 1 : 0;
+  if (t[5] === NO_HECHA) t[5] = 'Pendiente';
+}
+
+export const stOf = t => noHecha(t) ? NO_HECHA : t[3] ? 'Hecha' : t[5] === 'En curso' ? 'En curso' : 'Pendiente';
 
 // Busca en mi equipo y, si no está, en el equipo de quien me comparte un evento (e._shared.team).
 export const who = id => id ? S.TEAM.find(c => c.id === id) || EVENTS.reduce((f, e) => f || (e._shared && e._shared.team.find(c => c.id === id)), null) || undefined : undefined;
@@ -37,13 +51,19 @@ export function storageUsed() {
   return n;
 }
 
+export const gastoDe = v => v[2] === 'Descartado' ? +v[4] || 0 : +v[3] || 0;
+
 export function analyse(e) {
   const miss = [],
     score = {};
   AREAS.forEach(a => score[a] = [0, 0]);
-  e.tasks.forEach(([t, a, due, done]) => {
+  const fin = pasado(e), cerrar = [];
+  e.tasks.forEach((T, k) => {
+    const [t, a, due, done] = T;
+    if (noHecha(T)) return;
+    if (sinCerrar(e, T)) cerrar.push(k);
     score[a][1]++;
-    if (done) score[a][0]++;else {
+    if (done) score[a][0]++;else if (!sinCerrar(e, T)) {
       const left = days(d(due), TODAY);
       if (left < 0) miss.push({
         hi: 1,
@@ -56,7 +76,7 @@ export function analyse(e) {
       });
     }
   });
-  const need = e.need || (TPL[e.type] || {
+  const need = fin ? [] : e.need || (TPL[e.type] || {
     v: []
   }).v;
   need.forEach(c => {
@@ -68,24 +88,32 @@ export function analyse(e) {
       s: v ? 'Hay presupuesto de ' + v[0] + ', sin contratar' : (e.need ? 'Hace falta para este evento' : 'Imprescindible para un evento de tipo ' + e.type.toLowerCase())
     });
   });
-  const pend = e.gl.filter(p => p.rsvp === 'Pendiente').length;
-  score.Invitados[1] += e.gl.length;
-  score.Invitados[0] += e.gl.length - pend;
+  const pend = fin ? 0 : e.gl.filter(p => p.rsvp === 'Pendiente').length;
+  if (!fin) score.Invitados[1] += e.gl.length;
+  if (!fin) score.Invitados[0] += e.gl.length - pend;
   if (pend) miss.push({
     hi: 0,
     t: pend + ' invitados sin confirmar asistencia',
     s: 'Invitados · envía recordatorio'
   });
-  const spent = e.vendors.reduce((s, v) => s + v[3], 0),
+  // De un proveedor descartado solo cuenta lo que ya se le haya pagado.
+  const spent = e.vendors.reduce((s, v) => s + gastoDe(v), 0),
     paid = e.vendors.reduce((s, v) => s + v[4], 0);
-  score.Presupuesto[1]++;
-  if (!(e.budget > 0) || spent <= e.budget) score.Presupuesto[0]++;else miss.push({
+  // Ya celebrado: de lo que no son tareas, solo queda pagar a los proveedores.
+  if (fin) e.vendors.forEach(v => {
+    const due = gastoDe(v) - (+v[4] || 0);
+    if (v[2] !== 'Contratado') return;
+    score.Presupuesto[1]++;
+    if (due <= 0) score.Presupuesto[0]++;else miss.push({ hi: 1, t: `Falta por pagar ${fmt(due)} a ${v[0]}`, s: 'Presupuesto' });
+  });
+  if (!fin) score.Presupuesto[1]++;
+  if (fin) ;else if (!(e.budget > 0) || spent <= e.budget) score.Presupuesto[0]++;else miss.push({
     hi: 1,
     t: 'Presupuesto superado en ' + fmt(spent - e.budget),
     s: 'Presupuesto · revisa partidas'
   });
-  score.Logística[1]++;
-  if (e.sched.length >= 3) score.Logística[0]++;else miss.push({
+  if (!fin) score.Logística[1]++;
+  if (fin) ;else if (e.sched.length >= 3) score.Logística[0]++;else miss.push({
     hi: 0,
     t: 'Cronograma del día sin completar',
     s: 'Logística'
@@ -93,6 +121,7 @@ export function analyse(e) {
   miss.sort((a, b) => b.hi - a.hi);
   return {
     miss,
+    cerrar,
     score,
     spent,
     paid,
@@ -128,7 +157,7 @@ export function items() {
     });
     e.tasks.forEach((t, k) => out.push({
       date: t[2],
-      kind: t[3] ? 'done' : d(t[2]) < TODAY ? 'late' : 'task',
+      kind: t[3] ? 'done' : sinCerrar(e, t) ? 'old' : vencida(e, t) ? 'late' : 'task',
       t: t[0],
       ev: e.name,
       i,
@@ -138,6 +167,10 @@ export function items() {
   });
   return out;
 }
+
+// Invitados previstos (e.guests, el número que se escribe al crear el evento) y personas que ya están en la lista, con sus acompañantes.
+export const previstos = e => e.guests > 0 ? `${e.guests} ${+e.guests === 1 ? 'invitado previsto' : 'invitados previstos'}` : 'Invitados sin definir';
+export const enLista = e => e.gl.reduce((n, g) => n + 1 + (g.rsvp !== 'No' ? +g.plus || 0 : 0), 0);
 
 // Cena: el evento dice si la incluye (e.cena) y, si es así, todos los que asisten se quedan salvo que se marque lo contrario (g.cena === 0).
 // Quien no se queda a cenar cuenta con sus acompañantes: o cenan todos o ninguno.

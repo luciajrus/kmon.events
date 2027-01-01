@@ -2,7 +2,7 @@
 import { render } from '../app/router.js';
 import { AREAS, STS, TPL } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
-import { cenaDe, hasB, idOf, nameOf, stOf, teamFor } from '../lib/domain.js';
+import { NO_HECHA, cenaDe, hasB, idOf, nameOf, noHecha, pasado, stOf, teamFor } from '../lib/domain.js';
 import { schedFrom } from '../lib/brief.js';
 import { esc } from '../lib/format.js';
 import { stepper } from './stepper.js';
@@ -104,13 +104,13 @@ export function edit(kind, i) {
     }, {
       l: 'Estado',
       v: stOf(t),
-      o: STS
+      o: pasado(e) || noHecha(t) ? [...STS, NO_HECHA] : STS
     }, {
       l: 'Responsable',
       v: nameOf(t[4]),
       o: ['Sin asignar', ...teamFor(e).map(c => c.n)]
     }], v => {
-      e.tasks[i] = [v[0], v[1], v[2], v[3] === 'Hecha' ? 1 : 0, idOf(v[4], e), v[3]];
+      e.tasks[i] = [v[0], v[1], v[2], v[3] === 'Hecha' || v[3] === NO_HECHA ? 1 : 0, idOf(v[4], e), v[3]];
     }, () => e.tasks.splice(i, 1));
   }
   if (kind === 'vendor') {

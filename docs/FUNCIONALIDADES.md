@@ -16,6 +16,7 @@
 | Crear evento (formulario) | Plantilla por tipo (boda, corporativo, cumpleaños, conferencia, cena, comida, fiesta, bautizo, comunión, despedida, otro) con hora opcional, con tareas y fechas calculadas; preguntas de presupuesto y temática | `src/components/newEventDialog.js` Se llega con «Prefiero el formulario» |
 | Editar | Lápiz en evento, tareas, proveedores, invitados, cronograma y documentos; eliminar con doble confirmación | `src/components/editDialog.js` |
 | Qué te falta | Tareas vencidas o cercanas, proveedores imprescindibles sin contratar, invitados sin responder, presupuesto superado | `src/lib/domain.js` (analyse) |
+| Después del evento | Las tareas de preparación pendientes de un evento ya celebrado dejan de contar como atrasadas y salen "sin cerrar". En su Resumen se cierran con un desplegable (Hecha, No se hizo, Para después con otra fecha) o con "Dar todas por hechas", con Deshacer; también salen los pagos pendientes a proveedores contratados | `src/lib/domain.js` (sinCerrar, analyse), `src/pages/evento.js` (cierre) |
 | Checklist | Por evento y global, con filtros, responsable y estado | `src/pages/evento.js`, `src/pages/checklist.js` |
 | Calendario | Vista mensual Apilado y Detalles, semana y día; crear tareas (botón +) y moverlas de día arrastrándolas (ratón, o mantener pulsado en móvil) con Deshacer | `src/pages/calendario.js`, `src/app/gestures.js` |
 | Eliminar evento | Desde Eventos: mantener pulsada la tarjeta, clic derecho o botón ⋯; pide confirmación y permite Deshacer | `src/pages/eventos.js`, `src/app/gestures.js` |
@@ -29,7 +30,7 @@
 | Sin invitados repetidos | Al importar y al responder por el enlace se busca si la persona ya está: mismo email, mismo teléfono (solo cifras, sin +34/0034) o mismo nombre y apellidos sin tildes ni mayúsculas. Email o teléfono solo cuentan si el nombre de pila encaja (una pareja que comparte teléfono no se junta). Si ya está, se actualiza en vez de duplicarla | `src/lib/domain.js` (findGuest, applyRsvp) |
 | Día del evento | Checklist de llegadas de los confirmados | `src/pages/evento.js` |
 | Proveedores | Alta, estado, importe, pagado; avisos de proveedores imprescindibles sin cubrir | `src/pages/evento.js` |
-| Presupuesto | Con o sin cantidad; gastado, porcentaje, lo que queda, pagado, pendiente, por invitado y desglose por categoría; pagos por proveedor (botón Pagado, apuntar pagos parciales y lo que falta por pagar) | `src/pages/evento.js` |
+| Presupuesto | Con o sin cantidad; gastado, porcentaje, lo que queda, pagado, pendiente, gastado por invitado (frente al previsto) y desglose por categoría; pagos por proveedor (botón Pagado, apuntar pagos parciales y lo que falta por pagar) | `src/pages/evento.js` |
 | Cronograma | Momentos del día ordenados por hora | `src/pages/evento.js` |
 | Temática | Texto de la temática y subida de imágenes y PDF (moodboards, planos) | `src/pages/evento.js`, `src/services/files.js` |
 | Documentos | Subida, categorías, importes, vista previa, descarga de un archivo, .zip con todo y listado .csv | `src/components/shareDialog.js` |

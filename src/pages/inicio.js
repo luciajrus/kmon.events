@@ -2,7 +2,7 @@
 import { timeline } from '../components/timeline.js';
 import { TODAY } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
-import { analyse, evCol, items } from '../lib/domain.js';
+import { analyse, evCol, items, pasado } from '../lib/domain.js';
 import { corto, esc } from '../lib/format.js';
 import { S } from '../state/store.js';
 import { colabBanner } from './colabora.js';
@@ -22,7 +22,11 @@ export function pInicio() {
     // Lo que falta y no es una tarea con fecha: proveedores sin contratar, invitados sin responder, presupuesto, cronograma.
     falta = [];
   EVENTS.forEach((e, i) => {
-    if (new Date(e.date) < TODAY) return;
+    if (pasado(e)) {
+      const n = analyse(e).cerrar.length;
+      if (n) falta.push({ t: n === 1 ? 'Cerrar 1 tarea' : `Cerrar ${n} tareas`, ev: e.name, i, hi: 2 }); // arriba: se quita con un toque
+      return;
+    }
     const tareas = new Set(e.tasks.map(t => t[0]));
     analyse(e).miss.forEach(m => tareas.has(m.t) || falta.push({ t: m.t, ev: e.name, i, hi: m.hi }));
   });
