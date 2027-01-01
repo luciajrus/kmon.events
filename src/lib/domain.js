@@ -212,6 +212,7 @@ export function applyRsvp(E, r) {
     menu: r.rsvp === 'Sí' ? r.menu || g.menu : g.menu,
     note: r.note || ''
   });
+  if (r.rsvp === 'Sí' && E.cena && r.cena != null) g.cena = r.cena ? 1 : 0;
   return g;
 }
 
