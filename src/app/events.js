@@ -55,7 +55,7 @@ export function init() {
     }
   });
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-winv],[data-evshare],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen],[data-gselon],[data-gselall],[data-gseldel],[data-gseloff]');
+    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-winv],[data-evshare],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen],[data-gselon],[data-gselall],[data-gseldel],[data-gseloff],[data-cena],[data-cenaev]');
     if (b && b.dataset.newev) {
       document.getElementById('newBtn').click();
       return;
@@ -452,6 +452,21 @@ export function init() {
           render();
         });
       });
+      return;
+    }
+    if (b.dataset.cenaev) {
+      // ¿El evento incluye cena? Lo marcado en cada invitado se conserva aunque se quite y se vuelva a poner.
+      EVENTS[S.cur].cena = +b.dataset.cenaev;
+      save();
+      renderKeepSearch();
+      return;
+    }
+    if (b.dataset.cena) {
+      const g = EVENTS[S.cur].gl[+b.dataset.cena];
+      g.cena = g.cena === 0 ? 1 : 0;
+      save();
+      renderKeepSearch();
+      document.querySelector('[data-cena="' + b.dataset.cena + '"]')?.focus({ preventScroll: true });
       return;
     }
     if (b.dataset.rsvpset) {

@@ -16,8 +16,11 @@ const FIELDS = [
   ['mail', 'Email', /^(e ?mail|correo|correo electronico|mail|email address)$/],
   ['menu', 'Menú o alergias', /^(menu|alergias?|intolerancias?|dieta|alergias e intolerancias|observaciones menu|menu o alergias|menu y notas)$/],
   ['plus', 'Acompañantes', /^(acompanantes?|n acompanantes|numero de acompanantes|acompanado|con acompanante|plus ?one|mas 1|mas uno|pareja|invitados extra|extras?|companions?)$/],
-  ['rsvp', 'Asistencia', /^(asistencia|asiste|confirmado|confirmacion|confirma|rsvp|respuesta|estado|viene)$/]
+  ['rsvp', 'Asistencia', /^(asistencia|asiste|confirmado|confirmacion|confirma|rsvp|respuesta|estado|viene)$/],
+  ['cena', 'Se queda a cenar', /^(cenan?|se queda a cenar|se quedan a cenar|cenara|dinner)$/]
 ];
+// La columna de la cena solo se ofrece si el evento la incluye.
+const fields = () => FIELDS.filter(([k]) => k !== 'cena' || EVENTS[ev].cena);
 
 // Acompañantes: un número ("2", "+1"), sí/no, o sus nombres ("Ana y Luis" son 2).
 export function plusOf(v) {
@@ -39,6 +42,12 @@ function rsvpOf(v) {
   return 'Pendiente';
 }
 
+// Cena: "No", "No cena", "No se queda"… → 0; otra cosa escrita → 1; vacío, sin dato.
+function cenaOf(v) {
+  const t = normName(v);
+  return !t ? undefined : /^(no?|0|false|falso|no cena|no se queda.*)$/.test(t) ? 0 : 1;
+}
+
 let dlg, ev = -1, file = '', rows = [], head = true, map = {}, rerender = () => {};
 
 const colName = i => {
@@ -52,7 +61,7 @@ function guessMap() {
   const m = {};
   first.forEach((c, i) => {
     const k = /^\+ ?1$/.test(String(c).trim()) ? 'mas 1' : normName(c);
-    const f = FIELDS.find(([key, , re]) => re.test(k) && m[key] == null);
+    const f = fields().find(([key, , re]) => re.test(k) && m[key] == null);
     if (f) m[f[0]] = i;
   });
   head = Object.keys(m).length > 0;
@@ -76,6 +85,7 @@ function records() {
     FIELDS.forEach(([k]) => g[k] = map[k] != null ? String(r[map[k]] || '').trim() : '');
     g.plus = plusOf(g.plus);
     g.rsvp = rsvpOf(g.rsvp);
+    g.cena = cenaOf(g.cena);
     return g;
   });
 }
@@ -136,10 +146,10 @@ function paint() {
   if (P.dupFile) lines.push(`<b>${P.dupFile}</b> ${P.dupFile === 1 ? 'fila repetida' : 'filas repetidas'} en el archivo: se juntan en una`);
   if (P.empty) lines.push(`<b>${P.empty}</b> ${P.empty === 1 ? 'fila sin nombre se omite' : 'filas sin nombre se omiten'}`);
   if (P.over) lines.push(`<b>${P.over}</b> no caben en tu plan ${esc(PL().n)} (hasta ${PL().guests} invitados por evento)`);
-  const prev = P.out.slice(0, 6).map(({ r, st }) => `<div class="gi-row"><div><b>${esc(r.n)} ${esc(r.a)}</b><small>${[r.tel, r.mail, r.plus ? '+' + r.plus + (r.plus === 1 ? ' acompañante' : ' acompañantes') : '', r.rsvp && r.rsvp !== 'Pendiente' ? (r.rsvp === 'Sí' ? 'Asiste' : 'No asiste') : '', r.menu].filter(Boolean).map(esc).join(' · ') || 'Sin contacto'}</small></div>${tagOf(st)}</div>`).join('');
+  const prev = P.out.slice(0, 6).map(({ r, st }) => `<div class="gi-row"><div><b>${esc(r.n)} ${esc(r.a)}</b><small>${[r.tel, r.mail, r.plus ? '+' + r.plus + (r.plus === 1 ? ' acompañante' : ' acompañantes') : '', r.rsvp && r.rsvp !== 'Pendiente' ? (r.rsvp === 'Sí' ? 'Asiste' : 'No asiste') : '', r.cena === 0 ? 'No cena' : '', r.menu].filter(Boolean).map(esc).join(' · ') || 'Sin contacto'}</small></div>${tagOf(st)}</div>`).join('');
   dlg.innerHTML = `<h2>Importar invitados</h2><p class="meta gi-sub">${esc(file)} · ${(head ? rows.length - 1 : rows.length)} filas</p>
   <label class="gi-chk"><input type="checkbox" id="gi_head"${head ? ' checked' : ''}> La primera fila tiene los títulos de las columnas</label>
-  <div class="gi-map">${FIELDS.map(([k, l]) => `<div>${sel(k, l)}</div>`).join('')}</div>
+  <div class="gi-map">${fields().map(([k, l]) => `<div>${sel(k, l)}</div>`).join('')}</div>
   <ul class="gi-sum">${lines.map(l => `<li>${l}</li>`).join('')}</ul>
   ${prev ? `<h3 class="gi-h">Primeras filas</h3><div class="gi-prev">${prev}</div>` : ''}
   ${map.n == null && map.a == null ? '<p class="brief-err">Elige al menos la columna del nombre.</p>' : ''}
@@ -158,8 +168,9 @@ function apply() {
     });
     if (!+g.plus && r.plus) g.plus = r.plus;
     if ((!g.rsvp || g.rsvp === 'Pendiente') && r.rsvp) g.rsvp = r.rsvp;
+    if (g.cena == null && r.cena != null) g.cena = r.cena;
   });
-  P.added.forEach(r => E.gl.push({ n: r.n || r.a, a: r.n ? r.a : '', tel: r.tel, mail: r.mail, rsvp: r.rsvp || 'Pendiente', plus: r.plus || 0, menu: r.menu, vino: 0 }));
+  P.added.forEach(r => E.gl.push({ n: r.n || r.a, a: r.n ? r.a : '', tel: r.tel, mail: r.mail, rsvp: r.rsvp || 'Pendiente', plus: r.plus || 0, menu: r.menu, vino: 0, ...(r.cena != null ? { cena: r.cena } : {}) }));
   save();
   dlg.close();
   rerender();

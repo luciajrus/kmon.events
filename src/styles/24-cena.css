@@ -1,0 +1,11 @@
+/* Cena: si el evento la incluye, cada invitado lleva un botón pequeño que cambia entre "Cena" y "No cena". */
+.cenaev{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 4px;font-size:15px}
+.cena{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:98px;min-height:36px;padding:6px 10px;border:1px dashed var(--line);border-radius:4px;background:none;color:var(--mut);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+.cena svg{flex:0 0 auto;opacity:.45}
+.cena.on{border:1px solid color-mix(in srgb,var(--olive) 55%,var(--line));background:color-mix(in srgb,var(--olive) 14%,var(--card));color:var(--ink)}
+.cena.on svg{color:var(--olive);opacity:1}
+.cena:hover{border-color:var(--olive)}
+.gl-r{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+.ci-r{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+@media(max-width:600px){.gl-r{grid-column:1;justify-content:flex-start}.ci-r{flex-direction:column;align-items:flex-end;gap:6px}}
+@media print{.printsum .ps-kpis.k5{grid-template-columns:repeat(5,1fr)}}

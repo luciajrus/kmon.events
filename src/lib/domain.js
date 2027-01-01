@@ -138,6 +138,17 @@ export function items() {
   return out;
 }
 
+// Cena: el evento dice si la incluye (e.cena) y, si es así, todos los que asisten se quedan salvo que se marque lo contrario (g.cena === 0).
+// Quien no se queda a cenar cuenta con sus acompañantes: o cenan todos o ninguno.
+export const cenaDe = g => g.cena !== 0;
+
+// Personas que se quedan a cenar: invitados (g), acompañantes (a) y total (t).
+export function cenan(e) {
+  const l = e.gl.filter(g => g.rsvp === 'Sí' && cenaDe(g)),
+    a = l.reduce((n, g) => n + (+g.plus || 0), 0);
+  return { g: l.length, a, t: l.length + a };
+}
+
 export const INV_BASE = location.origin + location.pathname;
 
 export const slugOf = e => e.slug || slugify(invTitle(e));
