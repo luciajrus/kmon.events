@@ -28,8 +28,9 @@ const TPL = {
   }
 };
 
-// Colores de evento: tierra con más intensidad, bien distintos entre sí (burdeos, musgo, oro viejo, petróleo, terracota, ciruela, azul noche, oliva).
-export const PAL = ['#8E2F3C', '#4E6B3A', '#C4892B', '#2F6670', '#B5532F', '#6E3A63', '#2E4A6B', '#8A8A3A'];
+// Colores de evento: una sola gama cálida que encaja con el beige, el chocolate y el burdeos de la marca
+// (vino, terracota, oliva, ciruela, caramelo, azul humo, rosa viejo, salvia; elegida por la dueña el 2027-01-02). Todos admiten texto blanco encima.
+export const PAL = ['#7A2E3A', '#AE5D3B', '#6B6A3C', '#6B4257', '#96693A', '#4F6472', '#A25F65', '#55695A'];
 
 export const STS = ['Pendiente', 'En curso', 'Hecha'];
 
