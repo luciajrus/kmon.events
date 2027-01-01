@@ -640,6 +640,25 @@ export function init() {
       save();
       render();
     }
+    if (t.id === 'invLugar') {
+      e.invLugar = +t.value;
+      save();
+      render();
+    }
+    if (t.dataset.invpide) {
+      e.invPide = { ...e.invPide, [t.dataset.invpide]: +t.value };
+      save();
+      render();
+      document.querySelector('[data-invpide="' + t.dataset.invpide + '"]')?.focus({ preventScroll: true });
+    }
+    if (t.id === 'invLim') {
+      // Mientras se escribe el año (0002, 0020…) todavía no es una fecha buena.
+      if (t.value && t.value < '2000') return;
+      if (t.value > e.date) toast('No puede ser después del evento');
+      e.invLim = t.value > e.date ? e.date : t.value;
+      save();
+      render();
+    }
     if (t.id === 'invTitle') {
       e.invTitle = t.value.trim();
       save();
@@ -717,15 +736,16 @@ export function init() {
     }
     if (f === 'rsvpForm') {
       ev.preventDefault();
+      const v = id => document.getElementById(id) ? val(id) : undefined; // lo que no se pide no está en el formulario
       const r = {
         rsvp: S.gv.yn,
         n: val('rN'),
         a: val('rA'),
-        tel: val('rT'),
-        mail: val('rM'),
-        plus: S.gv.yn === 'Sí' ? +document.getElementById('rP').value || 0 : 0,
-        menu: S.gv.yn === 'Sí' ? val('rD') : '',
-        note: val('rX')
+        tel: v('rT'),
+        mail: v('rM'),
+        plus: S.gv.yn === 'Sí' ? v('rP') && +v('rP') : 0,
+        menu: S.gv.yn === 'Sí' ? v('rD') : '',
+        note: v('rX')
       };
       if (S.guestRemote) {
         sendRsvp(r);

@@ -3,3 +3,6 @@
 .cierre .asis:hover{background:var(--soft)}
 .cierre .asis option{color:var(--ink);background:var(--card)}
 .cierre+.mas{margin-bottom:14px}
+/* Qué se enseña y qué se pide en la invitación: mismas filas, con una sola línea. */
+.cierre .uno{align-items:center;padding:4px 0}.cierre .uno .asis{grid-row:1}.cierre:has(.uno) .asis{width:128px}
+.inv-aviso{color:var(--terra);font-size:14px;margin:6px 0 0}

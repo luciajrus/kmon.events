@@ -2,6 +2,7 @@
 import { COL } from '../config/constants.js';
 import { evCol, PL, invTitle, who } from '../lib/domain.js';
 import { d, esc, ini } from '../lib/format.js';
+import { diaMes, limiteInv, lugarInv } from '../lib/invitacion.js';
 
 export const av = (id, big) => {
   const c = who(id);
@@ -19,7 +20,7 @@ export const invCard = e => `<div class="inv">${e.invImg ? `<img class="cover${e
   day: 'numeric',
   month: 'long',
   year: 'numeric'
-})}</p><p>${esc(e.place || 'Lugar por confirmar')}</p>${e.sched && e.sched[0] ? `<p class="meta">A partir de las ${esc(e.sched[0][0])}</p>` : ''}</div>`;
+})}</p><p>${esc(lugarInv(e) || 'Lugar por confirmar')}</p>${e.sched && e.sched[0] ? `<p class="meta">A partir de las ${esc(e.sched[0][0])}</p>` : ''}${limiteInv(e) ? `<p class="meta">Responde hasta el ${diaMes(limiteInv(e))}</p>` : ''}</div>`;
 
 
 // Lista de lo que falta (ver analyse): qué es, de qué área y cuánto hace que venció o cuánto queda.
