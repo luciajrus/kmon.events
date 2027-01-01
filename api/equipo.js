@@ -88,7 +88,7 @@ function mailHtml({ quien, empresa, nombre, rol, link }) {
 <p style="margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#796052">Invitación al equipo de trabajo</p>
 <h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:600;font-size:26px;line-height:1.25;color:#49352D">Hola${nombre ? ' ' + escHtml(nombre.split(' ')[0]) : ''}, ${de} te ha invitado a su equipo</h1>
 <p style="margin:0 0 14px;font-size:15px;line-height:1.6">Con K·mon events organizáis los eventos juntos: verás las tareas que te asignen, sus fechas y en qué evento son.${rol ? ` Tu papel en el equipo: <b>${escHtml(rol)}</b>.` : ''}</p>
-<p style="margin:24px 0"><a href="${escHtml(link)}" style="display:inline-block;background:#B08A63;color:#fff;text-decoration:none;padding:13px 26px;border-radius:4px;font-size:15px;font-weight:600">Unirme al equipo</a></p>
+<p style="margin:24px 0"><a href="${escHtml(link)}" style="display:inline-block;background:#6E2B35;color:#fff;text-decoration:none;padding:13px 26px;border-radius:4px;font-size:15px;font-weight:600">Unirme al equipo</a></p>
 <p style="margin:0 0 6px;font-size:13px;color:#796052;line-height:1.5">Si no tienes cuenta, la crearás en un minuto con este mismo correo. Si el botón no funciona, copia este enlace en el navegador:</p>
 <p style="margin:0;font-size:13px;word-break:break-all"><a href="${escHtml(link)}" style="color:#796052">${escHtml(link)}</a></p>
 </td></tr></table>

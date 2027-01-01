@@ -1,28 +1,29 @@
 // Ficha de un evento y sus pestañas: Resumen, Checklist, Invitados, Proveedores, Presupuesto, Cronograma, Temática y Documentos.
 import { DLI, ED, SH } from '../components/icons.js';
-import { av, invCard, lockCard, pill } from '../components/ui.js';
+import { av, invCard, lockCard, missList } from '../components/ui.js';
 import { AREAS, TODAY, TPL } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
 import { ensureInvTok } from '../services/invitaciones.js';
 import { signedIn } from '../services/account.js';
-import { analyse, defMsg, hasB, invLink, invTitle, rank, slugOf, stOf } from '../lib/domain.js';
-import { d, days, esc, fdate, fmt, kb } from '../lib/format.js';
+import { analyse, defMsg, evTone, hasB, invLink, invTitle, rank, slugOf, stOf } from '../lib/domain.js';
+import { d, days, esc, fdate, fmt, kb, quedan } from '../lib/format.js';
 import { S } from '../state/store.js';
 
 export function pDetalle() {
   const e = EVENTS[S.cur],
     A = analyse(e);
   const tabs = ['Resumen', 'Checklist', 'Invitados', 'Proveedores', 'Presupuesto', 'Cronograma', 'Temática', 'Documentos'];
-  let h = `<button class="back" data-page="eventos">‹ Todos los eventos</button>${e._shared ? `<div class="shared-band"><span>Evento de <b>${esc(e._shared.quien)}</b>, compartido contigo. Los cambios que hagas los verá todo el equipo.</span></div>` : ''}<div class="head"><div class="count"><b>${A.left}</b><span>${A.left === 1 ? 'día' : 'días'}</span></div><div class="info">${pill(e)}<h1 style="margin-top:6px">${esc(e.name)}</h1><div class="meta">${fdate(e.date)} · ${esc(e.place || 'Lugar sin definir')} · ${e.guests} invitados${e.tema ? ' · Temática: ' + esc(e.tema) : ''}</div></div><div class="hacts"><button class="edbtn" data-export="1" aria-label="Exportar resumen">${DLI}<span class="edt"> Exportar</span></button><button class="edbtn" data-edit="event:0" aria-label="Editar evento">${ED}<span class="edt"> Editar</span></button></div></div>
- <nav class="tabs">${tabs.map(t => `<button class="${t === S.tab ? 'on' : ''}" data-tab="${t}">${t}${t === 'Resumen' && A.miss.length ? ' (' + A.miss.length + ')' : ''}</button>`).join('')}</nav>`;
+  const cuando = d(e.date).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  let h = `<div class="ph" style="--c:${evTone(e)}"><button class="back" data-page="eventos">‹ Todos los eventos</button>${e._shared ? `<p class="shared-band">Evento de <b>${esc(e._shared.quien)}</b>, compartido contigo. Los cambios que hagas los verá todo el equipo.</p>` : ''}<div class="phr"><div class="fecha" aria-hidden="true"><b>${d(e.date).getUTCDate()}</b><span>${d(e.date).toLocaleDateString('es-ES', { month: 'long', timeZone: 'UTC' })}<br>${d(e.date).getUTCFullYear()}</span></div><div class="info"><h1>${esc(e.name)}</h1><p>${cuando[0].toUpperCase() + cuando.slice(1)}. ${esc(e.place || 'Lugar sin definir')}, ${e.guests} invitados.</p>${e.tema ? `<p>Temática: ${esc(e.tema)}</p>` : ''}</div><div class="pq"><b>${quedan(e.date)}</b><div class="hacts"><button class="edbtn" data-export="1" aria-label="Exportar resumen">${DLI} Exportar</button><button class="edbtn" data-edit="event:0" aria-label="Editar evento">Editar</button></div></div></div>
+ <nav class="tabs" data-tour="ficha">${tabs.map(t => `<button class="${t === S.tab ? 'on' : ''}" data-tab="${t}">${t}${t === 'Resumen' && A.miss.length ? ' (' + A.miss.length + ')' : ''}</button>`).join('')}</nav></div>`;
   if (S.tab === 'Resumen') {
-    h += `<div class="two" style="margin-top:0"><section class="card"><h2>Qué te falta</h2>${A.miss.length ? `<ul class="miss">${A.miss.map(m => `<li class="${m.hi ? 'hi' : ''}"><div>${esc(m.t)}<small>${esc(m.s)}</small></div></li>`).join('')}</ul>` : '<p>No falta nada. Todo está al día.</p>'}</section>
-  <section class="card"><h2>Preparación por área</h2>${AREAS.map(a => {
-      const [x, y] = A.score[a];
-      const p = y ? Math.round(x / y * 100) : 100;
-      return `<div class="area" data-go="${a}"><span>${a}</span><div class="bar"><i class="${p < 50 ? 'lo' : ''}" style="width:${p}%"></i></div><span class="pct">${p}%</span></div>`;
-    }).join('')}
-  <div class="kpis"><div class="kpi"><b>${fmt(A.spent)}</b><span>${e.budget > 0 ? 'gastado de ' + fmt(e.budget) : 'llevamos gastado'}</span></div><div class="kpi"><b>${fmt(A.spent - A.paid)}</b><span>pendiente de pagar</span></div><div class="kpi"><b>${e.tasks.filter(t => t[3]).length}/${e.tasks.length}</b><span>tareas hechas</span></div></div></section></div>`;
+    h += `<div class="rs" style="--c:${evTone(e)}"><section><h2>Qué te falta</h2>${A.miss.length ? missList(A.miss) : '<p>No falta nada. Todo está al día.</p>'}</section>
+  <section><h2>Por áreas</h2><div class="ars">${AREAS.map(a => {
+      const [x, y] = A.score[a],
+        n = Math.min(y, 12);
+      return `<button data-go="${a}"><span>${a}</span><em>${!y ? 'Nada pendiente' : x === y ? 'Al día' : x + ' de ' + y}</em>${y && x < y ? `<i aria-hidden="true">${[...Array(n)].map((_, k) => `<u${k < Math.round(x / y * n) ? ' class="x"' : ''}></u>`).join('')}</i>` : ''}</button>`;
+    }).join('')}</div>
+  <h2>Dinero</h2><dl class="cuentas">${e.budget > 0 ? `<div><dt>Presupuesto</dt><dd>${fmt(e.budget)}</dd></div>` : ''}<div><dt>Gastado</dt><dd>${fmt(A.spent)}</dd></div><div><dt>Pagado</dt><dd>${fmt(A.paid)}</dd></div><div class="tot"><dt>Falta por pagar</dt><dd>${fmt(A.spent - A.paid)}</dd></div></dl></section></div>`;
   }
   if (S.tab === 'Checklist') {
     h += `<section class="card"><h2>Checklist de ${esc(e.type.toLowerCase())}</h2><p class="meta" style="margin-top:-6px">Marca la casilla para tachar una tarea. Con ✎ cambias el texto, la fecha o la borras.</p>` + e.tasks.map((t, i) => {
@@ -118,7 +119,7 @@ export function pDetalle() {
         full = imp > 0 && due === 0,
         st = v[2] === 'Descartado' ? 'Descartado' : full ? 'Pagado' : pd > 0 ? 'Pagado en parte' : imp ? 'Sin pagar' : 'Sin importe';
       return `<div class="pay ${full ? 'full' : ''} ${v[2] === 'Descartado' ? 'off' : ''}"><div class="pay-i"><b>${esc(v[0])}</b><small>${esc(v[1])} · <span class="pst ${full ? 'ok' : pd > 0 ? 'part' : ''}">${st}</span></small></div><div class="pay-n"><div class="pay-bar"><i style="width:${imp ? Math.round(pd / imp * 100) : 0}%"></i></div><span>Pagado <b>${fmt(pd)}</b> de ${fmt(imp)}</span><span class="pay-due">${full ? 'Nada pendiente' : 'Falta por pagar <b>' + fmt(due) + '</b>'}</span></div><div class="pay-a">${imp && !full ? `<button class="edbtn" data-vpay="${i}">+ Pago</button>` : ''}${imp ? `<button class="paidbtn ${full ? 'on' : ''}" data-vpaid="${i}" aria-pressed="${full}">${full ? '✓ Pagado' : 'Pagado'}</button>` : ''}<button class="ed" data-edit="vendor:${i}" aria-label="Editar ${esc(v[0])}">${ED}</button></div></div>`;
-    }).join('')}</div>` : '<p class="meta">Añade proveedores con su importe en la pestaña Proveedores y aquí podrás apuntar los pagos.</p>'}<p class="meta" style="margin-bottom:0">Para indicar si hay presupuesto o cambiar la cantidad, pulsa el lápiz de arriba.</p></section>`;
+    }).join('')}</div>` : '<p class="meta">Añade proveedores con su importe en la pestaña Proveedores y aquí podrás apuntar los pagos.</p>'}<p class="meta" style="margin-bottom:0">Para indicar si hay presupuesto o cambiar la cantidad, pulsa Editar arriba.</p></section>`;
   }
   if (S.tab === 'Cronograma') {
     h += `<section class="card"><h2>Cronograma del día</h2><ul class="sched">${e.sched.map((s, i) => `<li style="grid-template-columns:72px minmax(0,1fr) auto"><b>${esc(s[0])}</b><span>${esc(s[1])}</span><button class="ed" data-edit="sched:${i}" aria-label="Editar">${ED}</button></li>`).join('')}</ul>

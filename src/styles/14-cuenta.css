@@ -1,10 +1,10 @@
 /* Mi cuenta: perfil, uso, planes, ajustes y prueba gratis. */
 .me{width:40px;height:40px;border-radius:50%;border:0;background:var(--pinkl);color:var(--ink);font-weight:700;cursor:pointer;margin-left:8px;flex:0 0 auto}.me:hover{box-shadow:0 0 0 2px var(--lav)}
-.planbadge{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;background:linear-gradient(120deg,var(--pinkl),var(--lavl));border-radius:4px;padding:14px 16px}.planbadge b{display:block;font-family:"Cormorant Garamond",serif;font-size:26px;line-height:1.1}
+.planbadge{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;background:linear-gradient(120deg,var(--pinkl),var(--lavl));border-radius:4px;padding:14px 16px}.planbadge b{display:block;font-family:var(--ft);font-size:26px;line-height:1.1}
 .meter{padding:10px 0;border-bottom:1px solid var(--line)}.meter:last-child{border-bottom:0}.mh{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:15px}.mh b{font-weight:600;text-align:right;flex:0 1 auto}
 .plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px;align-items:start}
 .plan{position:relative;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:22px 18px}.plan.hot{border:2px solid var(--lav);box-shadow:0 8px 24px color-mix(in srgb,var(--lav) 20%,transparent)}.plan.cur{background:color-mix(in srgb,var(--lavl) 50%,var(--card))}
-.plan h3{font-family:"Cormorant Garamond",serif;font-size:24px;margin:0}.pr{margin:6px 0}.pr b{font-family:"Cormorant Garamond",serif;font-size:34px}.pr span{color:var(--mut)}
+.plan h3{font-family:var(--ft);font-size:24px;margin:0}.pr{margin:6px 0}.pr b{font-family:var(--ft);font-size:34px}.pr span{color:var(--mut)}
 .plan .btn{width:100%;margin:6px 0 4px}.plan .btn[disabled]{opacity:.7;cursor:default}
 .plan ul{list-style:none;padding:0;margin:8px 0 0;font-size:14px}.plan li{padding:5px 0 5px 22px;position:relative;border-top:1px solid var(--line)}.plan li::before{content:"✓";position:absolute;left:2px;color:var(--olive);font-weight:700}
 .plan .nol li::before{content:"–";color:var(--mut)}.plan .nol li{color:var(--mut)}

@@ -28,8 +28,8 @@ const TPL = {
   }
 };
 
-// Colores de evento: tierra con más intensidad, bien distintos entre sí (burdeos, musgo, oro viejo, petróleo, terracota, ciruela, azul noche, oliva).
-export const PAL = ['#8E2F3C', '#4E6B3A', '#C4892B', '#2F6670', '#B5532F', '#6E3A63', '#2E4A6B', '#8A8A3A'];
+// Colores de evento: tonos apagados, bien distintos entre sí (burdeos, musgo, oro viejo, petróleo, terracota, ciruela, azul noche, oliva).
+export const PAL = ['#84404A', '#5F7148', '#B98C48', '#44707A', '#AD6547', '#704C68', '#465A76', '#8A8A4C'];
 
 export const STS = ['Pendiente', 'En curso', 'Hecha'];
 

@@ -17,7 +17,7 @@
 .colab-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .colab-head h2{margin:0;font-size:24px}.colab-head p{margin:2px 0 0;font-size:14px}
 .colab-ev{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
-.colab-ev h3{margin:0;font-family:"Cormorant Garamond",serif;font-size:19px}
+.colab-ev h3{margin:0;font-family:var(--ft);font-size:19px}
 .colab-tasks{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .colab-tasks li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px 12px}
 .colab-tasks li.done .colab-t{color:var(--mut)}.colab-tasks li.done .colab-tt{text-decoration:line-through}
@@ -33,4 +33,4 @@
 .shared-band b{color:var(--ink);font-weight:500}
 .tag.shtag{color:var(--lav)}
 .evc .tag.shtag{align-self:flex-start;margin-top:4px}
-.colab-sub{margin:22px 0 -6px;font-family:"Cormorant Garamond",serif;font-size:19px}
+.colab-sub{margin:22px 0 -6px;font-family:var(--ft);font-size:19px}

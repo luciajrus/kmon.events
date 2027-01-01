@@ -3,7 +3,7 @@ dialog.wide{max-width:680px}
 .brief h2{margin-bottom:4px}
 .brief-sub{margin:0 0 14px;font-size:15px}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.hoja{display:block;width:100%;min-height:300px;max-height:55vh;resize:vertical;padding:22px 24px;border:1px solid var(--line);border-radius:4px;background:var(--bg);background-image:linear-gradient(to bottom,transparent 31px,color-mix(in srgb,var(--line) 70%,transparent) 32px);background-size:100% 32px;background-attachment:local;background-position:0 22px;font:17px/32px Inter,system-ui,sans-serif;color:var(--ink)}
+.hoja{display:block;width:100%;min-height:300px;max-height:55vh;resize:vertical;padding:22px 24px;border:1px solid var(--line);border-radius:4px;background:var(--bg);background-image:linear-gradient(to bottom,transparent 31px,color-mix(in srgb,var(--line) 70%,transparent) 32px);background-size:100% 32px;background-attachment:local;background-position:0 22px;font:17px/32px var(--fb);color:var(--ink)}
 .hoja:focus{outline:none;border-color:var(--lav);box-shadow:0 0 0 3px var(--lavl)}
 .hoja::placeholder{color:var(--mut);opacity:.85}
 .brief-hint{font-size:13px;margin:8px 2px 0}
@@ -16,7 +16,7 @@ dialog.wide{max-width:680px}
 .rv-grid label{margin-top:10px}
 dialog select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:16px}
 .rv-grid small{display:block;font-size:12px;margin-top:3px}
-.rv-h{font-family:"Cormorant Garamond",serif;font-size:18px;margin:20px 0 4px}.rv-h .meta{font-family:Inter,sans-serif;font-size:14px;font-weight:400}
+.rv-h{font-family:var(--ft);font-size:18px;margin:20px 0 4px}.rv-h .meta{font-family:var(--fb);font-size:14px;font-weight:400}
 .rv-note{font-size:13px;margin:0 0 8px}
 .rv-tasks{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto;padding-right:2px}
 .rv-task{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
