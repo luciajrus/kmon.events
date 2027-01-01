@@ -55,7 +55,7 @@ export function init() {
     }
   });
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-rsvpset],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-winv],[data-evshare],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen],[data-gselon],[data-gselall],[data-gseldel],[data-gseloff],[data-cena],[data-cenaev],[data-rcena]');
+    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-winv],[data-evshare],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen],[data-gselon],[data-gselall],[data-gseldel],[data-gseloff],[data-cena],[data-cenaev],[data-rcena]');
     if (b && b.dataset.newev) {
       document.getElementById('newBtn').click();
       return;
@@ -469,12 +469,6 @@ export function init() {
       document.querySelector('[data-cena="' + b.dataset.cena + '"]')?.focus({ preventScroll: true });
       return;
     }
-    if (b.dataset.rsvpset) {
-      const [i, v] = b.dataset.rsvpset.split(':');
-      const g = EVENTS[S.cur].gl[+i];
-      g.rsvp = v;
-      save();
-    }
     if (b.dataset.guestview) {
       S.guestEv = +b.dataset.guestview;
       S.gv = {
@@ -635,6 +629,14 @@ export function init() {
         t.value = '';
         openPhotoEditor(ei, u, render); // al subirla, se abre el editor para encuadrarla
       });
+    }
+    if (t.dataset.rsvpsel) {
+      const i = t.dataset.rsvpsel;
+      e.gl[+i].rsvp = t.value;
+      save();
+      renderKeepSearch();
+      document.querySelector('[data-rsvpsel="' + i + '"]')?.focus({ preventScroll: true });
+      return;
     }
     if (t.dataset.gpick && S.gSel) {
       S.gSel.set[t.checked ? 'add' : 'delete'](+t.dataset.gpick);
