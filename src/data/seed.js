@@ -140,6 +140,7 @@ export const EVENTS = [{
   date: '2026-12-13',
   place: 'Restaurante La Terraza',
   guests: 40,
+  cena: 1,
   budget: 3000,
   tasks: [['Elegir y reservar lugar', 'Lugar', '2026-10-29', 1], ['Enviar invitaciones', 'Comunicación', '2026-11-22', 1], ['Encargar tarta', 'Proveedores', '2026-12-03', 0], ['Decoración', 'Logística', '2026-12-06', 0], ['Confirmar asistencia', 'Invitados', '2026-12-08', 0]],
   vendors: [['La Terraza', 'Lugar', 'Contratado', 2200, 500], ['Pastelería Dulce', 'Tarta', 'Contratado', 120, 0]],

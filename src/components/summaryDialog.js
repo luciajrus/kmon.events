@@ -1,6 +1,6 @@
 // Exportar el resumen de un evento: PDF (a través de imprimir), compartir o copiar como texto.
 import { EVENTS } from '../data/seed.js';
-import { analyse, nameOf, prog, stOf } from '../lib/domain.js';
+import { cenaDe, cenan, analyse, nameOf, prog, stOf } from '../lib/domain.js';
 import { d, esc, fdate, fmt } from '../lib/format.js';
 import { S } from '../state/store.js';
 
@@ -19,6 +19,9 @@ function data(e) {
     sched = (e.sched || []).slice().sort((a, b) => a[0].localeCompare(b[0]));
   return { A, active, pend, si: c('Sí'), no: c('No'), pe: c('Pendiente'), menus, sched, p: prog(e) };
 }
+
+// Quienes asisten pero no se quedan a cenar.
+const noCenan = e => e.gl.filter(g => g.rsvp === 'Sí' && !cenaDe(g)).map(g => (g.n + ' ' + g.a).trim());
 
 export function summaryText(e) {
   const { A, active, pend, si, no, pe, menus, sched, p } = data(e);
@@ -41,6 +44,7 @@ export function summaryText(e) {
   L.push('');
   L.push('INVITADOS');
   L.push(`Asisten: ${si} · No asisten: ${no} · No contestan: ${pe}`);
+  if (e.cena) L.push(`Se quedan a cenar: ${cenan(e).t} personas${noCenan(e).length ? ' · No cenan: ' + noCenan(e).join(', ') : ''}`);
   menus.forEach(g => L.push(`- ${g.n} ${g.a}: ${g.menu}`));
   if (sched.length) {
     L.push('');
@@ -62,7 +66,7 @@ export function summaryHTML(e) {
  <section><h2>Presupuesto</h2><div class="ps-kpis sm">${e.budget > 0 ? kpi(fmt(e.budget), 'presupuesto') : ''}${kpi(fmt(A.spent), 'gastado')}${kpi(fmt(A.paid), 'pagado')}${kpi(fmt(A.spent - A.paid), 'falta por pagar')}</div>
  ${active.length ? `<table><thead><tr><th>Proveedor</th><th>Estado</th><th class="n">Importe</th><th class="n">Pagado</th><th class="n">Falta</th></tr></thead><tbody>${active.map(v => `<tr><td>${esc(v[0])}<small>${esc(v[1])}</small></td><td>${esc(v[2])}</td><td class="n">${fmt(v[3])}</td><td class="n">${fmt(paidOf(v))}</td><td class="n">${dueOf(v) ? fmt(dueOf(v)) : 'Pagado'}</td></tr>`).join('')}</tbody></table>` : '<p>Aún no hay proveedores.</p>'}</section>
  <section><h2>Tareas pendientes <small>${pend.length} de ${e.tasks.length}</small></h2>${pend.length ? `<table><tbody>${pend.map(t => `<tr><td class="d">${esc(fdate(t[2]))}</td><td>${esc(t[0])}<small>${esc(t[1])}${stOf(t) === 'En curso' ? ' · en curso' : ''}${t[4] ? ' · ' + esc(nameOf(t[4])) : ''}</small></td></tr>`).join('')}</tbody></table>` : '<p>Todas las tareas están hechas.</p>'}</section>
- <section><h2>Invitados</h2><p>Asisten <b>${si}</b> · No asisten <b>${no}</b> · No contestan <b>${pe}</b></p>${menus.length ? `<h3>Menús y alergias</h3><ul>${menus.map(g => `<li>${esc(g.n)} ${esc(g.a)} <small>${esc(g.menu)}</small></li>`).join('')}</ul>` : ''}</section>
+ <section><h2>Invitados</h2><p>Asisten <b>${si}</b> · No asisten <b>${no}</b> · No contestan <b>${pe}</b></p>${e.cena ? `<p>Se quedan a cenar <b>${cenan(e).t}</b> personas, con acompañantes${noCenan(e).length ? ' · No cenan: ' + noCenan(e).map(esc).join(', ') : ''}</p>` : ''}${menus.length ? `<h3>Menús y alergias</h3><ul>${menus.map(g => `<li>${esc(g.n)} ${esc(g.a)} <small>${esc(g.menu)}</small></li>`).join('')}</ul>` : ''}</section>
  ${sched.length ? `<section><h2>Cronograma del día</h2><table><tbody>${sched.map(x => `<tr><td class="d">${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}</tbody></table></section>` : ''}`;
 }
 
