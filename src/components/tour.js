@@ -56,6 +56,11 @@ const txt = x => typeof x === 'function' ? x() : x;
 // Cuenta nueva: todavía no ha guardado eventos ni ha visto el recorrido.
 export const shouldTour = () => signedIn() && storage.getItem(SEEN) === null && storage.getItem('ev-proto3') === null;
 
+// Botón «Ver el recorrido» de Mi cuenta.
+document.addEventListener('click', ev => {
+  if (ev.target.closest('[data-tourstart]')) startTour();
+});
+
 export function startTour() {
   if (S.tour) return;
   const keep = {};

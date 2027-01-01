@@ -20,7 +20,6 @@ import { confirmDlg } from '../components/confirmDialog.js';
 import { openExport } from '../components/summaryDialog.js';
 import { openImport } from '../components/importDialog.js';
 import { openGuestExport } from '../components/guestExport.js';
-import { startTour } from '../components/tour.js';
 import { closeCardMenu, openCardMenu, toast } from './gestures.js';
 
 export const val = id => document.getElementById(id).value.trim();
@@ -56,16 +55,12 @@ export function init() {
     }
   });
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-winv],[data-evshare],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen],[data-gselon],[data-gselall],[data-gseldel],[data-gseloff],[data-cena],[data-cenaev],[data-rcena],[data-tourstart]');
+    const b = ev.target.closest('[data-page],[data-ev],[data-tab],[data-go],[data-filter],[data-cal],[data-day],[data-cview],[data-scroll],[data-mode],[data-ckf],[data-cke],[data-edit],[data-prev],[data-gmode],[data-docf],[data-guestview],[data-backapp],[data-yn],[data-copy],[data-nocover],[data-phedit],[data-share],[data-sact],[data-wtab],[data-wwho],[data-wch],[data-wadd],[data-wedit],[data-winv],[data-evshare],[data-wshare],[data-plan],[data-uedit],[data-scrollplans],[data-acct],[data-trial],[data-udel],[data-logout],[data-newev],[data-export],[data-evmore],[data-evdel],[data-caladd],[data-vpay],[data-vpaid],[data-gxopen],[data-gselon],[data-gselall],[data-gseldel],[data-gseloff],[data-cena],[data-cenaev]');
     if (b && b.dataset.newev) {
       document.getElementById('newBtn').click();
       return;
     }
     if (!b) return;
-    if (b.dataset.tourstart) {
-      startTour();
-      return;
-    }
     if (b.dataset.export) {
       openExport();
       return;
@@ -491,15 +486,6 @@ export function init() {
         history.replaceState(null, '', location.pathname + location.search);
       } catch (x) {}
     }
-    if (b.dataset.rcena) {
-      // Sin volver a pintar, para no perder lo que el invitado ya ha escrito.
-      S.gv.cena = +b.dataset.rcena;
-      b.parentNode.querySelectorAll('button').forEach(x => {
-        x.classList.toggle('on', x === b);
-        x.setAttribute('aria-pressed', x === b);
-      });
-      return;
-    }
     if (b.dataset.yn) {
       const keep = ['rN', 'rA', 'rT', 'rM'].map(id => document.getElementById(id)?.value || '');
       S.gv.yn = b.dataset.yn;
@@ -702,7 +688,6 @@ export function init() {
         mail: val('rM'),
         plus: S.gv.yn === 'Sí' ? +document.getElementById('rP').value || 0 : 0,
         menu: S.gv.yn === 'Sí' ? val('rD') : '',
-        ...(document.querySelector('[data-rcena]') ? { cena: S.gv.cena === 0 ? 0 : 1 } : {}),
         note: val('rX')
       };
       if (S.guestRemote) {

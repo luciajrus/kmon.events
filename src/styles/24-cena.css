@@ -11,6 +11,5 @@
 .gl .asis option{color:var(--ink);background:var(--card);font-weight:400}
 .gl-r{display:flex;align-items:center;justify-content:flex-end;gap:4px}
 .ci-r{display:flex;align-items:center;justify-content:flex-end;gap:10px}
-.big2.rcena{margin-top:0}.big2.rcena button{padding:11px;font-size:15px}
 @media(max-width:600px){.gl .asis{width:auto;field-sizing:content}.gl-r{grid-column:1;grid-row:2;justify-content:flex-start;margin:-6px 0 0 -8px}.gl:has(.gl-r) .ed{grid-column:2;grid-row:1/3}.ci-r{flex-direction:column;align-items:flex-end;gap:2px}.ci-r .cena{min-width:0;padding-right:0}}
 @media print{.printsum .ps-kpis.k5{grid-template-columns:repeat(5,1fr)}}
