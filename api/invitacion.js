@@ -50,7 +50,6 @@ function publicView(e) {
     invTitle: str(e.invTitle, 200),
     date: /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') ? e.date : '',
     place: str(e.place, 300),
-    cena: e.cena ? 1 : 0,
     start: Array.isArray(e.sched) && Array.isArray(e.sched[0]) ? str(e.sched[0][0], 20) : '',
     invMsg: str(e.invMsg, 2000),
     invImg: img,
@@ -92,7 +91,6 @@ export default async function handler(req, res) {
       mail: str(body.mail, 160),
       plus: rsvp === 'Sí' ? Math.max(0, Math.min(10, parseInt(body.plus, 10) || 0)) : 0,
       menu: rsvp === 'Sí' ? str(body.menu, 300) : '',
-      ...(rsvp === 'Sí' && found.ev.cena && (body.cena === 0 || body.cena === 1) ? { cena: body.cena } : {}),
       note: str(body.note, 1000),
       ts: new Date().toISOString()
     };
