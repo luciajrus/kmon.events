@@ -44,7 +44,7 @@ async function register(tokens) {
 // Da su código al evento si aún no lo tiene (solo con cuenta) y lo registra.
 export function ensureInvTok(e) {
   // Los eventos que me comparten ya tienen el código de quien los organiza: no se registran en mi cuenta.
-  if (!signedIn() || !e || e._shared) return;
+  if (!signedIn() || !e || e._shared || S.tour) return;
   if (!e.invTok) {
     e.invTok = newToken();
     save();
@@ -55,11 +55,12 @@ export function ensureInvTok(e) {
 // Trae las respuestas nuevas, las pasa a la lista de invitados y las borra de la bandeja.
 let pulling = false;
 export async function pullResponses() {
-  if (!signedIn() || pulling) return;
+  if (!signedIn() || pulling || S.tour) return;
   pulling = true;
   try {
     const { data, error } = await supabase.from('respuestas_invitacion').select('id, token, datos').order('id').limit(200);
-    if (error || !data || !data.length) return;
+    // Durante el recorrido no están los eventos reales: las respuestas se quedan en la bandeja para después.
+    if (error || !data || !data.length || S.tour) return;
     data.forEach(r => {
       const E = EVENTS.find(e => e.invTok === r.token);
       if (E && r.datos && (r.datos.rsvp === 'Sí' || r.datos.rsvp === 'No')) applyRsvp(E, r.datos);

@@ -23,7 +23,8 @@ export const idOf = (n, e) => teamFor(e).find(c => c.n === n)?.id || '';
 
 export const PL = () => PLANS.find(x => x.k === S.USER.plan) || PLANS[2];
 
-export const rank = () => PLANS.indexOf(PL());
+// El recorrido de bienvenida enseña todas las zonas, aunque el plan no las incluya.
+export const rank = () => S.tour ? PLANS.length - 1 : PLANS.indexOf(PL());
 
 export const activeEv = () => EVENTS.filter(e => !e._shared && d(e.date) >= TODAY).length;
 

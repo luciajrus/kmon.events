@@ -23,7 +23,11 @@ export function norm(e) {
   return e;
 }
 
+// Durante el recorrido de bienvenida lo que hay en pantalla es un ejemplo: no se guarda nada y queda apuntado para después.
+const onTour = k => S.tour && S.tour.pend.add(k);
+
 export const saveTeam = () => {
+  if (onTour('team')) return;
   try {
     storage.setItem('ev-team', JSON.stringify({
       team: S.TEAM,
@@ -36,12 +40,14 @@ export const saveTeam = () => {
 };
 
 export const saveUser = () => {
+  if (onTour('user')) return;
   try {
     storage.setItem('ev-user', JSON.stringify(S.USER));
   } catch (x) {}
 };
 
 export const save = () => {
+  if (onTour('events')) return;
   try {
     // Los eventos que otras personas comparten conmigo no se guardan en mis datos (services/compartir.js).
     storage.setItem('ev-proto3', JSON.stringify(EVENTS.filter(e => !e._shared)));

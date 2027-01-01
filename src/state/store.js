@@ -87,4 +87,6 @@ export const S = {
   delArm: 0,
   pDel: null,
   shareSel: null,
+  // Recorrido de bienvenida en marcha: guarda aparte los datos reales mientras se enseña el ejemplo (components/tour.js).
+  tour: null,
 };

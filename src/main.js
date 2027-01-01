@@ -29,6 +29,7 @@ import { GUEST_PATH, loadGuest, startOrganizer } from './services/invitaciones.j
 import { acceptPending, loadMyTeams, readInvite, rememberInvite, startTeam, TEAM_PATH } from './services/equipo.js';
 import { pull as pullShared, startSharing } from './services/compartir.js';
 import { save } from './services/persistence.js';
+import { shouldTour, startTour } from './components/tour.js';
 
 let started = false;
 
@@ -72,6 +73,13 @@ function startApp() {
   render();
 }
 
+// Cuenta recién creada: recorrido por la web con un evento de ejemplo.
+function welcome(msg) {
+  if (!shouldTour()) return;
+  if (msg) S.flash = msg; // se vuelve a enseñar al terminar el recorrido
+  startTour();
+}
+
 async function enter(session) {
   showAuth('cargando');
   try {
@@ -83,9 +91,10 @@ async function enter(session) {
   hideAuth();
   startApp();
   // Invitación al equipo de trabajo pendiente (abierta desde /equipo/<código>): se acepta al entrar.
-  const r = await acceptPending();
+  const r = await acceptPending(),
+    msg = r ? r.ok ? 'Ya formas parte del equipo de ' + r.quien + '.' : r.error : '';
   if (r) {
-    S.flash = r.ok ? 'Ya formas parte del equipo de ' + r.quien + '.' : r.error;
+    S.flash = msg;
     S.page = 'colabora';
     if (r.ok) {
       await loadMyTeams(render);
@@ -93,6 +102,7 @@ async function enter(session) {
     }
     render();
   }
+  welcome(msg);
 }
 
 // Enlace de invitación (/i/<código>/...): se abre directamente, sin registro ni inicio de sesión.
