@@ -5,7 +5,7 @@ import { AREAS, TODAY, TPL } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
 import { ensureInvTok } from '../services/invitaciones.js';
 import { signedIn } from '../services/account.js';
-import { analyse, defMsg, evTone, hasB, invLink, invTitle, rank, slugOf, stOf } from '../lib/domain.js';
+import { analyse, defMsg, evCol, hasB, invLink, invTitle, rank, slugOf, stOf } from '../lib/domain.js';
 import { d, days, esc, fdate, fmt, kb, quedan } from '../lib/format.js';
 import { S } from '../state/store.js';
 
@@ -14,10 +14,10 @@ export function pDetalle() {
     A = analyse(e);
   const tabs = ['Resumen', 'Checklist', 'Invitados', 'Proveedores', 'Presupuesto', 'Cronograma', 'Temática', 'Documentos'];
   const cuando = d(e.date).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  let h = `<div class="ph" style="--c:${evTone(e)}"><button class="back" data-page="eventos">‹ Todos los eventos</button>${e._shared ? `<p class="shared-band">Evento de <b>${esc(e._shared.quien)}</b>, compartido contigo. Los cambios que hagas los verá todo el equipo.</p>` : ''}<div class="phr"><div class="fecha" aria-hidden="true"><b>${d(e.date).getUTCDate()}</b><span>${d(e.date).toLocaleDateString('es-ES', { month: 'long', timeZone: 'UTC' })}<br>${d(e.date).getUTCFullYear()}</span></div><div class="info"><h1>${esc(e.name)}</h1><p>${cuando[0].toUpperCase() + cuando.slice(1)}. ${esc(e.place || 'Lugar sin definir')}, ${e.guests} invitados.</p>${e.tema ? `<p>Temática: ${esc(e.tema)}</p>` : ''}</div><div class="pq"><b>${quedan(e.date)}</b><div class="hacts"><button class="edbtn" data-export="1" aria-label="Exportar resumen">${DLI} Exportar</button><button class="edbtn" data-edit="event:0" aria-label="Editar evento">Editar</button></div></div></div>
+  let h = `<div class="ph" style="--c:${evCol(e)}"><button class="back" data-page="eventos">‹ Todos los eventos</button>${e._shared ? `<p class="shared-band">Evento de <b>${esc(e._shared.quien)}</b>, compartido contigo. Los cambios que hagas los verá todo el equipo.</p>` : ''}<div class="phr"><div class="fecha" aria-hidden="true"><b>${d(e.date).getUTCDate()}</b><span>${d(e.date).toLocaleDateString('es-ES', { month: 'long', timeZone: 'UTC' })}<br>${d(e.date).getUTCFullYear()}</span></div><div class="info"><h1>${esc(e.name)}</h1><p>${cuando[0].toUpperCase() + cuando.slice(1)}. ${esc(e.place || 'Lugar sin definir')}, ${e.guests} invitados.</p>${e.tema ? `<p>Temática: ${esc(e.tema)}</p>` : ''}</div><div class="pq"><b>${quedan(e.date)}</b><div class="hacts"><button class="edbtn" data-export="1" aria-label="Exportar resumen">${DLI} Exportar</button><button class="edbtn" data-edit="event:0" aria-label="Editar evento">Editar</button></div></div></div>
  <nav class="tabs" data-tour="ficha">${tabs.map(t => `<button class="${t === S.tab ? 'on' : ''}" data-tab="${t}">${t}${t === 'Resumen' && A.miss.length ? ' (' + A.miss.length + ')' : ''}</button>`).join('')}</nav></div>`;
   if (S.tab === 'Resumen') {
-    h += `<div class="rs" style="--c:${evTone(e)}"><section><h2>Qué te falta</h2>${A.miss.length ? missList(A.miss) : '<p>No falta nada. Todo está al día.</p>'}</section>
+    h += `<div class="rs" style="--c:${evCol(e)}"><section><h2>Qué te falta</h2>${A.miss.length ? missList(A.miss) : '<p>No falta nada. Todo está al día.</p>'}</section>
   <section><h2>Por áreas</h2><div class="ars">${AREAS.map(a => {
       const [x, y] = A.score[a],
         n = Math.min(y, 12);

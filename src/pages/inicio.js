@@ -2,7 +2,7 @@
 import { timeline } from '../components/timeline.js';
 import { TODAY } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
-import { analyse, evTone, items } from '../lib/domain.js';
+import { analyse, evCol, items } from '../lib/domain.js';
 import { corto, esc } from '../lib/format.js';
 import { S } from '../state/store.js';
 import { colabBanner } from './colabora.js';
@@ -27,7 +27,7 @@ export function pInicio() {
     analyse(e).miss.forEach(m => tareas.has(m.t) || falta.push({ t: m.t, ev: e.name, i, hi: m.hi }));
   });
   falta.sort((a, b) => b.hi - a.hi);
-  const fila = x => `<button class="agr ${x.kind || ''}" data-ev="${x.i}"${x.kind === 'ev' ? ` style="--c:${evTone(EVENTS[x.i])}"` : ''}>${x.date ? `<span class="dd">${corto(x.date)}</span>` : ''}<span>${esc(x.t)}</span><small>${x.kind === 'ev' ? 'Día del evento' : esc(x.ev)}</small></button>`;
+  const fila = x => `<button class="agr ${x.kind || ''}" data-ev="${x.i}"${x.kind === 'ev' ? ` style="--c:${evCol(EVENTS[x.i])}"` : ''}>${x.date ? `<span class="dd">${corto(x.date)}</span>` : ''}<span>${esc(x.t)}</span><small>${x.kind === 'ev' ? 'Día del evento' : esc(x.ev)}</small></button>`;
   const lista = (l, page, otros) => l.slice(0, MAX).map(fila).join('') + (l.length > MAX ? `<button class="linkbtn mas" data-page="${page}">${l.length - MAX} más en ${otros}</button>` : '');
   return `<h1>${cap(hoy)}</h1>` + colabBanner() + timeline() + `<div class="ag2" data-tour="inicio"><div><section><h2>Atrasado</h2>${late.length ? lista(late, 'checklist', 'Checklist') : '<p class="meta">Nada atrasado.</p>'}</section>${falta.length ? `<section id="falta" class="sinf"><h2>También falta</h2>${lista(falta, 'eventos', 'cada evento')}</section>` : ''}</div>
  <section><h2>Lo siguiente</h2>${next.length ? lista(next, 'calendario', 'Calendario') : '<p class="meta">Nada pendiente.</p>'}</section></div>`;

@@ -28,8 +28,9 @@ const TPL = {
   }
 };
 
-// Colores de evento: tonos apagados, bien distintos entre sí (burdeos, musgo, oro viejo, petróleo, terracota, ciruela, azul noche, oliva).
-export const PAL = ['#84404A', '#5F7148', '#B98C48', '#44707A', '#AD6547', '#704C68', '#465A76', '#8A8A4C'];
+// Colores de evento: una sola gama cálida que encaja con el beige, el chocolate y el burdeos de la marca
+// (granate, terracota, caramelo, burdeos, cacao, rosa viejo, bronce, malva). Todos admiten texto blanco encima.
+export const PAL = ['#5E1F2B', '#A9543F', '#96693A', '#8A3340', '#6B4A3A', '#A2606A', '#75602F', '#7A4A5C'];
 
 export const STS = ['Pendiente', 'En curso', 'Hecha'];
 

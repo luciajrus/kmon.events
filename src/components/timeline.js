@@ -1,6 +1,6 @@
 // Línea de tiempo de Inicio: una fila por evento, desde hoy hasta su día, con una marca por cada tarea.
 import { TODAY } from '../config/constants.js';
-import { evTone, upcoming } from '../lib/domain.js';
+import { evCol, upcoming } from '../lib/domain.js';
 import { corto, d, esc, quedan } from '../lib/format.js';
 
 const MAXEV = 8, MINM = 4, MAXM = 12;
@@ -21,7 +21,7 @@ export function timeline() {
   const fila = ({ e, i }) => {
     const fx = x(e.date), fuera = d(e.date) >= fin;
     const marcas = e.tasks.filter(t => d(t[2]) >= ini && d(t[2]) < fin).map(t => `<em class="${t[3] ? 'ok' : d(t[2]) < TODAY ? 'late' : ''}" style="left:${x(t[2])}%" title="${esc(t[0])}, ${corto(t[2])}"></em>`).join('');
-    return `<button class="gr" data-ev="${i}" style="--c:${evTone(e)}"><span class="gn"><b>${esc(e.name)}</b><small>${quedan(e.date)}</small></span><span class="gt">${ms.map(m => `<u style="left:${x(m)}%"></u>`).join('')}<s style="left:${hoy}%"></s><i style="left:${hoy}%;width:${Math.max(0, fx - hoy)}%"></i>${marcas}<strong class="${fx < 30 ? 'cerca' : ''}" style="left:${fx}%">${corto(e.date)}${fuera ? ' ›' : ''}</strong></span></button>`;
+    return `<button class="gr" data-ev="${i}" style="--c:${evCol(e)}"><span class="gn"><b>${esc(e.name)}</b><small>${quedan(e.date)}</small></span><span class="gt">${ms.map(m => `<u style="left:${x(m)}%"></u>`).join('')}<s style="left:${hoy}%"></s><i style="left:${hoy}%;width:${Math.max(0, fx - hoy)}%"></i>${marcas}<strong class="${fx < 30 ? 'cerca' : ''}" style="left:${fx}%">${corto(e.date)}${fuera ? ' ›' : ''}</strong></span></button>`;
   };
   return `<section class="lt"><h2>Línea de tiempo</h2><div class="gantt"><div class="gh" aria-hidden="true"><span></span><div>${ms.map(m => {
     const t = m.toLocaleDateString('es-ES', { month: 'long', timeZone: 'UTC' });

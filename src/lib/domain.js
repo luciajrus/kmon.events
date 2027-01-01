@@ -7,9 +7,6 @@ import { S } from '../state/store.js';
 // Color propio de cada evento (para distinguirlos en calendario, tarjetas y listas).
 export const evCol = e => PAL[Math.max(0, EVENTS.indexOf(e)) % PAL.length];
 
-// El mismo color apagado con tierra, para carteles, línea de tiempo y detalles de la ficha (con texto blanco encima se lee bien).
-export const evTone = e => `color-mix(in srgb,${evCol(e)} 66%,#5E4B3F)`;
-
 export const hasB = e => e.hasBudget !== undefined ? e.hasBudget : e.budget > 0;
 
 export const stOf = t => t[3] ? 'Hecha' : t[5] === 'En curso' ? 'En curso' : 'Pendiente';
