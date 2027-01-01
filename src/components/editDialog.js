@@ -3,6 +3,7 @@ import { render } from '../app/router.js';
 import { AREAS, STS, TPL } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
 import { cenaDe, hasB, idOf, nameOf, stOf, teamFor } from '../lib/domain.js';
+import { schedFrom } from '../lib/brief.js';
 import { esc } from '../lib/format.js';
 import { stepper } from './stepper.js';
 import { save } from '../services/persistence.js';
@@ -44,6 +45,10 @@ export function edit(kind, i) {
     t: 'date',
     req: 1
   }, {
+    l: 'Hora',
+    v: e.sched[0]?.[0] || '',
+    t: 'time'
+  }, {
     l: 'Lugar',
     v: e.place
   }, {
@@ -66,7 +71,12 @@ export function edit(kind, i) {
     l: 'Temática (déjalo vacío si no hay)',
     v: e.tema || ''
   }], v => {
+    const hora = v.splice(3, 1)[0];
     [e.name, e.type, e.date, e.place, e.guests] = v;
+    // La hora del evento es la primera del cronograma (la misma que enseña la invitación).
+    if (hora && e.sched.length) e.sched[0][0] = hora;
+    else if (hora) e.sched = schedFrom({}, hora, e.type);
+    e.sched.sort((a, b) => a[0].localeCompare(b[0]));
     e.cena = v[5] === 'Sí' ? 1 : 0;
     e.hasBudget = v[6] === 'Sí';
     e.budget = e.hasBudget ? v[7] : 0;
