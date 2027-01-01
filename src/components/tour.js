@@ -48,7 +48,7 @@ const STEPS = [
 ];
 
 const KEEP = ['page', 'cur', 'tab', 'gMode', 'wTab', 'wWho', 'wCh', 'calMode', 'calView', 'calY', 'calM', 'selDay', 'filter', 'docF', 'ckF', 'ckE', 'acctView', 'gSel', 'TEAM', 'CHAT'];
-let n = 0, paused = false, box, spot, obs;
+let n = 0, box, spot, obs;
 
 const mine = () => S.tour.events.some(e => !e._shared);
 const txt = x => typeof x === 'function' ? x() : x;
@@ -65,7 +65,6 @@ export function startTour() {
   if (S.tour) return;
   const keep = {};
   KEEP.forEach(k => { keep[k] = S[k]; });
-  paused = false;
   S.tour = { keep, events: EVENTS.splice(0, EVENTS.length), pend: new Set(), scroll: window.scrollY };
   EVENTS.push(exampleEvent());
   Object.assign(S, { TEAM: exampleTeam(), CHAT: exampleChat(), cur: 0, calView: 'mes', calY: TODAY.getFullYear(), calM: TODAY.getMonth(), selDay: iso(TODAY), wWho: 'Todos', wCh: 'general', gSel: null });
@@ -86,16 +85,8 @@ export function startTour() {
     if (!b) return;
     const a = b.dataset.tourGo;
     if (a === 'next') go(n + 1);
-    else if (a === 'pause') {
-      paused = !paused;
-      b.textContent = paused ? 'Seguir' : 'Pausar';
-      box.classList.toggle('quieto', paused);
-    }
     else endTour(a === 'new', a === 'skip');
   });
-  // Avanza solo: al llenarse la línea del bocadillo pasa al siguiente. Se para con Pausar o con el ratón
-  // encima; cada uno dura según lo que hay que leer. Con «reducir movimiento» no avanza solo.
-  box.addEventListener('animationend', () => go(n + 1));
   document.body.append(spot, box);
   document.body.classList.add('touring');
   document.getElementById('shell').classList.remove('open');
@@ -117,10 +108,8 @@ function go(k) {
   const btn = (a, t, c) => `<button type="button" class="${c}" data-tour-go="${a}">${t}</button>`;
   const acts = n === 0 ? btn('next', 'Empezar', 'btn terra') + btn('skip', 'Saltar', 'tour-x')
     : last ? (mine() ? btn('end', 'Terminar', 'btn terra') : btn('new', 'Crear evento', 'btn terra') + btn('end', 'Ahora no', 'tour-x'))
-      : btn('next', 'Siguiente', 'btn terra') + btn('pause', paused ? 'Seguir' : 'Pausar', 'tour-x tour-auto') + btn('skip', 'Saltar', 'tour-x');
-  const secs = 1.4 + (txt(s.h) + ' ' + txt(s.p)).split(' ').length * .32;
-  box.classList.toggle('quieto', paused);
-  box.innerHTML = `<h2 id="tourH" tabindex="-1">${txt(s.h)}</h2><p>${txt(s.p)}</p><div class="tour-a">${acts}</div><i class="tour-p" aria-hidden="true"></i>${n && !last ? `<i class="tour-l" aria-hidden="true" style="animation-duration:${secs.toFixed(1)}s"></i>` : ''}`;
+      : btn('next', 'Siguiente', 'btn terra') + btn('skip', 'Saltar', 'tour-x');
+  box.innerHTML = `<h2 id="tourH" tabindex="-1">${txt(s.h)}</h2><p>${txt(s.p)}</p><div class="tour-a">${acts}</div><i class="tour-p" aria-hidden="true"></i>`;
   // Las pestañas se dejan justo debajo del bocadillo, para que se vea el contenido que abren.
   const t = target();
   if (s.side) {
@@ -170,10 +159,7 @@ function onKey(ev) {
   if (document.querySelector('dialog[open]')) return;
   if (ev.key === 'Escape') endTour(false, true);
   else if (ev.key === 'ArrowRight' && n < STEPS.length - 1) go(n + 1);
-  else if (ev.key === 'ArrowLeft' && n > 0) {
-    paused = true;
-    go(n - 1);
-  }
+  else if (ev.key === 'ArrowLeft' && n > 0) go(n - 1);
   else if (ev.key === 'Tab') {
     // El foco no sale de la tarjeta.
     const f = [...box.querySelectorAll('button')], a = document.activeElement;
