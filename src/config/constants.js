@@ -29,8 +29,8 @@ const TPL = {
 };
 
 // Colores de evento: una sola gama cálida que encaja con el beige, el chocolate y el burdeos de la marca
-// (granate, terracota, caramelo, burdeos, cacao, rosa viejo, bronce, malva). Todos admiten texto blanco encima.
-export const PAL = ['#5E1F2B', '#A9543F', '#96693A', '#8A3340', '#6B4A3A', '#A2606A', '#75602F', '#7A4A5C'];
+// (vino, terracota, oliva, ciruela, caramelo, azul humo, rosa viejo, salvia; elegida por la dueña el 2027-01-02). Todos admiten texto blanco encima.
+export const PAL = ['#7A2E3A', '#AE5D3B', '#6B6A3C', '#6B4257', '#96693A', '#4F6472', '#A25F65', '#55695A'];
 
 export const STS = ['Pendiente', 'En curso', 'Hecha'];
 
