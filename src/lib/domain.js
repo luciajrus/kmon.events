@@ -3,6 +3,7 @@ import { AREAS, COL, PAL, PLANS, TODAY, TPL } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
 import { d, days, fmt, slugify } from './format.js';
 import { S } from '../state/store.js';
+import { diaMes, limiteInv, lugarInv } from './invitacion.js';
 
 // Color propio de cada evento (para distinguirlos en calendario, tarjetas y listas).
 export const evCol = e => PAL[Math.max(0, EVENTS.indexOf(e)) % PAL.length];
@@ -242,9 +243,10 @@ export function applyRsvp(E, r) {
     mail: mail || g.mail,
     rsvp: r.rsvp,
     via: 1,
-    plus: r.rsvp === 'Sí' ? +r.plus || 0 : 0,
+    // Lo que la invitación no pregunta llega sin dato: se queda lo que ya hubiera apuntado.
+    plus: r.rsvp !== 'Sí' ? 0 : r.plus == null ? +g.plus || 0 : +r.plus || 0,
     menu: r.rsvp === 'Sí' ? r.menu || g.menu : g.menu,
-    note: r.note || ''
+    note: r.note == null ? g.note || '' : r.note
   });
   return g;
 }
@@ -253,5 +255,5 @@ export const defMsg = e => `¡Hola! Nos encantaría que nos acompañaras en ${e.
   weekday: 'long',
   day: 'numeric',
   month: 'long'
-})}${e.place ? ' en ' + e.place : ''}. Por favor, confírmanos tu asistencia.`;
+})}${lugarInv(e) ? ' en ' + lugarInv(e) : ''}. Por favor, confírmanos tu asistencia${limiteInv(e) ? ' hasta el ' + diaMes(limiteInv(e)) : ''}.`;
 

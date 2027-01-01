@@ -8,6 +8,7 @@ import { signedIn } from '../services/account.js';
 import { analyse, defMsg, enLista, evCol, gastoDe, hasB, previstos, invLink, invTitle, noHecha, pasado, rank, sinCerrar, slugOf, stOf, vencida } from '../lib/domain.js';
 import { d, esc, fdate, fmt, kb, quedan } from '../lib/format.js';
 import { S } from '../state/store.js';
+import { CAMPOS, confirma, limiteInv, obligable, pide } from '../lib/invitacion.js';
 import { CENA } from '../components/icons.js';
 import { cenaDe, cenan } from '../lib/domain.js';
 
@@ -53,12 +54,14 @@ export function pDetalle() {
         day: 'numeric',
         month: 'long',
         year: 'numeric'
-      })} · Confirma tu asistencia</span></div></div><p>${esc(e.invMsg || defMsg(e))}</p><p class="lk">${esc(link)}</p></div></div></div>
+      })} · ${confirma(e)}</span></div></div><p>${esc(e.invMsg || defMsg(e))}</p><p class="lk">${esc(link)}</p></div></div></div>
    <div><h2>Personaliza la invitación</h2>
    <label class="fl" for="invTitle">Título</label><input class="fi" id="invTitle" value="${esc(invTitle(e))}">
    <label class="fl" for="invSlug">Final del enlace</label><input class="fi" id="invSlug" value="${esc(slugOf(e))}" autocomplete="off">
    <label class="fl">Foto de portada</label><label class="drop" style="margin:0"><input type="file" id="fCover" accept="image/*">${e.invImg ? 'Cambiar la foto' : 'Sube una foto de los novios o del evento'}</label>${e.invImg ? `<span class="phacts"><button class="back" data-phedit="1">Editar foto</button><button class="back" data-nocover="1" style="color:var(--terra)">Quitar foto</button></span>` : ''}
-   <label class="fl" for="invMsg">Mensaje</label><textarea id="invMsg" rows="4" class="fi">${esc(e.invMsg || defMsg(e))}</textarea>
+   <label class="fl" for="invMsg">Mensaje</label><textarea id="invMsg" rows="4" class="fi">${esc(e.invMsg || defMsg(e))}</textarea>${e.invLugar === 0 && e.place && (e.invMsg || '').includes(e.place) ? '<p class="inv-aviso">El mensaje todavía dice el lugar.</p>' : ''}
+   <label class="fl" for="invLim">Último día para responder (opcional)</label><input class="fi" id="invLim" type="date" max="${e.date}" value="${limiteInv(e)}">
+   <h2 style="margin-top:20px">Qué se enseña y qué se pide</h2><ul class="pl cierre">${e.place ? `<li><span>Lugar</span><small>${esc(e.place)}</small><select class="asis" id="invLugar" aria-label="Lugar en la invitación"><option value="1">Se enseña</option><option value="0"${e.invLugar === 0 ? ' selected' : ''}>Oculto</option></select></li>` : ''}${CAMPOS.map(([k, n]) => `<li class="uno"><span>${n}</span><select class="asis" data-invpide="${k}" aria-label="${n}">${(obligable(k) ? [[1, 'Opcional'], [2, 'Obligatorio'], [0, 'No se pide']] : [[1, 'Se pide'], [0, 'No se pide']]).map(([v, t]) => `<option value="${v}"${pide(e, k) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></li>`).join('')}</ul>
    <div class="linkbox"><code id="linkTxt">${esc(link)}</code><button class="btn" data-copy="1">Copiar mensaje y enlace</button></div>
    <div class="add"><a class="btn ghost" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn terra" data-guestview="${S.cur}">Ver como invitado</button></div>
    ${signedIn() ? `<div class="notebox">${S.invErr ? 'El enlace todavía no está activado. Vuelve a intentarlo en un momento; si sigue igual, revisa la configuración de invitaciones.' : 'Tus invitados abren el enlace y responden sin registrarse. Cada respuesta se añade sola a tu lista de invitados y aparece aquí abajo. La vista previa de WhatsApp es una simulación.'}</div>` : `<div class="notebox">Prototipo: el enlace ya se puede abrir, pero las respuestas se guardan solo en el navegador de quien responde, y la vista previa de WhatsApp es una simulación. En la app real cada invitación tendrá su propia página con este título y esta foto, que es lo que WhatsApp enseña al pegar el enlace.</div>`}

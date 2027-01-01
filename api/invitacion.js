@@ -8,6 +8,7 @@
 // se sirve la foto de portada como imagen.
 // Necesita en Vercel: VITE_SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY (clave secreta, solo en el servidor).
 import { createClient } from '@supabase/supabase-js';
+import { CAMPOS, confirma, diaMes, falta, limiteInv, lugarInv, pide, plazoCerrado, soloPedido } from '../src/lib/invitacion.js';
 
 const TOKEN = /^[a-z0-9]{20}$/;
 const MAX_PENDIENTES = 500; // respuestas sin pasar a la lista por enlace, para que nadie llene la base de datos
@@ -43,13 +44,18 @@ async function findEvent(db, token) {
   return ev ? { userId: inv.user_id, ev } : null;
 }
 
+const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date()); // AAAA-MM-DD
+
 function publicView(e) {
   const img = typeof e.invImg === 'string' && /^(data:image\/|https:\/\/)/.test(e.invImg) && e.invImg.length < 1500000 ? e.invImg : '';
   return {
     name: str(e.name, 200),
     invTitle: str(e.invTitle, 200),
     date: /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') ? e.date : '',
-    place: str(e.place, 300),
+    place: str(lugarInv(e), 300), // oculto: ni siquiera sale del servidor
+    invLim: limiteInv(e),
+    cerrada: plazoCerrado(e, hoy()),
+    invPide: Object.fromEntries(CAMPOS.map(([k]) => [k, pide(e, k)])),
     start: Array.isArray(e.sched) && Array.isArray(e.sched[0]) ? str(e.sched[0][0], 20) : '',
     invMsg: str(e.invMsg, 2000),
     invImg: img,
@@ -83,7 +89,8 @@ export default async function handler(req, res) {
     if (req.method === 'GET') return res.status(200).json({ ok: true, inv: publicView(found.ev) });
 
     const rsvp = body.rsvp === 'Sí' || body.rsvp === 'No' ? body.rsvp : null;
-    const datos = {
+    if (plazoCerrado(found.ev, hoy())) return res.status(403).json({ error: `El plazo para responder terminó el ${diaMes(limiteInv(found.ev))}. Habla con quien te invitó.` });
+    const datos = soloPedido(found.ev, {
       rsvp,
       n: str(body.n, 80),
       a: str(body.a, 120),
@@ -93,9 +100,12 @@ export default async function handler(req, res) {
       menu: rsvp === 'Sí' ? str(body.menu, 300) : '',
       note: str(body.note, 1000),
       ts: new Date().toISOString()
-    };
+    });
     if (!rsvp || !datos.n || !datos.a) return res.status(400).json({ error: 'Faltan datos: indica si asistirás, tu nombre y tus apellidos.' });
     if (datos.mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.mail)) return res.status(400).json({ error: 'El email no parece correcto.' });
+
+    const f = falta(found.ev, datos);
+    if (f) return res.status(400).json({ error: `Falta un dato: ${f}.` });
 
     const { count, error: e1 } = await db.from('respuestas_invitacion').select('id', { count: 'exact', head: true }).eq('token', token);
     if (e1) throw e1;
@@ -147,7 +157,7 @@ async function sendPage(req, res, v, token) {
     const base = origin(req);
     const title = v.invTitle || v.name || 'Invitación';
     const when = longDate(v.date);
-    const desc = (when ? when.charAt(0).toUpperCase() + when.slice(1) : '') + (v.place ? ' · ' + v.place : '') + ' · Confirma tu asistencia';
+    const desc = (when ? when.charAt(0).toUpperCase() + when.slice(1) : '') + (v.place ? ' · ' + v.place : '') + ' · ' + confirma(v);
     const img = v.invImg ? base + '/api/invitacion?foto=1&t=' + token : base + '/kmon-k-512.png';
     const url = base + '/i/' + token;
     const tags = [
