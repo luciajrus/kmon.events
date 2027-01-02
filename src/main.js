@@ -29,6 +29,7 @@ import { GUEST_PATH, loadGuest, startOrganizer } from './services/invitaciones.j
 import { acceptPending, loadMyTeams, readInvite, rememberInvite, startTeam, TEAM_PATH } from './services/equipo.js';
 import { pull as pullShared, startSharing } from './services/compartir.js';
 import { save } from './services/persistence.js';
+import { showPortada } from './pages/portada.js';
 import { shouldTour, startTour } from './components/tour.js';
 
 let started = false;
@@ -119,7 +120,8 @@ async function boot() {
   if (g) return startGuest(g[1]);
   const tm = TEAM_PATH.exec(location.pathname);
   if (tm) history.replaceState(null, '', '/');
-  if (!authEnabled) return startApp();
+  // Muestra de la página de presentación en modo demostración: /?portada
+  if (!authEnabled) return new URLSearchParams(location.search).has('portada') ? showPortada(showAuth) : startApp();
   initAuth();
   let invInfo = null;
   if (tm) {
@@ -143,7 +145,10 @@ async function boot() {
   const session = await getSession();
   if (recovering) return showAuth('nueva', () => { recovering = false; getSession().then(s => s && enter(s)); });
   if (session) return enter(session);
-  showAuth(invInfo && invInfo.estado === 'pendiente' && !invInfo.cuenta ? 'crear' : 'entrar', s => s && enter(s));
+  const ready = s => s && enter(s);
+  // Quien llega a la web sin cuenta ve la presentación; con una invitación o un enlace del correo, va directo al acceso.
+  if (!tm && location.pathname === '/' && (!location.hash || location.hash === '#precios') && !location.search) return showPortada(v => showAuth(v, ready));
+  showAuth(invInfo && invInfo.estado === 'pendiente' && !invInfo.cuenta ? 'crear' : 'entrar', ready);
 }
 
 boot();
