@@ -10,6 +10,7 @@
 | Zona | Qué hace | Archivo principal |
 |---|---|---|
 | Inicio | Próximo evento con cuenta atrás, lo urgente de todos los eventos y lo que toca en 14 días | `src/pages/inicio.js` |
+| Página de presentación | Lo que ve quien entra sin cuenta: una pantalla con una prueba de su propio evento y botones para crear cuenta o entrar | `src/pages/portada.js` |
 | Recorrido de bienvenida | La primera vez que entra una cuenta nueva se abre solo y pasa por todas las secciones, a golpe de Siguiente, con una boda de ejemplo, con fechas calculadas desde hoy y una frase corta al lado de cada botón y los lápices de editar marcados. Se puede saltar y repetir desde Mi cuenta. El ejemplo no se guarda ni cuenta para el plan; enseña también las zonas de planes de pago, diciendo cuál hace falta | `src/components/tour.js`, `src/data/ejemplo.js` |
 | Eventos | Tarjetas de todos los eventos con su preparación, pendientes y gasto; filtro por tipo | `src/pages/eventos.js` |
 | Crear evento (página en blanco) | Se describe el evento con texto libre; al pulsar Crear se reparte en nombre, categoría, fecha, hora, lugar, personas, presupuesto total (personas × € por persona), temática, checklist con las tareas predeterminadas de la categoría más lo que se pide (lo ya hecho sale marcado y lo descartado no sale) y proveedores por contratar; revisión editable antes de crear. Todo en el navegador, sin IA ni coste (decidido el 2027-01-02); frases de ejemplo en `tests/brief.test.js` (`npm test`) | `src/components/newEventDialog.js`, `src/lib/brief.js` |

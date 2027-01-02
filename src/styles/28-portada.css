@@ -1,0 +1,34 @@
+/* Página de presentación (sin cuenta): una sola pantalla, sin bajar (pedido por la dueña). */
+.po{--px:clamp(20px,5vw,72px);color:var(--ink);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.po-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px var(--px)}
+.po-top .brandmark{font-size:30px;color:var(--ink)}.po-top .be{color:var(--lav)}
+.po-top nav{display:flex;align-items:center;gap:clamp(14px,2vw,28px)}
+.po-link{background:none;border:0;padding:10px 0;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
+.po-link:hover{text-decoration:underline;text-underline-offset:4px}
+.po-hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px var(--px) clamp(24px,7vh,80px)}
+.po h1{font-size:clamp(30px,min(6.2vw,10.5vh),100px);font-weight:600;line-height:1;letter-spacing:-.03em;margin:0}
+.po h1 span{display:block}
+.po-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:20px clamp(32px,6vw,96px);margin-top:clamp(20px,5.5vh,60px);align-items:start}
+.po-demo label{display:block;font-weight:600;margin-bottom:10px}
+.po-demo .hoja{min-height:196px;height:196px;background-color:var(--card);resize:none}
+.po-demo .po-crear{justify-self:start;padding:14px 24px;font-size:17px;grid-column:1}
+.po-res{grid-column:2;grid-row:1/3}
+.po .po-res h2{font-size:28px;line-height:1.1;margin:0}
+.po-datos{margin:6px 0 0;color:var(--mut)}.po-datos::first-letter{text-transform:uppercase}
+.po-tareas{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.po-tareas li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}
+.po-tareas em{font-style:normal;color:var(--lav);font-weight:600;white-space:nowrap}
+.po-tareas .hecha{color:var(--mut)}.po-tareas .hecha span{text-decoration:line-through}.po-tareas .hecha em{color:var(--olive)}
+.po-mas{margin:10px 0 0;color:var(--mut)}.po-falta{margin:10px 0 0}.po-vacio{margin:34px 0 0;color:var(--mut)}
+@media(max-width:700px){
+  .po-top{padding-block:12px}.po-top .brandmark{font-size:24px}.po-top .btn{display:none}
+  .po-hero{padding-bottom:20px}
+  .po h1{font-size:min(8.2vw,40px)}
+  .po-demo{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:16px;margin-top:20px}
+  .po-demo label{margin-bottom:6px;font-size:15px}
+  .po-demo .hoja{min-height:0;height:126px;padding:8px 14px;font-size:16px;line-height:26px;background-image:none}
+  .po-res{grid-column:1;grid-row:auto;font-size:15px}.po .po-res h2{font-size:22px}.po-datos{margin-top:2px}
+  .po-tareas{margin-top:10px}.po-tareas li{padding:6px 0}
+  .po-tareas li:nth-child(n+4),.po-mas{display:none}
+  .po-demo .po-crear{justify-self:stretch;padding:12px 20px}
+}
