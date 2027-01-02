@@ -1,6 +1,6 @@
 // Exportar el resumen de un evento: PDF (a través de imprimir), compartir o copiar como texto.
 import { EVENTS } from '../data/seed.js';
-import { cenaDe, cenan, analyse, nameOf, noHecha, previstos, prog, stOf } from '../lib/domain.js';
+import { cenaDe, cenan, analyse, contratado, nameOf, noHecha, previstos, prog, stOf } from '../lib/domain.js';
 import { d, esc, fdate, fmt } from '../lib/format.js';
 import { S } from '../state/store.js';
 
@@ -8,7 +8,9 @@ const xdlg = document.getElementById('xdlg');
 
 const longDate = s => d(s).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const paidOf = v => Math.min(+v[4] || 0, +v[3] || 0);
-const dueOf = v => Math.max(0, (+v[3] || 0) - (+v[4] || 0));
+const dueOf = v => !contratado(v) ? 0 : Math.max(0, (+v[3] || 0) - (+v[4] || 0));
+
+const datos = v => v[6] ? [v[6].per, v[6].tel, v[6].mail].filter(Boolean).join(', ') : ''; // contacto; las notas no se exportan
 
 function data(e) {
   const A = analyse(e);
@@ -38,8 +40,8 @@ export function summaryText(e) {
   L.push('');
   L.push('PRESUPUESTO');
   if (e.budget > 0) L.push(`Presupuesto: ${fmt(e.budget)}`);
-  L.push(`Gastado: ${fmt(A.spent)} · Pagado: ${fmt(A.paid)} · Falta por pagar: ${fmt(A.spent - A.paid)}`);
-  active.forEach(v => L.push(`- ${v[0]} (${v[1]}, ${v[2].toLowerCase()}): ${fmt(v[3])} · pagado ${fmt(paidOf(v))} · falta ${fmt(dueOf(v))}`));
+  L.push(`Contratado: ${fmt(A.spent)} · Pagado: ${fmt(A.paid)} · Falta por pagar: ${fmt(A.spent - A.paid)}`);
+  active.forEach(v => L.push(`- ${v[0]} (${v[1]}, ${v[2].toLowerCase()}): ${fmt(v[3])} · pagado ${fmt(paidOf(v))}${contratado(v) ? ' · falta ' + fmt(dueOf(v)) : ''}${datos(v) ? ' · ' + datos(v) : ''}`));
   L.push('');
   L.push(`TAREAS PENDIENTES (${pend.length} de ${e.tasks.length})`);
   L.push(...(pend.length ? pend.map(t => `- ${fdate(t[2])} · ${t[0]} (${t[1]}${t[4] ? ', ' + nameOf(t[4]) : ''})`) : ['- Todas hechas.']));
@@ -65,8 +67,8 @@ export function summaryHTML(e) {
  <p class="ps-meta">${esc(e.type)} · ${esc(longDate(e.date))}<br>${esc(e.place || 'Lugar sin definir')} · ${previstos(e)}${e.tema ? ' · Temática: ' + esc(e.tema) : ''}</p>
  <div class="ps-kpis">${kpi(p + '%', 'preparado')}${kpi(A.left >= 0 ? A.left : '—', A.left >= 0 ? (A.left === 1 ? 'día para el evento' : 'días para el evento') : 'ya celebrado')}${kpi(e.tasks.filter(t => t[3] && !noHecha(t)).length + '/' + e.tasks.filter(t => !noHecha(t)).length, 'tareas hechas')}${kpi(si, 'invitados confirmados')}</div>
  <section><h2>Qué falta</h2>${A.miss.length ? `<ul>${A.miss.map(m => `<li class="${m.hi ? 'hi' : ''}">${esc(m.t)} <small>${esc(m.s)}</small></li>`).join('')}</ul>` : '<p>No falta nada. Todo está al día.</p>'}</section>
- <section><h2>Presupuesto</h2><div class="ps-kpis sm">${e.budget > 0 ? kpi(fmt(e.budget), 'presupuesto') : ''}${kpi(fmt(A.spent), 'gastado')}${kpi(fmt(A.paid), 'pagado')}${kpi(fmt(A.spent - A.paid), 'falta por pagar')}</div>
- ${active.length ? `<table><thead><tr><th>Proveedor</th><th>Estado</th><th class="n">Importe</th><th class="n">Pagado</th><th class="n">Falta</th></tr></thead><tbody>${active.map(v => `<tr><td>${esc(v[0])}<small>${esc(v[1])}</small></td><td>${esc(v[2])}</td><td class="n">${fmt(v[3])}</td><td class="n">${fmt(paidOf(v))}</td><td class="n">${dueOf(v) ? fmt(dueOf(v)) : 'Pagado'}</td></tr>`).join('')}</tbody></table>` : '<p>Aún no hay proveedores.</p>'}</section>
+ <section><h2>Presupuesto</h2><div class="ps-kpis sm">${e.budget > 0 ? kpi(fmt(e.budget), 'presupuesto') : ''}${kpi(fmt(A.spent), 'contratado')}${kpi(fmt(A.paid), 'pagado')}${kpi(fmt(A.spent - A.paid), 'falta por pagar')}</div>
+ ${active.length ? `<table><thead><tr><th>Proveedor</th><th>Estado</th><th class="n">Importe</th><th class="n">Pagado</th><th class="n">Falta</th></tr></thead><tbody>${active.map(v => `<tr><td>${esc(v[0])}<small>${esc(v[1])}</small>${datos(v) ? `<small>${esc(datos(v))}</small>` : ''}</td><td>${esc(v[2])}</td><td class="n">${fmt(v[3])}</td><td class="n">${fmt(paidOf(v))}</td><td class="n">${!contratado(v) ? '—' : dueOf(v) ? fmt(dueOf(v)) : 'Pagado'}</td></tr>`).join('')}</tbody></table>` : '<p>Aún no hay proveedores.</p>'}</section>
  <section><h2>Tareas pendientes <small>${pend.length} de ${e.tasks.length}</small></h2>${pend.length ? `<table><tbody>${pend.map(t => `<tr><td class="d">${esc(fdate(t[2]))}</td><td>${esc(t[0])}<small>${esc(t[1])}${stOf(t) === 'En curso' ? ' · en curso' : ''}${t[4] ? ' · ' + esc(nameOf(t[4])) : ''}</small></td></tr>`).join('')}</tbody></table>` : '<p>Todas las tareas están hechas.</p>'}</section>
  <section><h2>Invitados</h2><p>Asisten <b>${si}</b> · No asisten <b>${no}</b> · No contestan <b>${pe}</b></p>${e.cena ? `<p>Se quedan a cenar <b>${cenan(e).t}</b> personas, con acompañantes${noCenan(e).length ? ' · No cenan: ' + noCenan(e).map(esc).join(', ') : ''}</p>` : ''}${menus.length ? `<h3>Menús y alergias</h3><ul>${menus.map(g => `<li>${esc(g.n)} ${esc(g.a)} <small>${esc(g.menu)}</small></li>`).join('')}</ul>` : ''}</section>
  ${sched.length ? `<section><h2>Cronograma del día</h2><table><tbody>${sched.map(x => `<tr><td class="d">${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}</tbody></table></section>` : ''}`;

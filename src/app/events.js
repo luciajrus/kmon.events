@@ -145,7 +145,7 @@ export function init() {
         full = +v[3] > 0 && +v[4] >= +v[3];
       if (full) {
         v[4] = Math.min(+v[5] || 0, +v[3]);
-        v.length = 5;
+        v[5] = null; // v[6] son los datos de contacto: no recortar la lista
       } else {
         v[5] = +v[4] || 0;
         v[4] = +v[3];
@@ -168,7 +168,7 @@ export function init() {
         const n = Math.max(0, r[0]);
         if (!n) return;
         v[4] = Math.min(+v[3], (+v[4] || 0) + n);
-        v.length = 5;
+        v[5] = null;
       }, null);
       document.querySelector('#edForm .btn').textContent = 'Apuntar pago';
       const inp = document.getElementById('ef0');
