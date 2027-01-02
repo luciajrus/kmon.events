@@ -1,0 +1,16 @@
+/* Contacto y notas de cada proveedor, debajo de su nombre. */
+.vcon{display:block;margin-top:2px;color:var(--mut);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.vcon a{color:inherit;text-underline-offset:3px}
+.vcon.nota{max-width:320px;white-space:pre-line}
+#edFields textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+/* En el móvil la tabla pasa a lista: nombre y contacto a la izquierda, importe y pagado a la derecha, sin desplazarse de lado. */
+@media(max-width:700px){
+  .provs table,.provs tbody{display:block}.provs thead{display:none}
+  .provs tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .provs td{padding:0;border:0;grid-column:1}
+  .provs td:nth-child(1){font-weight:600;grid-row:1;overflow-wrap:anywhere}.provs .vcon{font-weight:400}
+  .provs td:nth-child(2){grid-row:2;color:var(--mut)}.provs td:nth-child(3){grid-row:3}
+  .provs td:nth-child(4){grid-column:2;grid-row:1;font-weight:600}
+  .provs td:nth-child(5){grid-column:2;grid-row:2;color:var(--mut)}.provs td:nth-child(5)::before{content:'Pagado '}
+  .provs td:nth-child(6){grid-column:3;grid-row:1 / span 3}
+}

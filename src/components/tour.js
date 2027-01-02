@@ -34,7 +34,7 @@ const STEPS = [
   { view: ev('Invitados', { gMode: 'inv' }), at: '#main [data-gmode="inv"]', h: 'Invitación', p: 'Envíala por WhatsApp.' },
   { view: ev('Invitados', { gMode: 'dia' }), at: '#main [data-gmode="dia"]', h: 'Día del evento', p: 'Marca quién va llegando.' },
   { view: ev('Proveedores'), at: tab('Proveedores'), h: 'Proveedores', p: 'Contratados y por cerrar.' },
-  { view: ev('Presupuesto'), at: tab('Presupuesto'), h: 'Presupuesto', p: 'Gastado y por pagar.' },
+  { view: ev('Presupuesto'), at: tab('Presupuesto'), h: 'Presupuesto', p: 'Contratado y por pagar.' },
   { view: ev('Cronograma'), at: tab('Cronograma'), h: 'Cronograma', p: 'El día, hora a hora.' },
   { view: ev('Temática'), at: tab('Temática'), h: 'Temática', p: 'Fotos e ideas. Desde el plan Individual.' },
   { view: ev('Documentos'), at: tab('Documentos'), h: 'Documentos', p: 'Contratos y facturas.' },

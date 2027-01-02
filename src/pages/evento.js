@@ -1,16 +1,23 @@
 // Ficha de un evento y sus pestañas: Resumen, Checklist, Invitados, Proveedores, Presupuesto, Cronograma, Temática y Documentos.
 import { DLI, ED, SH } from '../components/icons.js';
 import { av, invCard, lockCard, missList } from '../components/ui.js';
-import { AREAS, TPL } from '../config/constants.js';
+import { AREAS, TPL, VST } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
 import { ensureInvTok } from '../services/invitaciones.js';
 import { signedIn } from '../services/account.js';
-import { analyse, defMsg, enLista, evCol, gastoDe, hasB, previstos, invLink, invTitle, noHecha, pasado, rank, sinCerrar, slugOf, stOf, vencida } from '../lib/domain.js';
+import { analyse, contratado, porContratar, sinCubrir, defMsg, enLista, evCol, gastoDe, hasB, previstos, invLink, invTitle, noHecha, pasado, rank, sinCerrar, slugOf, stOf, vencida } from '../lib/domain.js';
 import { d, esc, fdate, fmt, kb, quedan } from '../lib/format.js';
 import { S } from '../state/store.js';
 import { CAMPOS, confirma, limiteInv, obligable, pide } from '../lib/invitacion.js';
 import { CENA } from '../components/icons.js';
 import { cenaDe, cenan } from '../lib/domain.js';
+
+// Datos de contacto de un proveedor (v[6]), debajo de su nombre.
+const contacto = v => {
+  const k = v[6] || {},
+    l = [k.per && esc(k.per), k.tel && `<a href="tel:${esc(k.tel.replace(/[^\d+]/g, ''))}">${esc(k.tel)}</a>`, k.mail && `<a href="mailto:${esc(encodeURIComponent(k.mail).replace('%40', '@'))}">${esc(k.mail)}</a>`].filter(Boolean);
+  return (l.length ? `<small class="vcon">${l.join('<br>')}</small>` : '') + (k.nota ? `<small class="vcon nota">${esc(k.nota)}</small>` : '');
+};
 
 // Resumen de un evento ya celebrado: lo que quedó pendiente, para cerrarlo, y los pagos que faltan.
 const cierre = (e, A) => `<h2>Por cerrar</h2>${A.cerrar.length ? `<ul class="pl cierre">${A.cerrar.map(k => {
@@ -18,9 +25,16 @@ const cierre = (e, A) => `<h2>Por cerrar</h2>${A.cerrar.length ? `<ul class="pl 
   return `<li><span>${esc(t[0])}</span><small>${esc(t[1])}</small><select class="asis" data-cierre="${k}" aria-label="Cerrar ${esc(t[0])}"><option value="">Sin cerrar</option><option>Hecha</option><option>No se hizo</option><option>Para después</option></select></li>`;
 }).join('')}</ul>${A.cerrar.length > 1 ? '<button class="linkbtn mas" type="button" data-cierretodo="1">Dar todas por hechas</button>' : ''}` : ''}${A.miss.length ? missList(A.miss) : ''}${A.cerrar.length + A.miss.length ? '' : '<p>No queda nada por cerrar.</p>'}`;
 
+// Presupuesto: lo que hay presupuestado sin contratar, aparte de lo contratado, y cómo quedaría si se contrata.
+const presupuestado = (e, A, PC) => {
+  const q = e.budget - A.spent - PC.n;
+  return !PC.n || pasado(e) ? '' : `<p class="meta" style="margin:4px 0 0">Presupuestado, sin contratar: ${fmt(PC.n)}${PC.varios ? ' (la oferta más barata de cada categoría)' : ''}.${e.budget > 0 ? q < 0 ? ` Si lo contratas, te pasas en ${fmt(-q)}.` : ` Si lo contratas, quedan ${fmt(q)}.` : ''}</p>`;
+};
+
 export function pDetalle() {
   const e = EVENTS[S.cur],
-    A = analyse(e);
+    A = analyse(e),
+    PC = porContratar(e);
   const tabs = ['Resumen', 'Checklist', 'Invitados', 'Proveedores', 'Presupuesto', 'Cronograma', 'Temática', 'Documentos'];
   const cuando = d(e.date).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   let h = `<div class="ph" style="--c:${evCol(e)}"><button class="back" data-page="eventos">‹ Todos los eventos</button>${e._shared ? `<p class="shared-band">Evento de <b>${esc(e._shared.quien)}</b>, compartido contigo. Los cambios que hagas los verá todo el equipo.</p>` : ''}<div class="phr"><div class="fecha" aria-hidden="true"><b>${d(e.date).getUTCDate()}</b><span>${d(e.date).toLocaleDateString('es-ES', { month: 'long', timeZone: 'UTC' })}<br>${d(e.date).getUTCFullYear()}</span></div><div class="info"><h1>${esc(e.name)}</h1><p>${cuando[0].toUpperCase() + cuando.slice(1)}${e.sched?.[0]?.[0] ? ', a las ' + esc(e.sched[0][0]) : ''}. ${esc(e.place || 'Lugar sin definir')}${/[.!?]$/.test(e.place || '') ? '' : '.'} ${previstos(e)}, ${enLista(e)} en la lista.</p>${e.tema ? `<p>Temática: ${esc(e.tema)}</p>` : ''}</div><div class="pq"><b>${quedan(e.date)}</b><div class="hacts"><button class="edbtn" data-export="1" aria-label="Exportar resumen">${DLI} Exportar</button><button class="edbtn" data-edit="event:0" aria-label="Editar evento">Editar</button></div></div></div>
@@ -32,7 +46,7 @@ export function pDetalle() {
         n = Math.min(y, 12);
       return `<button data-go="${a}"><span>${a}</span><em>${!y ? 'Nada pendiente' : x === y ? 'Al día' : x + ' de ' + y}</em>${y && x < y ? `<i aria-hidden="true">${[...Array(n)].map((_, k) => `<u${k < Math.round(x / y * n) ? ' class="x"' : ''}></u>`).join('')}</i>` : ''}</button>`;
     }).join('')}</div>
-  <h2>Dinero</h2><dl class="cuentas">${e.budget > 0 ? `<div><dt>Presupuesto</dt><dd>${fmt(e.budget)}</dd></div>` : ''}<div><dt>Gastado</dt><dd>${fmt(A.spent)}</dd></div><div><dt>Pagado</dt><dd>${fmt(A.paid)}</dd></div><div class="tot"><dt>Falta por pagar</dt><dd>${fmt(A.spent - A.paid)}</dd></div></dl></section></div>`;
+  <h2>Dinero</h2><dl class="cuentas">${e.budget > 0 ? `<div><dt>Presupuesto</dt><dd>${fmt(e.budget)}</dd></div>` : ''}<div><dt>Contratado</dt><dd>${fmt(A.spent)}</dd></div><div><dt>Pagado</dt><dd>${fmt(A.paid)}</dd></div><div class="tot"><dt>Falta por pagar</dt><dd>${fmt(A.spent - A.paid)}</dd></div>${PC.n && !pasado(e) ? `<div><dt>Presupuestado, sin contratar</dt><dd>${fmt(PC.n)}</dd></div>` : ''}</dl></section></div>`;
   }
   if (S.tab === 'Checklist') {
     h += `<section class="card"><h2>Checklist de ${esc(e.type.toLowerCase())}</h2><p class="meta" style="margin-top:-6px">Marca la casilla para tachar una tarea. Con ✎ cambias el texto, la fecha o la borras.</p>` + e.tasks.map((t, i) => {
@@ -104,12 +118,10 @@ export function pDetalle() {
     h += `</section>`;
   }
   if (S.tab === 'Proveedores') {
-    const need = (e.need || (TPL[e.type] || {
+    const need = sinCubrir(e);
+    h += `<section class="card"><h2>Proveedores</h2>${e.vendors.length ? '' : '<p class="meta">Todavía no hay proveedores.</p>'}<div class="scroll provs"${e.vendors.length ? '' : ' hidden'}><table><thead><tr><th>Proveedor</th><th>Categoría</th><th>Estado</th><th style="text-align:right">Importe</th><th style="text-align:right">Pagado</th><th></th></tr></thead><tbody>${e.vendors.map((v, i) => `<tr><td>${esc(v[0])}${contacto(v)}</td><td>${esc(v[1])}</td><td><span class="tag ${contratado(v) ? 'ok' : v[2] === 'Descartado' ? '' : 'pend'}">${esc(v[2])}</span></td><td class="n">${fmt(v[3])}</td><td class="n">${fmt(v[4])}</td><td><button class="ed" data-edit="vendor:${i}" aria-label="Editar proveedor">${ED}</button></td></tr>`).join('')}</tbody></table></div>` + (need.length ? `<p class="meta" style="margin-top:14px"><b style="color:var(--terra)">Sin cubrir:</b> ${need.map(esc).join(', ')}</p>` : '') + `<form class="add" id="addVendor"><input id="vName" placeholder="Nombre" required><input id="vCat" placeholder="Categoría" list="cats" required><datalist id="cats">${(e.need || (TPL[e.type] || {
       v: []
-    }).v).filter(c => !e.vendors.some(v => v[1] === c && v[2] === 'Contratado'));
-    h += `<section class="card"><h2>Proveedores</h2>${e.vendors.length ? '' : '<p class="meta">Todavía no hay proveedores.</p>'}<div class="scroll"${e.vendors.length ? '' : ' hidden'}><table><thead><tr><th>Proveedor</th><th>Categoría</th><th>Estado</th><th style="text-align:right">Importe</th><th style="text-align:right">Pagado</th><th></th></tr></thead><tbody>${e.vendors.map((v, i) => `<tr><td>${esc(v[0])}</td><td>${esc(v[1])}</td><td><span class="tag ${v[2] === 'Contratado' ? 'ok' : 'pend'}">${esc(v[2])}</span></td><td class="n">${fmt(v[3])}</td><td class="n">${fmt(v[4])}</td><td><button class="ed" data-edit="vendor:${i}" aria-label="Editar proveedor">${ED}</button></td></tr>`).join('')}</tbody></table></div>` + (need.length ? `<p class="meta" style="margin-top:14px"><b style="color:var(--terra)">Sin cubrir:</b> ${need.map(esc).join(', ')}</p>` : '') + `<form class="add" id="addVendor"><input id="vName" placeholder="Nombre" required><input id="vCat" placeholder="Categoría" list="cats" required><datalist id="cats">${(e.need || (TPL[e.type] || {
-      v: []
-    }).v).map(c => `<option>${esc(c)}</option>`).join('')}</datalist><select id="vSt"><option>Presupuesto pedido</option><option>Contratado</option></select><input id="vCost" type="number" min="0" placeholder="Importe €" required><button class="btn">Añadir</button></form></section>`;
+    }).v).map(c => `<option>${esc(c)}</option>`).join('')}</datalist><select id="vSt">${VST.slice(0, 4).map(x => `<option>${x}</option>`).join('')}</select><input id="vCost" type="number" min="0" placeholder="Importe €"><button class="btn">Añadir</button></form></section>`;
   }
   if (S.tab === 'Presupuesto') {
     const B = e.budget > 0,
@@ -120,21 +132,22 @@ export function pDetalle() {
       cats[v[1]] = (cats[v[1]] || 0) + gastoDe(v);
     });
     const ck = Object.entries(cats).sort((x, y) => y[1] - x[1]),
-      mx = ck.length ? ck[0][1] : 1;
+      mx = ck.length ? ck[0][1] : 1,
+      pagos = e.vendors.map((v, i) => [v, i]).filter(([v]) => contratado(v) || +v[4] > 0);
     h += `<section class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Presupuesto</h2><span class="tag" style="color:${hb ? 'var(--olive)' : 'var(--mut)'}">${hb ? B ? 'Presupuesto de ' + fmt(e.budget) : 'Hay presupuesto, sin cantidad' : 'Sin presupuesto'}</span></div>
-  <div class="spent"><div class="sp2"><div><span class="meta">Llevamos gastado</span><b>${fmt(A.spent)}</b></div>${B ? `<div class="pc ${A.spent > e.budget ? 'over' : ''}"><b>${Math.round(A.spent / e.budget * 100)}%</b><span class="meta">del presupuesto</span></div>` : ''}</div>${B ? `<div class="bar" style="height:12px;margin-top:10px"><i class="${A.spent > e.budget ? 'lo' : ''}" style="width:${pct}%"></i></div><p class="left ${A.spent > e.budget ? 'over' : ''}">${A.spent > e.budget ? 'Te pasas en <b>' + fmt(A.spent - e.budget) + '</b>' : 'Quedan <b>' + fmt(e.budget - A.spent) + '</b> de ' + fmt(e.budget)}</p>` : `<p class="meta" style="margin:8px 0 0">Si sabéis la cantidad, ponla y verás el porcentaje y lo que queda. <button class="back" data-edit="event:0" style="display:inline;margin:0;color:var(--lav)">Poner cantidad</button></p>`}</div>
-  <div class="kpis" style="margin-top:12px">${B ? `<div class="kpi"><b>${fmt(e.budget)}</b><span>presupuesto total</span></div><div class="kpi"><b style="color:${A.spent > e.budget ? 'var(--terra)' : 'inherit'}">${fmt(e.budget - A.spent)}</b><span>${A.spent > e.budget ? 'por encima' : 'libre'}</span></div>` : ''}<div class="kpi"><b>${fmt(A.paid)}</b><span>pagado</span></div><div class="kpi"><b>${fmt(A.spent - A.paid)}</b><span>pendiente de pagar</span></div>${e.guests > 0 ? `<div class="kpi"><b>${fmt(Math.round(A.spent / e.guests))}</b><span>gastado por invitado</span>${B ? `<small class="kpis-sub">de ${fmt(Math.round(e.budget / e.guests))} previstos</small>` : ''}</div>` : ''}</div>
-  ${ck.length ? `<h2 style="margin-top:22px">En qué se va el dinero</h2>${ck.map(([c, v]) => `<div class="area brk" style="cursor:default"><span>${esc(c)}</span><div class="bar"><i style="width:${Math.round(v / mx * 100)}%;background:var(--lav)"></i></div><span class="pct" style="white-space:nowrap;font-weight:600">${fmt(v)}</span></div>`).join('')}` : '<p class="meta" style="margin-top:18px">Aún no hay gastos. Se suman solos cuando añades proveedores con su importe.</p>'}
+  <div class="spent"><div class="sp2"><div><span class="meta">Contratado</span><b>${fmt(A.spent)}</b></div>${B ? `<div class="pc ${A.spent > e.budget ? 'over' : ''}"><b>${Math.round(A.spent / e.budget * 100)}%</b><span class="meta">del presupuesto</span></div>` : ''}</div>${B ? `<div class="bar" style="height:12px;margin-top:10px"><i class="${A.spent > e.budget ? 'lo' : ''}" style="width:${pct}%"></i></div><p class="left ${A.spent > e.budget ? 'over' : ''}">${A.spent > e.budget ? 'Te pasas en <b>' + fmt(A.spent - e.budget) + '</b>' : 'Quedan <b>' + fmt(e.budget - A.spent) + '</b> de ' + fmt(e.budget)}</p>` : `<p class="meta" style="margin:8px 0 0">Si sabéis la cantidad, ponla y verás el porcentaje y lo que queda. <button class="back" data-edit="event:0" style="display:inline;margin:0;color:var(--lav)">Poner cantidad</button></p>`}${presupuestado(e, A, PC)}</div>
+  <div class="kpis" style="margin-top:12px">${B ? `<div class="kpi"><b>${fmt(e.budget)}</b><span>presupuesto total</span></div><div class="kpi"><b style="color:${A.spent > e.budget ? 'var(--terra)' : 'inherit'}">${fmt(e.budget - A.spent)}</b><span>${A.spent > e.budget ? 'por encima' : 'libre'}</span></div>` : ''}<div class="kpi"><b>${fmt(A.paid)}</b><span>pagado</span></div><div class="kpi"><b>${fmt(A.spent - A.paid)}</b><span>pendiente de pagar</span></div>${e.guests > 0 ? `<div class="kpi"><b>${fmt(Math.round(A.spent / e.guests))}</b><span>contratado por invitado</span>${B ? `<small class="kpis-sub">de ${fmt(Math.round(e.budget / e.guests))} previstos</small>` : ''}</div>` : ''}</div>
+  ${ck.length ? `<h2 style="margin-top:22px">En qué se va el dinero</h2>${ck.map(([c, v]) => `<div class="area brk" style="cursor:default"><span>${esc(c)}</span><div class="bar"><i style="width:${Math.round(v / mx * 100)}%;background:var(--lav)"></i></div><span class="pct" style="white-space:nowrap;font-weight:600">${fmt(v)}</span></div>`).join('')}` : '<p class="meta" style="margin-top:18px">Todavía no hay nada contratado.</p>'}
   <h2 style="margin-top:22px">Pagos por proveedor</h2><p class="meta" style="margin-top:-6px">Marca un proveedor como pagado o apunta lo que vas pagando: verás lo que falta por pagar de cada uno.</p>
-  ${e.vendors.length ? `<div class="pays">${e.vendors.map((v, i) => {
+  ${pagos.length ? `<div class="pays">${pagos.map(([v, i]) => {
       const imp = +v[3] || 0,
         pd = Math.min(+v[4] || 0, imp),
         due = Math.max(0, imp - (+v[4] || 0)),
-        off = v[2] === 'Descartado',
+        off = !contratado(v), // ya se le pagó algo, pero no está contratado
         full = !off && imp > 0 && due === 0,
-        st = v[2] === 'Descartado' ? 'Descartado' : full ? 'Pagado' : pd > 0 ? 'Pagado en parte' : imp ? 'Sin pagar' : 'Sin importe';
-      return `<div class="pay ${full ? 'full' : ''} ${v[2] === 'Descartado' ? 'off' : ''}"><div class="pay-i"><b>${esc(v[0])}</b><small>${esc(v[1])} · <span class="pst ${full ? 'ok' : pd > 0 ? 'part' : ''}">${st}</span></small></div><div class="pay-n"><div class="pay-bar"><i style="width:${imp ? Math.round(pd / imp * 100) : 0}%"></i></div><span>Pagado <b>${fmt(pd)}</b> de ${fmt(imp)}</span><span class="pay-due">${full || off ? 'Nada pendiente' : 'Falta por pagar <b>' + fmt(due) + '</b>'}</span></div><div class="pay-a">${imp && !full && !off ? `<button class="edbtn" data-vpay="${i}">+ Pago</button>` : ''}${imp && !off ? `<button class="paidbtn ${full ? 'on' : ''}" data-vpaid="${i}" aria-pressed="${full}">${full ? '✓ Pagado' : 'Pagado'}</button>` : ''}<button class="ed" data-edit="vendor:${i}" aria-label="Editar ${esc(v[0])}">${ED}</button></div></div>`;
-    }).join('')}</div>` : '<p class="meta">Añade proveedores con su importe en la pestaña Proveedores y aquí podrás apuntar los pagos.</p>'}<p class="meta" style="margin-bottom:0">Para indicar si hay presupuesto o cambiar la cantidad, pulsa Editar arriba.</p></section>`;
+        st = off ? v[2] : full ? 'Pagado' : pd > 0 ? 'Pagado en parte' : imp ? 'Sin pagar' : 'Sin importe';
+      return `<div class="pay ${full ? 'full' : ''} ${off ? 'off' : ''}"><div class="pay-i"><b>${esc(v[0])}</b><small>${esc(v[1])} · <span class="pst ${full ? 'ok' : pd > 0 ? 'part' : ''}">${st}</span></small></div><div class="pay-n"><div class="pay-bar"><i style="width:${imp ? Math.round(pd / imp * 100) : 0}%"></i></div><span>Pagado <b>${fmt(pd)}</b> de ${fmt(imp)}</span><span class="pay-due">${full || off ? 'Nada pendiente' : 'Falta por pagar <b>' + fmt(due) + '</b>'}</span></div><div class="pay-a">${imp && !full && !off ? `<button class="edbtn" data-vpay="${i}">+ Pago</button>` : ''}${imp && !off ? `<button class="paidbtn ${full ? 'on' : ''}" data-vpaid="${i}" aria-pressed="${full}">${full ? '✓ Pagado' : 'Pagado'}</button>` : ''}<button class="ed" data-edit="vendor:${i}" aria-label="Editar ${esc(v[0])}">${ED}</button></div></div>`;
+    }).join('')}</div>` : '<p class="meta">Cuando contrates a un proveedor, aquí podrás apuntar sus pagos.</p>'}<p class="meta" style="margin-bottom:0">Para indicar si hay presupuesto o cambiar la cantidad, pulsa Editar arriba.</p></section>`;
   }
   if (S.tab === 'Cronograma') {
     h += `<section class="card"><h2>Cronograma del día</h2>${e.sched.length ? '' : '<p class="meta">Todavía no hay momentos del día.</p>'}<ul class="sched">${e.sched.map((s, i) => `<li style="grid-template-columns:72px minmax(0,1fr) auto"><b>${esc(s[0])}</b><span>${esc(s[1])}</span><button class="ed" data-edit="sched:${i}" aria-label="Editar">${ED}</button></li>`).join('')}</ul>

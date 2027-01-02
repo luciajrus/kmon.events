@@ -1,6 +1,6 @@
 // Diálogo genérico de edición (eventos, tareas, proveedores, invitados, cronograma, documentos).
 import { render } from '../app/router.js';
-import { AREAS, STS, TPL } from '../config/constants.js';
+import { AREAS, STS, TPL, VST } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
 import { NO_HECHA, cenaDe, hasB, idOf, nameOf, noHecha, pasado, stOf, teamFor } from '../lib/domain.js';
 import { schedFrom } from '../lib/brief.js';
@@ -14,7 +14,7 @@ const edlg = document.getElementById('edlg');
 
 export function openEdit(title, fields, onSave, onDel) {
   document.getElementById('edTitle').textContent = title;
-  document.getElementById('edFields').innerHTML = fields.map((f, i) => `<label for="ef${i}">${f.l}</label>${f.t === 'stepper' ? stepper('ef' + i, f.v, f.max || 20) : f.o ? `<select id="ef${i}">${f.o.map(o => `<option ${o === f.v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>` : `<input id="ef${i}" type="${f.t || 'text'}" value="${esc(f.v ?? '')}" ${f.req ? 'required' : ''} ${f.ro ? 'readonly class="ro"' : ''}>${f.hint ? `<small class="meta" style="display:block;font-size:13px;margin-top:4px">${f.hint}</small>` : ''}`}`).join('');
+  document.getElementById('edFields').innerHTML = fields.map((f, i) => `<label for="ef${i}">${f.l}</label>${f.t === 'stepper' ? stepper('ef' + i, f.v, f.max || 20) : f.o ? `<select id="ef${i}">${f.o.map(o => `<option ${o === f.v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>` : f.t === 'area' ? `<textarea id="ef${i}" rows="3">${esc(f.v ?? '')}</textarea>` : `<input id="ef${i}" type="${f.t || 'text'}" value="${esc(f.v ?? '')}" ${f.req ? 'required' : ''} ${f.ro ? 'readonly class="ro"' : ''}>${f.hint ? `<small class="meta" style="display:block;font-size:13px;margin-top:4px">${f.hint}</small>` : ''}`}`).join('');
   S.edSave = () => onSave(fields.map((f, i) => {
     const v = document.getElementById('ef' + i).value.trim();
     return f.t === 'number' || f.t === 'stepper' ? +v || 0 : v;
@@ -114,7 +114,7 @@ export function edit(kind, i) {
     }, () => e.tasks.splice(i, 1));
   }
   if (kind === 'vendor') {
-    const t = e.vendors[i];
+    const t = e.vendors[i], K = t[6] || {};
     openEdit('Editar proveedor', [{
       l: 'Nombre',
       v: t[0],
@@ -126,7 +126,7 @@ export function edit(kind, i) {
     }, {
       l: 'Estado',
       v: t[2],
-      o: ['Contratado', 'Presupuesto pedido', 'Descartado']
+      o: VST
     }, {
       l: 'Importe (€)',
       v: t[3],
@@ -135,8 +135,24 @@ export function edit(kind, i) {
       l: 'Pagado (€)',
       v: t[4],
       t: 'number'
+    }, {
+      l: 'Persona de contacto',
+      v: K.per
+    }, {
+      l: 'Teléfono',
+      v: K.tel,
+      t: 'tel'
+    }, {
+      l: 'Email',
+      v: K.mail,
+      t: 'email'
+    }, {
+      l: 'Notas',
+      v: K.nota,
+      t: 'area'
     }], v => {
-      e.vendors[i] = v;
+      const [per, tel, mail, nota] = v.slice(5);
+      e.vendors[i] = [...v.slice(0, 5), null, { per, tel, mail, nota }];
     }, () => e.vendors.splice(i, 1));
   }
   if (kind === 'guest') {

@@ -1,5 +1,5 @@
 // Lógica de negocio: análisis de lo que falta, progreso, estados de tareas, planes, enlaces de invitación.
-import { AREAS, COL, PAL, PLANS, TODAY, TPL } from '../config/constants.js';
+import { AREAS, COL, PAL, PLANS, TODAY, TPL, VST } from '../config/constants.js';
 import { EVENTS } from '../data/seed.js';
 import { d, days, fmt, slugify } from './format.js';
 import { S } from '../state/store.js';
@@ -52,7 +52,27 @@ export function storageUsed() {
   return n;
 }
 
-export const gastoDe = v => v[2] === 'Descartado' ? +v[4] || 0 : +v[3] || 0;
+// Dinero de un proveedor que ya está comprometido: su importe si está contratado; si no, solo lo que se le haya pagado.
+export const contratado = v => v[2] === 'Contratado';
+export const gastoDe = v => contratado(v) ? +v[3] || 0 : +v[4] || 0;
+const mismaCat = (a, b) => normName(a) === normName(b);
+
+// Categorías que hacen falta y todavía no tienen un proveedor contratado.
+export const sinCubrir = e => (e.need || (TPL[e.type] || { v: [] }).v).filter(c => !e.vendors.some(v => mismaCat(v[1], c) && contratado(v)));
+
+// Lo que falta por contratar según los presupuestos: el más barato de cada categoría que aún no tiene a nadie contratado,
+// para no sumar varias ofertas de lo mismo.
+export function porContratar(e) {
+  const min = {};
+  let varios = false;
+  e.vendors.forEach(v => {
+    const k = normName(v[1]), n = Math.max(0, (+v[3] || 0) - (+v[4] || 0));
+    if (contratado(v) || v[2] === 'Descartado' || !n || e.vendors.some(x => contratado(x) && mismaCat(x[1], v[1]))) return;
+    if (k in min) varios = true;
+    min[k] = k in min ? Math.min(min[k], n) : n;
+  });
+  return { n: Object.values(min).reduce((a, b) => a + b, 0), varios };
+}
 
 export function analyse(e) {
   const miss = [],
@@ -81,12 +101,13 @@ export function analyse(e) {
     v: []
   }).v;
   need.forEach(c => {
-    const v = e.vendors.find(x => x[1] === c);
+    const vs = e.vendors.filter(x => mismaCat(x[1], c) && x[2] !== 'Descartado'),
+      v = vs.find(contratado) || vs.sort((x, y) => VST.indexOf(y[2]) - VST.indexOf(x[2]))[0];
     score.Proveedores[1]++;
-    if (v && v[2] === 'Contratado') score.Proveedores[0]++;else miss.push({
+    if (v && contratado(v)) score.Proveedores[0]++;else miss.push({
       hi: 1,
       t: 'Falta proveedor de ' + c.toLowerCase(),
-      s: v ? 'Hay presupuesto de ' + v[0] + ', sin contratar' : (e.need ? 'Hace falta para este evento' : 'Imprescindible para un evento de tipo ' + e.type.toLowerCase())
+      s: v ? v[0] + ', ' + v[2].toLowerCase() : (e.need ? 'Hace falta para este evento' : 'Imprescindible para un evento de tipo ' + e.type.toLowerCase())
     });
   });
   const pend = fin ? 0 : e.gl.filter(p => p.rsvp === 'Pendiente').length;
@@ -97,13 +118,12 @@ export function analyse(e) {
     t: pend + ' invitados sin confirmar asistencia',
     s: 'Invitados · envía recordatorio'
   });
-  // De un proveedor descartado solo cuenta lo que ya se le haya pagado.
   const spent = e.vendors.reduce((s, v) => s + gastoDe(v), 0),
-    paid = e.vendors.reduce((s, v) => s + v[4], 0);
+    paid = e.vendors.reduce((s, v) => s + (+v[4] || 0), 0);
   // Ya celebrado: de lo que no son tareas, solo queda pagar a los proveedores.
   if (fin) e.vendors.forEach(v => {
     const due = gastoDe(v) - (+v[4] || 0);
-    if (v[2] !== 'Contratado') return;
+    if (!contratado(v)) return;
     score.Presupuesto[1]++;
     if (due <= 0) score.Presupuesto[0]++;else miss.push({ hi: 1, t: `Falta por pagar ${fmt(due)} a ${v[0]}`, s: 'Presupuesto' });
   });

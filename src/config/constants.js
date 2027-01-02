@@ -60,6 +60,9 @@ const TPL = {
 // (vino, terracota, oliva, ciruela, caramelo, azul humo, rosa viejo, salvia; elegida por la dueña el 2027-01-02). Todos admiten texto blanco encima.
 export const PAL = ['#7A2E3A', '#AE5D3B', '#6B6A3C', '#6B4257', '#96693A', '#4F6472', '#A25F65', '#55695A'];
 
+// Estados de un proveedor, del menos al más comprometido.
+export const VST = ['Por contactar', 'Presupuesto pedido', 'Presupuesto recibido', 'Contratado', 'Descartado'];
+
 export const STS = ['Pendiente', 'En curso', 'Hecha'];
 
 export const PLANS = [{
