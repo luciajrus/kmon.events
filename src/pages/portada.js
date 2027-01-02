@@ -34,15 +34,11 @@ export const pPortada = () => `<div class="po">
 <section class="po-hero">
   <h1><span>Cuéntanos qué celebras.</span> <span>Te decimos qué falta.</span></h1>
   <div class="po-demo">
-    <div><label for="poTxt">Pruébalo con tu evento</label><textarea id="poTxt" class="hoja" maxlength="2000" spellcheck="false">${esc(EJEMPLO)}</textarea>${crear('Crear cuenta gratis')}</div>
+    <div><label for="poTxt">Pruébalo con tu evento</label><textarea id="poTxt" class="hoja" maxlength="2000" spellcheck="false">${esc(EJEMPLO)}</textarea></div>
     <div class="po-res" id="poRes" aria-live="polite">${resultado(EJEMPLO)}</div>
+    ${crear('Crear cuenta gratis')}
   </div>
 </section>
-<section class="po-banda">
-  <div><h2>Todos tus eventos, por fechas</h2><picture><source media="(max-width:700px)" srcset="/portada/inicio-movil.webp" width="780" height="900"><img src="/portada/inicio.webp" width="1912" height="1424" loading="lazy" alt="Inicio de K·mon events: línea de tiempo con dos eventos, tareas atrasadas y lo siguiente"></picture></div>
-  <div><h2>Invita con un enlace</h2><picture><source media="(max-width:700px)" srcset="/portada/invitacion-movil.webp" width="780" height="914"><img src="/portada/invitacion.webp" width="780" height="1412" loading="lazy" alt="Invitación a una boda en el móvil, con los botones Sí, asistiré y No podré ir"></picture></div>
-</section>
-<footer class="po-pie"><div class="brandmark" aria-hidden="true">${marca}</div><small>© ${new Date().getFullYear()} Kmon</small></footer>
 </div>`;
 
 // onGo('crear' | 'entrar') abre el registro o el acceso; con el botón Atrás se vuelve aquí.

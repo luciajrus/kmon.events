@@ -11,6 +11,6 @@
   "rewrites": [
     { "source": "/i/:tok", "destination": "/api/invitacion?pagina=1&t=:tok" },
     { "source": "/i/:tok/:rest*", "destination": "/api/invitacion?pagina=1&t=:tok" },
-    { "source": "/((?!api/|assets/|icons/|favicon|apple-touch-icon|kmon-k|portada/).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|icons/|favicon|apple-touch-icon|kmon-k).*)", "destination": "/index.html" }
   ]
 }
