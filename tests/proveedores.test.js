@@ -14,12 +14,12 @@ test('solo lo contratado cuenta como comprometido', () => {
   assert.equal(A.spent, 3100);
   assert.equal(A.paid, 1100);
   assert.equal(gastoDe(e.vendors[1]), 0);
-  assert.equal(porContratar(e).n, 800);
+  assert.equal(porContratar(e), 800);
 });
 
 test('varias ofertas de lo mismo no se suman: cuenta la más barata', () => {
-  assert.deepEqual(porContratar(ev([['A', 'Flores', 'Presupuesto recibido', 800, 0], ['B', 'flores', 'Presupuesto pedido', 600, 0]])), { n: 600, varios: true });
-  assert.equal(porContratar(ev([['A', 'Flores', 'Contratado', 800, 0], ['B', 'Flores', 'Presupuesto pedido', 600, 0]])).n, 0);
+  assert.equal(porContratar(ev([['A', 'Flores', 'Presupuesto recibido', 800, 0], ['B', 'flores', 'Presupuesto pedido', 600, 0]])), 600);
+  assert.equal(porContratar(ev([['A', 'Flores', 'Contratado', 800, 0], ['B', 'Flores', 'Presupuesto pedido', 600, 0]])), 0);
 });
 
 test('una categoría queda cubierta aunque el contratado no sea el primero', () => {

@@ -64,14 +64,12 @@ export const sinCubrir = e => (e.need || (TPL[e.type] || { v: [] }).v).filter(c 
 // para no sumar varias ofertas de lo mismo.
 export function porContratar(e) {
   const min = {};
-  let varios = false;
   e.vendors.forEach(v => {
     const k = normName(v[1]), n = Math.max(0, (+v[3] || 0) - (+v[4] || 0));
     if (contratado(v) || v[2] === 'Descartado' || !n || e.vendors.some(x => contratado(x) && mismaCat(x[1], v[1]))) return;
-    if (k in min) varios = true;
     min[k] = k in min ? Math.min(min[k], n) : n;
   });
-  return { n: Object.values(min).reduce((a, b) => a + b, 0), varios };
+  return Object.values(min).reduce((a, b) => a + b, 0);
 }
 
 export function analyse(e) {
