@@ -147,7 +147,7 @@ async function boot() {
   if (session) return enter(session);
   const ready = s => s && enter(s);
   // Quien llega a la web sin cuenta ve la presentación; con una invitación o un enlace del correo, va directo al acceso.
-  if (!tm && location.pathname === '/' && (!location.hash || location.hash === '#precios') && !location.search) return showPortada(v => showAuth(v, ready));
+  if (!tm && location.pathname === '/' && !location.hash && !location.search) return showPortada(v => showAuth(v, ready));
   showAuth(invInfo && invInfo.estado === 'pendiente' && !invInfo.cuenta ? 'crear' : 'entrar', ready);
 }
 
